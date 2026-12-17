@@ -1,0 +1,20 @@
+{
+    "logs": [
+        {
+            "outputFile": "vn.edu.dhcnthainguyen.app-mergeReleaseResources-42:/values-v31/values-v31.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\Administrator\\.gradle\\caches\\9.9.4\\transforms\\af33425f259e72d5fea02f140d49cfb2\\transformed\\material3\\res\\values-v31\\values-v31.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "77",
+                        "endColumns": "12",
+                        "endOffsets": "5312"
+                    }
+                }
+            ]
+        }
+    ]
+}

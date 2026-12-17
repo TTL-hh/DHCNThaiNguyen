@@ -1,19 +1,2 @@
-*.iml
-.gradle/
-/local.properties
-/.idea/
-.DS_Store
-build/
-.kotlin/
-/captures/
-.externalNativeBuild/
-.cxx/
-*.apk
-*.aab
-*.ap_
-*.dex
-*.class
-*.keystore
-*.jks
-app/release/
-app/debug/
+# Repo private: theo yêu cầu chủ dự án, toàn bộ thư mục build/, .gradle/, .idea/,
+# local.properties và APK cũng được đưa lên GitHub nên không bỏ qua tệp nào.

@@ -1,0 +1,20 @@
+R_DEF: Internal format may change without notice
+local
+color brand_background
+color ic_launcher_background
+drawable ic_launcher_foreground
+drawable ic_stat_notification
+drawable logo_tnut_badge
+mipmap ic_launcher
+mipmap ic_launcher_round
+plurals new_notifications_count
+raw globalsign_root_r46
+string app_name
+string notification_channel_description
+string notification_channel_name
+string notification_default_text
+string notification_default_title
+string notification_summary_title
+style Theme.DhcnThaiNguyen
+xml file_paths
+xml network_security_config

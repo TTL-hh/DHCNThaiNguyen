@@ -1,0 +1,9 @@
+vn.edu.dhcnthainguyen.app-pngs-0 D:\adroi\app\build\generated\res\pngs\release
+vn.edu.dhcnthainguyen.app-updated_navigation_xml-1 D:\adroi\app\build\generated\updated_navigation_xml\release
+vn.edu.dhcnthainguyen.app-packageReleaseResources-2 D:\adroi\app\build\intermediates\incremental\release\packageReleaseResources\merged.dir
+vn.edu.dhcnthainguyen.app-packageReleaseResources-3 D:\adroi\app\build\intermediates\incremental\release\packageReleaseResources\stripped.dir
+vn.edu.dhcnthainguyen.app-merged-not-compiled-resources-4 D:\adroi\app\build\intermediates\merged-not-compiled-resources\release
+vn.edu.dhcnthainguyen.app-release-5 D:\adroi\app\build\intermediates\merged_res\release\mergeReleaseResources
+vn.edu.dhcnthainguyen.app-main-6 D:\adroi\app\src\main\res
+vn.edu.dhcnthainguyen.app-release-7 D:\adroi\app\src\release\res
+gradleHome-0 C:\Users\Administrator\.gradle
