@@ -1,0 +1,1494 @@
+package vn.edu.dhcnthainguyen.data
+
+import com.google.gson.JsonElement
+import com.google.gson.JsonObject
+import com.google.gson.JsonPrimitive
+import java.util.Base64
+
+// ---------------------------------------------------------------------------
+// Tiện ích đọc JSON chịu được kiểu dữ liệu thay đổi của portal
+// ---------------------------------------------------------------------------
+
+internal fun JsonObject.obj(name: String): JsonObject? {
+    val el = get(name) ?: return null
+    return if (el.isJsonObject) el.asJsonObject else null
+}
+
+internal fun JsonObject.arr(name: String): List<JsonObject> {
+    val el = get(name) ?: return emptyList()
+    if (!el.isJsonArray) return emptyList()
+    return el.asJsonArray.mapNotNull { if (it.isJsonObject) it.asJsonObject else null }
+}
+
+internal fun JsonObject.rawArr(name: String): List<JsonElement> {
+    val el = get(name) ?: return emptyList()
+    if (!el.isJsonArray) return emptyList()
+    return el.asJsonArray.toList()
+}
+
+internal fun JsonObject.str(name: String): String? = get(name).primitiveText()?.trim()
+
+internal fun JsonObject.firstStr(vararg names: String): String? {
+    for (name in names) {
+        val value = str(name)
+        if (!value.isNullOrEmpty()) return value
+    }
+    return null
+}
+
+internal fun JsonObject.firstInt(vararg names: String): Int? {
+    for (name in names) {
+        val value = get(name).lenientInt()
+        if (value != null) return value
+    }
+    return null
+}
+
+internal fun JsonElement?.lenientDouble(): Double? {
+    if (this == null || isJsonNull || !isJsonPrimitive) return null
+    val p = asJsonPrimitive
+    return when {
+        p.isNumber -> runCatching { p.asDouble }.getOrNull()
+        p.isString -> p.asString.trim().replace(",", "").toDoubleOrNull()
+        else -> null
+    }
+}
+
+internal fun JsonObject.firstDouble(vararg names: String): Double? {
+    for (name in names) {
+        val value = get(name).lenientDouble()
+        if (value != null) return value
+    }
+    return null
+}
+
+internal fun JsonObject.flag(name: String, default: Boolean = false): Boolean {
+    val el = get(name) ?: return default
+    if (el.isJsonNull || !el.isJsonPrimitive) return default
+    val p = el.asJsonPrimitive
+    return when {
+        p.isBoolean -> p.asBoolean
+        p.isNumber -> runCatching { p.asDouble != 0.0 }.getOrDefault(default)
+        p.isString -> when (p.asString.trim().lowercase()) {
+            "true", "1", "yes", "y", "co", "có" -> true
+            "false", "0", "no", "n", "khong", "không", "" -> false
+            else -> default
+        }
+        else -> default
+    }
+}
+
+internal fun JsonObject.stringList(name: String): List<String> =
+    rawArr(name).mapNotNull { el ->
+        when {
+            el.isJsonPrimitive -> el.primitiveText()?.trim()?.takeIf { it.isNotEmpty() && it != "-" }
+            el.isJsonObject -> el.asJsonObject.firstStr("ten_diem_thanh_phan", "diem_thanh_phan", "ten", "value")
+            else -> null
+        }
+    }
+
+internal fun jsonObject(vararg pairs: Pair<String, Any?>): JsonObject {
+    val obj = JsonObject()
+    for ((key, value) in pairs) {
+        when (value) {
+            null -> obj.add(key, com.google.gson.JsonNull.INSTANCE)
+            is String -> obj.addProperty(key, value)
+            is Number -> obj.addProperty(key, value)
+            is Boolean -> obj.addProperty(key, value)
+            is JsonElement -> obj.add(key, value)
+            else -> obj.addProperty(key, value.toString())
+        }
+    }
+    return obj
+}
+
+internal fun emptyJsonObject(): JsonObject = JsonObject()
+
+// ---------------------------------------------------------------------------
+// Học kỳ (dùng chung cho TKB, lịch thi, học phí, hóa đơn)
+// ---------------------------------------------------------------------------
+
+data class Semester(
+    val hocKy: String,
+    val tenHocKy: String,
+    val rawHocKy: JsonElement? = null
+) {
+    /** Giá trị gửi lên server, giữ đúng kiểu gốc (số hoặc chuỗi) như web đang gửi. */
+    val requestValue: JsonElement
+        get() {
+            val raw = rawHocKy
+            if (raw != null && raw.isJsonPrimitive && !raw.asJsonPrimitive.isBoolean) return raw
+            val number = hocKy.toIntOrNull()
+            return if (number != null) JsonPrimitive(number) else JsonPrimitive(hocKy)
+        }
+}
+
+// ---------------------------------------------------------------------------
+// Thời khóa biểu
+// ---------------------------------------------------------------------------
+
+data class TimetableItem(
+    val idTkb: String? = null,
+    val idToHoc: String? = null,
+    val maMon: String? = null,
+    val tenMon: String? = null,
+    val tenMonEg: String? = null,
+    val maNhom: String? = null,
+    val nhomTo: String? = null,
+    val soTinChi: String? = null,
+    val thu: Int? = null,
+    val tietBatDau: Int? = null,
+    val soTiet: Int? = null,
+    val maPhong: String? = null,
+    val tenGiangVien: String? = null,
+    val ngayHoc: String? = null,
+    val gioBatDau: String? = null,
+    val gioKetThuc: String? = null,
+    val diaChiCoSo: String? = null,
+    val ghiChu: String? = null,
+    val loaiThoiGian: String? = null,
+    val tuanHocKy: String? = null
+) {
+    val subjectName: String
+        get() = tenMon?.takeIf { it.isNotBlank() } ?: maMon?.takeIf { it.isNotBlank() } ?: "Môn học"
+}
+
+data class TimetableWeek(
+    val tuanHocKy: String? = null,
+    val tenTuan: String? = null,
+    val ngayBatDau: String? = null,
+    val ngayKetThuc: String? = null,
+    val items: List<TimetableItem> = emptyList()
+) {
+    val label: String
+        get() {
+            val week = tenTuan?.takeIf { it.isNotBlank() }
+                ?: tuanHocKy?.takeIf { it.isNotBlank() }?.let { "Tuần $it" }
+                ?: "Tuần"
+            val range = listOfNotNull(
+                ngayBatDau?.takeIf { it.isNotBlank() },
+                ngayKetThuc?.takeIf { it.isNotBlank() }
+            ).joinToString(" - ")
+            return if (range.isEmpty()) week else "$week ($range)"
+        }
+}
+
+data class TimetableData(
+    val title: String? = null,
+    val weeks: List<TimetableWeek> = emptyList(),
+    val isShowTiet: Boolean = true,
+    val hocKy: String? = null
+)
+
+// ---------------------------------------------------------------------------
+// Lịch thi
+// ---------------------------------------------------------------------------
+
+data class ExamItem(
+    val maMon: String? = null,
+    val tenMon: String? = null,
+    val tenMonEg: String? = null,
+    val nhomThi: String? = null,
+    val toThi: String? = null,
+    val ngayThi: String? = null,
+    val gioBatDau: String? = null,
+    val soPhut: String? = null,
+    val maPhong: String? = null,
+    val diaDiemThi: String? = null,
+    val ghiChuDuThi: String? = null,
+    val camThi: String? = null,
+    val soBaoDanh: String? = null,
+    val maCoSo: String? = null,
+    val ghepPhong: String? = null,
+    val tietBatDau: String? = null,
+    val soTiet: String? = null,
+    val hinhThucThi: String? = null,
+    val ghiChuSv: String? = null,
+    val dotThi: String? = null,
+    val kyThi: String? = null,
+    val soThuTu: String? = null,
+    val siSo: String? = null,
+    val soTinChi: String? = null
+) {
+    val subjectName: String
+        get() = tenMon?.takeIf { it.isNotBlank() } ?: maMon?.takeIf { it.isNotBlank() } ?: "Môn thi"
+
+    /** Chuỗi ngày + giờ dạng số để sắp xếp: yyyyMMddHHmm. */
+    val sortKey: String
+        get() {
+            val date = ngayThi.orEmpty().trim()
+            val parts = date.split("/")
+            val ymd = if (parts.size == 3 && parts[2].length == 4) {
+                parts[2] + parts[1].padStart(2, '0') + parts[0].padStart(2, '0')
+            } else {
+                date
+            }
+            val time = gioBatDau.orEmpty().trim().take(5).replace(":", "").padEnd(4, '0')
+            return ymd + time
+        }
+}
+
+data class ExamSchedule(
+    val items: List<ExamItem> = emptyList(),
+    val makeUpItems: List<ExamItem> = emptyList(),
+    val makeUpTitle: String? = null,
+    val note: String? = null,
+    val noTuitionNote: String? = null,
+    val giuaKy: Boolean = false
+)
+
+// ---------------------------------------------------------------------------
+// Học phí
+// ---------------------------------------------------------------------------
+
+data class TuitionSummaryItem(
+    val tenNhomCt: String? = null,
+    val hocKy: String? = null,
+    val tenHocKy: String? = null,
+    val hocPhi: Double? = null,
+    val mienGiam: Double? = null,
+    val duocHoTro: Double? = null,
+    val phaiThu: Double? = null,
+    val tongHocBong: Double? = null,
+    val daThu: Double? = null,
+    val tongDaPhanBo: Double? = null,
+    val conNo: Double? = null
+) {
+    val groupName: String
+        get() = tenHocKy?.takeIf { it.isNotBlank() }
+            ?: tenNhomCt?.takeIf { it.isNotBlank() }
+            ?: hocKy?.takeIf { it.isNotBlank() }?.let { "Học kỳ $it" }
+            ?: "Khác"
+
+    /** Nhãn loại khoản thu (ví dụ "Thu Học Phí") khi khác tên học kỳ. */
+    val groupLabel: String?
+        get() = tenNhomCt?.takeIf { it.isNotBlank() && it != groupName }
+}
+
+data class TuitionSummary(
+    val items: List<TuitionSummaryItem> = emptyList(),
+    val isTinhTong: Boolean = false,
+    val isShowHocBong: Boolean = false,
+    val isHvsg: Boolean = false,
+    val isShowDonGia: Boolean = false,
+    val isShowPhanBo: Boolean = false,
+    val noiDungGiaHan: String? = null,
+    val ngayGiaHan: String? = null
+) {
+    val hocPhi: Double get() = items.sumOf { it.hocPhi ?: 0.0 }
+    val mienGiam: Double get() = items.sumOf { it.mienGiam ?: 0.0 }
+    val duocHoTro: Double get() = items.sumOf { it.duocHoTro ?: 0.0 }
+    val phaiThu: Double get() = items.sumOf { it.phaiThu ?: 0.0 }
+    val tongHocBong: Double get() = items.sumOf { it.tongHocBong ?: 0.0 }
+    val daThu: Double get() = items.sumOf { it.daThu ?: 0.0 }
+    val tongDaPhanBo: Double get() = items.sumOf { it.tongDaPhanBo ?: 0.0 }
+    val conNo: Double get() = items.sumOf { it.conNo ?: 0.0 }
+}
+
+/** Một dòng tiền trong chi tiết học phí (phải thu / đã thu / miễn giảm / học bổng). */
+data class TuitionLine(
+    val title: String,
+    val subtitle: String? = null,
+    val amount: Double? = null,
+    val extra: String? = null
+)
+
+data class TuitionDetail(
+    val phaiThu: List<TuitionLine> = emptyList(),
+    val daThu: List<TuitionLine> = emptyList(),
+    val mienGiam: List<TuitionLine> = emptyList(),
+    val hocBong: List<TuitionLine> = emptyList(),
+    val noCu: Double? = null,
+    val daMienGiam: Double? = null,
+    val isHvsg: Boolean = false,
+    val isShowDonGia: Boolean = false,
+    val isShowPhiTaiLieu: Boolean = false,
+    val isShowInXacNhan: Boolean = false
+) {
+    val tongPhaiThu: Double get() = phaiThu.sumOf { it.amount ?: 0.0 }
+    val tongDaThu: Double get() = daThu.sumOf { it.amount ?: 0.0 }
+
+    val isEmpty: Boolean
+        get() = phaiThu.isEmpty() && daThu.isEmpty() && mienGiam.isEmpty() && hocBong.isEmpty()
+}
+
+/** Một phiếu báo học phí có thể thanh toán online; raw giữ nguyên object gốc để gửi lại server. */
+data class TuitionBill(
+    val raw: JsonObject,
+    val soPhieuBao: String? = null,
+    val noiDung: String? = null,
+    val maLoaiThu: String? = null,
+    val phaiThu: Double? = null,
+    val chiTiet: String? = null,
+    val isChoNhapSoTien: Boolean = false
+) {
+    val title: String
+        get() = noiDung?.takeIf { it.isNotBlank() }
+            ?: soPhieuBao?.takeIf { it.isNotBlank() }?.let { "Phiếu báo số $it" }
+            ?: "Phiếu báo học phí"
+}
+
+data class BankOption(val id: String, val name: String)
+
+data class TuitionBills(
+    val bills: List<TuitionBill> = emptyList(),
+    val ktxBills: List<TuitionBill> = emptyList(),
+    val isInPaymentPeriod: Boolean = false,
+    val isSingleBillOnly: Boolean = false,
+    val isAllowCustomAmount: Boolean = false,
+    val isEduBillEnabled: Boolean = false,
+    val message: String? = null,
+    val errorMessage: String? = null,
+    val buttonTitle: String? = null,
+    val eduBillUrl: String? = null
+)
+
+// ---------------------------------------------------------------------------
+// Hóa đơn điện tử
+// ---------------------------------------------------------------------------
+
+enum class InvoiceProvider { VIETTEL, VNPT, MISA, WINTECH, DREAMSOFT, UNKNOWN }
+
+data class InvoiceItem(
+    val idPhieuThu: String? = null,
+    val ghiChu: String? = null,
+    val codeHoaDon: String? = null,
+    val soHoaDon: String? = null,
+    val ngayLapHoaDon: String? = null,
+    val nguoiLapHoaDon: String? = null,
+    val ngayThuChi: String? = null,
+    val tienPhieuThu: Double? = null,
+    val maSinhVien: String? = null,
+    val tenDayDu: String? = null,
+    val maLop: String? = null,
+    val ngaySinh: String? = null,
+    val hocKy: String? = null
+)
+
+data class InvoicePage(
+    val items: List<InvoiceItem> = emptyList(),
+    val totalItems: Int = 0,
+    val provider: InvoiceProvider = InvoiceProvider.UNKNOWN
+)
+
+/** Kết quả tải hóa đơn: hoặc có sẵn nội dung PDF, hoặc cần mở link trên trình duyệt. */
+sealed interface InvoiceDownload {
+    data class Pdf(val fileName: String, val bytes: ByteArray) : InvoiceDownload
+    data class OpenUrl(val url: String) : InvoiceDownload
+}
+
+internal fun decodeBase64Pdf(text: String): ByteArray? =
+    runCatching { Base64.getMimeDecoder().decode(text.trim()) }.getOrNull()?.takeIf { it.isNotEmpty() }
+
+// ---------------------------------------------------------------------------
+// Điểm
+// ---------------------------------------------------------------------------
+
+data class GradeComponent(
+    val name: String? = null,
+    val weight: String? = null,
+    val score: String? = null
+)
+
+data class GradeSubject(
+    val maMon: String? = null,
+    val nhomTo: String? = null,
+    val tenMon: String? = null,
+    val tenMonEg: String? = null,
+    val soTinChi: String? = null,
+    val diemTk: String? = null,
+    val diemTkSo: String? = null,
+    val diemTkChu: String? = null,
+    val diemThi: String? = null,
+    val diemK1: String? = null,
+    val ketQua: Int? = null,
+    val hienThiKetQua: String? = null,
+    val khongTinhDiemTbtl: Boolean = false,
+    val components: List<GradeComponent> = emptyList(),
+    val chuyenDiemVeHocKy: String? = null,
+    val loaiNganh: String? = null
+) {
+    val subjectName: String
+        get() = tenMon?.takeIf { it.isNotBlank() } ?: maMon?.takeIf { it.isNotBlank() } ?: "Môn học"
+
+    val passed: Boolean? = when (ketQua) {
+        1 -> true
+        0 -> false
+        else -> null
+    }
+}
+
+data class GradeTerm(
+    val hocKy: String? = null,
+    val tenHocKy: String? = null,
+    val ghiChuHocKy: String? = null,
+    val dtbHkHe4: String? = null,
+    val dtbHkHe10: String? = null,
+    val soTinChiDatHk: String? = null,
+    val diemRlHk: String? = null,
+    val phanLoaiRlHk: String? = null,
+    val phanLoaiRlHkEg: String? = null,
+    val dtbTichLuyHe4: String? = null,
+    val dtbTichLuyHe10: String? = null,
+    val soTinChiDatTichLuy: String? = null,
+    val diemRlHkTl: String? = null,
+    val xepLoaiTkbHk: String? = null,
+    val xepLoaiTkbHkEg: String? = null,
+    val subjects: List<GradeSubject> = emptyList()
+) {
+    val title: String
+        get() = tenHocKy?.takeIf { it.isNotBlank() } ?: hocKy?.takeIf { it.isNotBlank() }?.let { "Học kỳ $it" } ?: "Học kỳ"
+}
+
+data class GradesResult(
+    val terms: List<GradeTerm> = emptyList(),
+    val note: String? = null,
+    val blocked: Boolean = false,
+    val ghiChuXemDiem: String? = null
+)
+
+// ---------------------------------------------------------------------------
+// Đăng ký môn học
+// ---------------------------------------------------------------------------
+
+data class RegistrationGroup(
+    val idToHoc: String? = null,
+    val idToHocRaw: JsonElement? = null,
+    val idMon: String? = null,
+    val maMon: String? = null,
+    val tenMon: String? = null,
+    val tenMonEg: String? = null,
+    val nhomTo: String? = null,
+    val soTc: String? = null,
+    val tenGiangVien: String? = null,
+    val maPhong: String? = null,
+    val lop: String? = null,
+    val dsLop: List<String> = emptyList(),
+    val dsKhoa: List<String> = emptyList(),
+    val siSo: String? = null,
+    val conLai: String? = null,
+    val isRegistered: Boolean = false,
+    val enabled: Boolean = true,
+    val disabledReason: String? = null,
+    val isRot: Boolean = false,
+    val isCtdt: Boolean = false,
+    val isChctdt: Boolean = false,
+    val tkb: String? = null,
+    val lichThi: String? = null,
+    val note: String? = null,
+    val hocPhi: Double? = null
+) {
+    val subjectName: String
+        get() = tenMon?.takeIf { it.isNotBlank() } ?: maMon?.takeIf { it.isNotBlank() } ?: "Môn học"
+
+    val requestId: JsonElement
+        get() = idToHocRaw?.takeIf { it.isJsonPrimitive } ?: JsonPrimitive(idToHoc.orEmpty())
+}
+
+data class RegistrationData(
+    val hocKyTitle: String? = null,
+    val note: String? = null,
+    val inPeriod: Boolean = false,
+    val minCredits: Int? = null,
+    val groups: List<RegistrationGroup> = emptyList(),
+    val subjectNames: Map<String, String> = emptyMap()
+)
+
+data class RegisteredCourse(
+    val idKqdk: String? = null,
+    val idToHoc: String? = null,
+    val idToHocRaw: JsonElement? = null,
+    val idMon: String? = null,
+    val maMon: String? = null,
+    val tenMon: String? = null,
+    val nhomTo: String? = null,
+    val soTc: String? = null,
+    val tenGiangVien: String? = null,
+    val ngayDangKy: String? = null,
+    val canCancel: Boolean = true,
+    val cancelDisabledReason: String? = null,
+    val note: String? = null
+) {
+    val subjectName: String
+        get() = tenMon?.takeIf { it.isNotBlank() } ?: maMon?.takeIf { it.isNotBlank() } ?: "Môn học"
+
+    val requestId: JsonElement
+        get() = idToHocRaw?.takeIf { it.isJsonPrimitive } ?: JsonPrimitive(idToHoc.orEmpty())
+}
+
+data class RegistrationResult(
+    val needsConfirm: Boolean = false,
+    val success: Boolean = true,
+    val message: String? = null,
+    val error: String? = null,
+    /** Cảnh báo / thông báo tiên quyết server trả kèm (thong_bao_tien_quyet). */
+    val warning: String? = null,
+    /** Các id_to_hoc bị server gỡ trong cùng giao dịch (id_to_hoc_xoa dạng "1,2,3"). */
+    val removedIds: List<String> = emptyList()
+)
+
+// ---------------------------------------------------------------------------
+// Đăng ký cấp giấy chứng nhận
+// ---------------------------------------------------------------------------
+
+data class CertificateCondition(
+    val allowed: Boolean,
+    val message: String? = null
+)
+
+data class CertificateFee(
+    val donGia: Double? = null,
+    val thueVat: Double? = null,
+    val soTienThue: Double? = null,
+    val idLoaiThu: String? = null
+)
+
+data class CertificateExtraInfo(
+    val question: String? = null,
+    val answer: String = "",
+    val required: Boolean = false,
+    val order: Int? = null,
+    val raw: JsonObject = JsonObject()
+) {
+    val label: String
+        get() = question?.takeIf { it.isNotBlank() } ?: "Thông tin bổ sung"
+}
+
+data class CertificateType(
+    val idGiayCn: String? = null,
+    val idGiayCnRaw: JsonElement? = null,
+    val maGiayCn: String? = null,
+    val tenGiayCn: String? = null,
+    val tenNhomGiayCn: String? = null,
+    val loaiGcn: Int? = null,
+    val lePhi: Double = 0.0,
+    val idBodemGcn: String? = null,
+    val idBodemGcnRaw: JsonElement? = null,
+    val dsThongTinBoSung: List<CertificateExtraInfo> = emptyList(),
+    val ghiChuLoiNhanSv: String? = null,
+    val ghiChuGiayCn: String? = null,
+    val noiNhanGiayCn: String? = null,
+    val isBatBuocFileMinhChung: Boolean = false,
+    val isBangDiem: Boolean = false,
+    val bangDiemHocKy: Boolean = false,
+    val loaiVangLai: CertificateFee? = null,
+    val donGia: Double? = null,
+    val thueVat: Double? = null,
+    val soTienThue: Double? = null,
+    val idLoaiThu: String? = null
+) {
+    val displayName: String
+        get() = tenGiayCn?.takeIf { it.isNotBlank() }
+            ?: maGiayCn?.takeIf { it.isNotBlank() }
+            ?: "Giấy chứng nhận"
+
+    val groupLabel: String?
+        get() = tenNhomGiayCn?.takeIf { it.isNotBlank() }
+
+    /** Đơn giá một bảng điểm/lần (ưu tiên cấu hình loại vãng lai như web). */
+    val unitFee: Double
+        get() = loaiVangLai?.donGia ?: donGia ?: lePhi
+
+    val taxAmount: Double
+        get() = loaiVangLai?.soTienThue ?: soTienThue ?: 0.0
+
+    /** Loại giấy chứng nhận cần thông tin ngân hàng khi chọn chuyển khoản. */
+    val requiresBankInfo: Boolean
+        get() = loaiGcn == 2
+}
+
+data class CertificateTypeList(
+    val types: List<CertificateType> = emptyList(),
+    val isShowGhiChuGcn: Boolean = false,
+    val isThuPhiVangLai: Boolean = false
+)
+
+data class CertificateProgress(
+    val tenDonVi: String? = null,
+    val userXuLy: String? = null,
+    val ngayXuLy: String? = null,
+    val trangThaiXuLy: String? = null,
+    val maTrangThai: Int? = null,
+    val isMute: Boolean = false
+)
+
+data class CertificateFeedback(
+    val tenDonVi: String? = null,
+    val ghiChu: String? = null
+)
+
+data class CertificateRegistration(
+    val idGiayCn: String? = null,
+    val idGiayCnRaw: JsonElement? = null,
+    val idGiayCnSv: String? = null,
+    val tenGiayCn: String? = null,
+    val lyDo: String? = null,
+    val filename: String? = null,
+    val filenameMinhChung: String? = null,
+    val fileMinhChung: String? = null,
+    val filenameThongTin: String? = null,
+    val fileThongTin: String? = null,
+    val filenameThanhToan: String? = null,
+    val fileThanhToan: String? = null,
+    val dsTienDo: List<CertificateProgress> = emptyList(),
+    val ngayDk: String? = null,
+    val ngayCap: String? = null,
+    val trangThai: Int = 0,
+    val soGcn: String? = null,
+    val trangThaiXuLy: String? = null,
+    val phanHoi: String? = null,
+    val dsPhanHoi: List<CertificateFeedback> = emptyList(),
+    val soTienDeNghi: Double? = null,
+    val soTienThanhToan: Double? = null,
+    val fileDuyet: String? = null,
+    val filenameDuyet: String? = null,
+    val dsThongTinBoSung: List<CertificateExtraInfo> = emptyList(),
+    val tuHocKy: String? = null,
+    val denHocKy: String? = null,
+    val soLuongBangDiem: Int? = null,
+    val loaiGcn: Int? = null,
+    val nganHang: String? = null,
+    val chiNhanh: String? = null,
+    val soTaiKhoan: String? = null,
+    val tenChuTaiKhoan: String? = null,
+    val lePhi: Double? = null
+) {
+    val displayName: String
+        get() = tenGiayCn?.takeIf { it.isNotBlank() } ?: "Giấy chứng nhận"
+
+    val statusLabel: String
+        get() = when (trangThai) {
+            0 -> "Đang chờ xử lý"
+            1 -> "Không duyệt"
+            2 -> "Đang xử lý"
+            3 -> "Đã xử lý"
+            else -> "Không xác định"
+        }
+
+    val canDelete: Boolean
+        get() = trangThai == 0 && !idGiayCnSv.isNullOrBlank() && idGiayCnSv != "0"
+}
+
+data class CertificateRegistrations(
+    val items: List<CertificateRegistration> = emptyList(),
+    val tenNhhk: String? = null,
+    val nhhk: JsonElement? = null,
+    val showDonViXuLy: Boolean = false
+)
+
+data class CertificateGuide(
+    val hasFile: Boolean = false,
+    val url: String? = null,
+    val base64: String? = null,
+    val filename: String? = null
+)
+
+data class CertificateSubmission(
+    val loaiGcn: Int? = null,
+    val type: CertificateType,
+    val idGiayCnSv: String? = null,
+    val reason: String = "",
+    val soLuongBangDiem: Int? = null,
+    val tuHocKy: Semester? = null,
+    val denHocKy: Semester? = null,
+    val soTienDeNghi: Double? = null,
+    val nganHang: String = "",
+    val chiNhanh: String = "",
+    val soTaiKhoan: String = "",
+    val tenChuTaiKhoan: String = "",
+    val filenameMinhChung: String? = null,
+    val fileMinhChungBase64: String? = null,
+    val filenameThanhToan: String? = null,
+    val fileThanhToanBase64: String? = null,
+    val filenameThongTin: String? = null,
+    val fileThongTinBase64: String? = null,
+    val extraInfo: List<CertificateExtraInfo> = emptyList()
+)
+
+data class CertificateSaveResult(
+    val success: Boolean,
+    val message: String? = null,
+    val error: String? = null,
+    val items: List<CertificateRegistration>? = null
+)
+
+data class CertificateActionResult(
+    val success: Boolean,
+    val message: String? = null,
+    val error: String? = null
+)
+
+// ---------------------------------------------------------------------------
+// Bộ đọc phản hồi
+// ---------------------------------------------------------------------------
+
+object FeatureJson {
+
+    fun parseSemesters(body: JsonElement?): List<Semester> {
+        val data = body.asObjectOrNull()?.obj("data") ?: return emptyList()
+        return data.arr("ds_hoc_ky").mapNotNull { item ->
+            val hocKy = item.str("hoc_ky") ?: return@mapNotNull null
+            val ten = item.str("ten_hoc_ky")?.takeIf { it.isNotBlank() } ?: "Học kỳ $hocKy"
+            Semester(hocKy = hocKy, tenHocKy = ten, rawHocKy = item.get("hoc_ky"))
+        }
+    }
+
+    fun parseTimetable(body: JsonElement?, fallbackTitle: String?): TimetableData {
+        val data = body.asObjectOrNull()?.obj("data")
+            ?: return TimetableData(title = fallbackTitle)
+        val weeks = data.arr("ds_tuan_tkb").map { week ->
+            TimetableWeek(
+                tuanHocKy = week.str("tuan_hoc_ky"),
+                tenTuan = week.firstStr("ten_tuan", "ten_tuan_hoc_ky"),
+                ngayBatDau = week.str("ngay_bat_dau"),
+                ngayKetThuc = week.str("ngay_ket_thuc"),
+                items = week.arr("ds_thoi_khoa_bieu").map(::parseTimetableItem)
+            )
+        }
+        return TimetableData(
+            title = data.firstStr("ten_hoc_ky", "title") ?: fallbackTitle,
+            weeks = weeks,
+            isShowTiet = data.flag("is_show_tiet", true),
+            hocKy = data.str("hoc_ky")
+        )
+    }
+
+    private fun parseTimetableItem(item: JsonObject): TimetableItem = TimetableItem(
+        idTkb = item.str("id_tkb"),
+        idToHoc = item.str("id_to_hoc"),
+        maMon = item.str("ma_mon"),
+        tenMon = item.str("ten_mon"),
+        tenMonEg = item.str("ten_mon_eg"),
+        maNhom = item.firstStr("ma_nhom", "nhom_to"),
+        nhomTo = item.str("nhom_to"),
+        soTinChi = item.firstStr("so_tin_chi", "so_tc"),
+        thu = item.firstInt("thu_kieu_so", "thu"),
+        tietBatDau = item.firstInt("tiet_bat_dau"),
+        soTiet = item.firstInt("so_tiet"),
+        maPhong = item.firstStr("ma_phong", "ten_phong_hoc", "phong_hoc"),
+        tenGiangVien = item.str("ten_giang_vien"),
+        ngayHoc = item.str("ngay_hoc"),
+        gioBatDau = item.str("gio_bat_dau"),
+        gioKetThuc = item.str("gio_ket_thuc"),
+        diaChiCoSo = item.str("dia_chi_co_so"),
+        ghiChu = item.firstStr("gc_kqdk", "ghi_chu"),
+        loaiThoiGian = item.str("loai_thoi_gian"),
+        tuanHocKy = item.str("tuan_hoc_ky")
+    )
+
+    fun parseExams(body: JsonElement?, giuaKy: Boolean): ExamSchedule {
+        val root = body.asObjectOrNull()
+        val data = root?.obj("data")
+        val items = data?.arr("ds_lich_thi").orEmpty().map(::parseExamItem)
+        val makeUp = data?.arr("ds_lich_hoan_thi").orEmpty().map(::parseExamItem)
+        return ExamSchedule(
+            items = items,
+            makeUpItems = makeUp,
+            makeUpTitle = data?.firstStr("title_lich_hoan_thi"),
+            note = root?.str("thong_bao_ghi_chu") ?: data?.str("thong_bao_ghi_chu"),
+            noTuitionNote = data?.firstStr("thong_bao_no_hoc_phi", "thong_bao_sv"),
+            giuaKy = giuaKy
+        )
+    }
+
+    private fun parseExamItem(item: JsonObject): ExamItem = ExamItem(
+        maMon = item.str("ma_mon"),
+        tenMon = item.str("ten_mon"),
+        tenMonEg = item.str("ten_mon_eg"),
+        nhomThi = item.str("nhom_thi"),
+        toThi = item.str("to_thi"),
+        ngayThi = item.str("ngay_thi"),
+        gioBatDau = item.str("gio_bat_dau"),
+        soPhut = item.str("so_phut"),
+        maPhong = item.str("ma_phong"),
+        diaDiemThi = item.str("dia_diem_thi"),
+        ghiChuDuThi = item.str("ghi_chu_du_thi"),
+        camThi = item.firstStr("cam_thi", "ghi_chu_cam_thi"),
+        soBaoDanh = item.str("so_bao_danh"),
+        maCoSo = item.str("ma_co_so"),
+        ghepPhong = item.str("ghep_phong"),
+        tietBatDau = item.str("tiet_bat_dau"),
+        soTiet = item.str("so_tiet"),
+        hinhThucThi = item.firstStr("hinh_thuc_thi", "hinh_thuc_thi_eg"),
+        ghiChuSv = item.str("ghi_chu_sv"),
+        dotThi = item.str("dot_thi"),
+        kyThi = item.str("ky_thi"),
+        soThuTu = item.str("so_thu_tu"),
+        siSo = item.str("si_so"),
+        soTinChi = item.str("so_tin_chi")
+    )
+
+    // ------------------------- Học phí -------------------------
+
+    fun parseTuitionSummary(body: JsonElement?): TuitionSummary {
+        val data = body.asObjectOrNull()?.obj("data") ?: return TuitionSummary()
+        val items = data.arr("ds_hoc_phi_hoc_ky").map { item ->
+            TuitionSummaryItem(
+                tenNhomCt = item.firstStr("ten_nhom_ct", "ten_nhom"),
+                hocKy = item.firstStr("hoc_ky", "nhhk"),
+                tenHocKy = item.str("ten_hoc_ky"),
+                hocPhi = item.firstDouble("hoc_phi"),
+                mienGiam = item.firstDouble("mien_giam"),
+                duocHoTro = item.firstDouble("duoc_ho_tro"),
+                phaiThu = item.firstDouble("phai_thu"),
+                tongHocBong = item.firstDouble("tong_hoc_bong"),
+                daThu = item.firstDouble("da_thu"),
+                tongDaPhanBo = item.firstDouble("tong_da_phan_bo"),
+                conNo = item.firstDouble("con_no")
+            )
+        }
+        return TuitionSummary(
+            items = items,
+            isTinhTong = data.flag("is_tinh_tong"),
+            isShowHocBong = data.flag("is_show_hoc_bong"),
+            isHvsg = data.flag("is_hvsg"),
+            isShowDonGia = data.flag("is_show_don_gia"),
+            isShowPhanBo = data.flag("is_show_phan_bo"),
+            noiDungGiaHan = data.str("noi_dung_gia_han"),
+            ngayGiaHan = data.str("ngay_gia_han")
+        )
+    }
+
+    fun parseTuitionDetail(body: JsonElement?): TuitionDetail {
+        val data = body.asObjectOrNull()?.obj("data") ?: return TuitionDetail()
+        return TuitionDetail(
+            phaiThu = data.arr("ds_phai_thu").map(::parsePayableLine),
+            daThu = data.arr("ds_da_thu").map { parseGenericMoneyLine(it, "Đã thu") },
+            mienGiam = data.arr("ds_mien_giam").map { parseGenericMoneyLine(it, "Miễn giảm") },
+            hocBong = data.arr("ds_hoc_bong_mg").map { parseGenericMoneyLine(it, "Học bổng") },
+            noCu = data.firstDouble("no_cu"),
+            daMienGiam = data.firstDouble("da_mien_giam"),
+            isHvsg = data.flag("is_hvsg"),
+            isShowDonGia = data.flag("is_show_don_gia"),
+            isShowPhiTaiLieu = data.flag("is_show_phi_tai_lieu"),
+            isShowInXacNhan = data.flag("is_show_in_xac_nhan_thanh_toan")
+        )
+    }
+
+    private fun parsePayableLine(item: JsonObject): TuitionLine {
+        val maMon = item.str("ma_mon")
+        val dienGiai = item.firstStr("dien_giai", "ten_mon", "noi_dung_thu")
+        val donGia = item.firstDouble("don_gia")
+        val hocPhi = item.firstDouble("hoc_phi")
+        val phaiThu = item.firstDouble("phai_thu")
+        val soTinChi = item.firstStr("so_tin_chi_hp", "so_tin_chi")
+        val parts = buildList {
+            if (!maMon.isNullOrBlank() && maMon != dienGiai) add(maMon)
+            if (!soTinChi.isNullOrBlank()) add("$soTinChi TC")
+            if (donGia != null && donGia > 0) add("Đơn giá: ${formatMoneyShort(donGia)}")
+            if (hocPhi != null && hocPhi > 0 && hocPhi != phaiThu) add("Học phí: ${formatMoneyShort(hocPhi)}")
+            if (item.flag("is_hoc_lai")) add("Học lại")
+        }
+        val extra = item.firstStr("ghi_chu", "ten_nhom_phieu")
+        return TuitionLine(
+            title = dienGiai ?: phaiThu?.let { formatMoneyShort(it) } ?: "Khoản phải thu",
+            subtitle = parts.takeIf { it.isNotEmpty() }?.joinToString(" • "),
+            amount = phaiThu ?: hocPhi,
+            extra = extra
+        )
+    }
+
+    private fun parseGenericMoneyLine(item: JsonObject, fallbackTitle: String): TuitionLine {
+        val title = item.firstStr(
+            "dien_giai", "noi_dung_thu", "ten_nhom_ct", "ten_nhom_phieu",
+            "ten_hoc_bong", "ma_mon", "ghi_chu"
+        ) ?: fallbackTitle
+        val amount = item.firstDouble(
+            "phai_thu", "da_thu", "so_tien", "so_tien_thu", "hoc_phi",
+            "mien_giam", "tien_hoc_bong", "tong_hoc_bong", "con_no"
+        )
+        val extras = buildList {
+            item.firstStr("ma_mon")?.takeIf { it != title }?.let { add(it) }
+            item.firstStr("ngay_thu", "ngay_thu_chi", "ngay")?.let { add("Ngày thu: $it") }
+            item.firstStr("ghi_chu")?.takeIf { it != title }?.let { add(it) }
+        }
+        return TuitionLine(
+            title = title,
+            subtitle = extras.takeIf { it.isNotEmpty() }?.joinToString(" • "),
+            amount = amount
+        )
+    }
+
+    // ------------------------- Phiếu báo học phí -------------------------
+
+    fun parseTuitionBills(body: JsonElement?): TuitionBills {
+        val root = body.asObjectOrNull()
+        val data = root?.obj("data") ?: return TuitionBills(
+            errorMessage = root?.str("message")?.takeIf { it.isNotBlank() }
+        )
+        val allowCustom = data.flag("is_cho_nhap_so_tien")
+        return TuitionBills(
+            bills = data.arr("ds_phieu_bao").map(::parseTuitionBill),
+            ktxBills = data.arr("ds_phieu_bao_ktx").map(::parseTuitionBill),
+            isInPaymentPeriod = data.flag("is_thoi_gian_hp"),
+            isSingleBillOnly = data.flag("is_chon_mot_phieu"),
+            isAllowCustomAmount = allowCustom,
+            isEduBillEnabled = data.flag("is_dong_hp_edubill"),
+            message = data.str("thong_bao_hp")?.takeIf { it.isNotBlank() },
+            errorMessage = data.str("thong_bao_loi")?.takeIf { it.isNotBlank() },
+            buttonTitle = data.str("tieu_de_button"),
+            eduBillUrl = data.firstStr("URL_EduBill", "url_edubill")
+        )
+    }
+
+    private fun parseTuitionBill(item: JsonObject): TuitionBill = TuitionBill(
+        raw = item,
+        soPhieuBao = item.str("so_phieu_bao"),
+        noiDung = item.firstStr("noi_dung", "ten_phieu_bao", "dien_giai"),
+        maLoaiThu = item.str("ma_loai_thu"),
+        phaiThu = item.firstDouble("phai_thu"),
+        chiTiet = item.firstStr("chi_tiet", "ghi_chu"),
+        isChoNhapSoTien = item.flag("is_cho_nhap_so_tien")
+    )
+
+    fun parseBanks(body: JsonElement?): List<BankOption> {
+        val el = body.asObjectOrNull()?.get("data") ?: body
+        if (el == null || !el.isJsonArray) return emptyList()
+        return el.asJsonArray.mapNotNull { item ->
+            if (!item.isJsonObject) return@mapNotNull null
+            val obj = item.asJsonObject
+            val id = obj.firstStr("idx_ngan_hang", "ma_ngan_hang", "id") ?: return@mapNotNull null
+            val name = obj.firstStr("ten_ngan_hang", "ten", "name") ?: "Ngân hàng $id"
+            BankOption(id, name)
+        }
+    }
+
+    fun parsePaymentUrl(body: JsonElement?): String? {
+        val root = body.asObjectOrNull() ?: return null
+        return root.firstStr("url_bidv", "url", "payment_url")
+            ?: root.obj("data")?.firstStr("url_bidv", "url", "payment_url")
+    }
+
+    // ------------------------- Hóa đơn điện tử -------------------------
+
+    fun parseInvoices(body: JsonElement?): InvoicePage {
+        val data = body.asObjectOrNull()?.obj("data") ?: return InvoicePage()
+        val items = data.arr("ds_hoa_don_dien_tu").map { item ->
+            InvoiceItem(
+                idPhieuThu = item.firstStr("id_phieu_thu", "id"),
+                ghiChu = item.str("ghi_chu"),
+                codeHoaDon = item.str("code_hoa_don"),
+                soHoaDon = item.str("so_hoa_don"),
+                ngayLapHoaDon = item.str("ngay_lap_hoa_don"),
+                nguoiLapHoaDon = item.str("nguoi_lap_hoa_don"),
+                ngayThuChi = item.str("ngay_thu_chi"),
+                tienPhieuThu = item.firstDouble("tien_phieu_thu"),
+                maSinhVien = item.str("ma_sinh_vien"),
+                tenDayDu = item.str("ten_day_du"),
+                maLop = item.str("ma_lop"),
+                ngaySinh = item.str("ngay_sinh"),
+                hocKy = item.str("hoc_ky")
+            )
+        }
+        val provider = when {
+            data.flag("is_viettel") -> InvoiceProvider.VIETTEL
+            data.flag("is_vnpt") -> InvoiceProvider.VNPT
+            data.flag("is_misa") -> InvoiceProvider.MISA
+            data.flag("is_wintech") -> InvoiceProvider.WINTECH
+            data.flag("is_dreamsoft") -> InvoiceProvider.DREAMSOFT
+            else -> InvoiceProvider.UNKNOWN
+        }
+        return InvoicePage(
+            items = items,
+            totalItems = data.firstInt("total_items") ?: items.size,
+            provider = provider
+        )
+    }
+
+    // ------------------------- Điểm -------------------------
+
+    fun parseGradeSetting(body: JsonElement?): Int =
+        body.asObjectOrNull()?.obj("data")?.obj("setting")?.firstInt("loai_setting") ?: 0
+
+    fun parseEvaluationRestricted(body: JsonElement?): Boolean =
+        body.asObjectOrNull()?.str("str_hoan_thanh_dgrl")?.isNotBlank() == true
+
+    fun parseEvaluationSemester(body: JsonElement?): String? =
+        body.asObjectOrNull()?.obj("data")?.obj("hoc_ky_dgrl")?.str("hoc_ky")
+
+    /** data.ds_mon_hoc_chua_dgrl → tập khóa "hoc_ky|ma_mon|nhom_to" và "hoc_ky|ma_mon". */
+    fun parseIncompleteEvaluationSubjects(body: JsonElement?): List<JsonObject> {
+        val data = body.asObjectOrNull()?.obj("data") ?: return emptyList()
+        return data.rawArr("ds_mon_hoc_chua_dgrl").mapNotNull { if (it.isJsonObject) it.asJsonObject else null }
+    }
+
+    fun parseGrades(body: JsonElement?): List<GradeTerm> {
+        val data = body.asObjectOrNull()?.obj("data") ?: return emptyList()
+        return data.arr("ds_diem_hocky").map { term ->
+            GradeTerm(
+                hocKy = term.str("hoc_ky"),
+                tenHocKy = term.str("ten_hoc_ky"),
+                ghiChuHocKy = term.str("ghi_chu_hoc_ky"),
+                dtbHkHe4 = term.str("dtb_hk_he4"),
+                dtbHkHe10 = term.str("dtb_hk_he10"),
+                soTinChiDatHk = term.str("so_tin_chi_dat_hk"),
+                diemRlHk = term.str("diemrl_hk"),
+                phanLoaiRlHk = term.str("phan_loai_rl_hk"),
+                phanLoaiRlHkEg = term.str("phan_loai_rl_hk_eg"),
+                dtbTichLuyHe4 = term.str("dtb_tich_luy_he_4"),
+                dtbTichLuyHe10 = term.str("dtb_tich_luy_he_10"),
+                soTinChiDatTichLuy = term.str("so_tin_chi_dat_tich_luy"),
+                diemRlHkTl = term.str("diemrl_hk_tl"),
+                xepLoaiTkbHk = term.str("xep_loai_tkb_hk"),
+                xepLoaiTkbHkEg = term.str("xep_loai_tkb_hk_eg"),
+                subjects = term.arr("ds_diem_mon_hoc").map(::parseGradeSubject)
+            )
+        }
+    }
+
+    private fun parseGradeSubject(item: JsonObject): GradeSubject = GradeSubject(
+        maMon = item.str("ma_mon"),
+        nhomTo = item.str("nhom_to"),
+        tenMon = item.str("ten_mon"),
+        tenMonEg = item.str("ten_mon_eg"),
+        soTinChi = item.str("so_tin_chi"),
+        diemTk = item.str("diem_tk"),
+        diemTkSo = item.str("diem_tk_so"),
+        diemTkChu = item.str("diem_tk_chu"),
+        diemThi = item.str("diem_thi"),
+        diemK1 = item.str("diem_k1"),
+        ketQua = item.firstInt("ket_qua"),
+        hienThiKetQua = item.str("hien_thi_ket_qua"),
+        khongTinhDiemTbtl = item.flag("khong_tinh_diem_tbtl"),
+        components = item.arr("ds_diem_thanh_phan").map(::parseGradeComponent),
+        chuyenDiemVeHocKy = item.str("chuyen_diem_ve_hoc_ky"),
+        loaiNganh = item.str("loai_nganh")
+    )
+
+    private fun parseGradeComponent(item: JsonObject): GradeComponent = GradeComponent(
+        name = item.firstStr("ten_thanh_phan", "ten_diem_thanh_phan", "ten"),
+        weight = item.firstStr("trong_so"),
+        score = item.firstStr("diem_thanh_phan", "diem", "value")
+    )
+
+    // ------------------------- Đăng ký môn học -------------------------
+
+    fun parseRegistrationData(body: JsonElement?): RegistrationData {
+        val data = body.asObjectOrNull()?.obj("data") ?: return RegistrationData()
+        val subjects = data.arr("ds_mon_hoc").associateNotNull { it.str("ma") to it.str("ten") }
+        val groups = data.arr("ds_nhom_to").map { item ->
+            val maMon = item.str("ma_mon")
+            RegistrationGroup(
+                idToHoc = item.firstStr("id_to_hoc", "id"),
+                idToHocRaw = item.get("id_to_hoc"),
+                idMon = item.str("id_mon"),
+                maMon = maMon,
+                tenMon = item.firstStr("ten_mon") ?: maMon?.let { subjects[it] },
+                tenMonEg = item.firstStr("ten_mon_eg", "ten_eg"),
+                nhomTo = item.firstStr("nhom_to", "ma_nhom"),
+                soTc = item.firstStr("so_tc", "so_tin_chi"),
+                tenGiangVien = item.firstStr("ten_giang_vien", "giang_vien"),
+                maPhong = item.firstStr("ma_phong", "ten_phong_hoc", "phong_hoc"),
+                lop = item.str("lop"),
+                dsLop = item.stringList("ds_lop"),
+                dsKhoa = item.stringList("ds_khoa"),
+                siSo = item.firstStr("si_so", "sl_cl"),
+                conLai = item.firstStr("sl_con_lai", "con_lai", "sl_cl"),
+                isRegistered = item.flag("is_dk"),
+                enabled = item.flag("enable", true),
+                disabledReason = item.firstStr("gc_enable", "ly_do_khong_the_dk"),
+                isRot = item.flag("is_rot"),
+                isCtdt = item.flag("is_ctdt"),
+                isChctdt = item.flag("is_chctdt"),
+                tkb = item.str("tkb"),
+                lichThi = item.firstStr("lich_thi", "ten_dia_diem_thi"),
+                note = item.firstStr("gc_to_hop", "ghi_chu"),
+                hocPhi = item.firstDouble("so_tien_phai_dong", "hoc_phi")
+            )
+        }
+        return RegistrationData(
+            hocKyTitle = data.firstStr("hoc_ky_dang_ky", "title"),
+            note = data.firstStr("ghi_chu_dkmh", "dien_giai_enable_chung"),
+            inPeriod = data.flag("trong_thoi_gian_dang_ky"),
+            minCredits = data.firstInt("so_tin_chi_min"),
+            groups = groups,
+            subjectNames = subjects
+        )
+    }
+
+    fun parseRegisteredCourses(body: JsonElement?): List<RegisteredCourse> {
+        val data = body.asObjectOrNull()?.obj("data") ?: return emptyList()
+        val subjectNames = data.arr("ds_mon_hoc").associateNotNull { it.str("ma") to it.str("ten") }
+        return data.arr("ds_kqdkmh").mapNotNull { item ->
+            val toHoc = item.obj("to_hoc") ?: return@mapNotNull null
+            val maMon = toHoc.str("ma_mon")
+            RegisteredCourse(
+                idKqdk = item.str("id_kqdk"),
+                idToHoc = toHoc.firstStr("id_to_hoc", "id"),
+                idToHocRaw = toHoc.get("id_to_hoc"),
+                idMon = toHoc.str("id_mon"),
+                maMon = maMon,
+                tenMon = toHoc.firstStr("ten_mon") ?: maMon?.let { subjectNames[it] },
+                nhomTo = toHoc.firstStr("nhom_to", "ma_nhom"),
+                soTc = toHoc.firstStr("so_tc", "so_tin_chi", "so_tc_hp"),
+                tenGiangVien = toHoc.firstStr("ten_giang_vien", "giang_vien"),
+                ngayDangKy = item.str("ngay_dang_ky"),
+                canCancel = item.flag("enable_xoa", true),
+                cancelDisabledReason = item.str("dien_giai_enable_xoa"),
+                note = item.firstStr("ghi_chu", "ghi_chu_kqdk")
+            )
+        }
+    }
+
+    fun parseRegistrationResult(body: JsonElement?): RegistrationResult {
+        val root = body.asObjectOrNull()
+            ?: return RegistrationResult(success = false, error = "Portal không trả về kết quả đăng ký.")
+        val data = root.obj("data")
+            ?: return RegistrationResult(
+                success = false,
+                error = root.str("message")?.takeIf { it.isNotBlank() } ?: "Không thực hiện được đăng ký môn học."
+            )
+        val message = root.str("message")?.takeIf { it.isNotBlank() }
+        val errorNotice = data.str("thong_bao_loi")?.takeIf { it.isNotBlank() }
+        val warning = data.str("thong_bao_tien_quyet")?.takeIf { it.isNotBlank() }
+        val removedIds = parseIdList(data.get("id_to_hoc_xoa"))
+        val needsConfirm = data.flag("is_choose")
+        val success = if (data.has("is_thanh_cong")) {
+            data.flag("is_thanh_cong")
+        } else {
+            errorNotice == null
+        }
+        if (needsConfirm) {
+            // Web hiển thị hộp thoại xác nhận (message/notice); sau khi người dùng đồng ý thì áp dụng
+            // luôn kết quả server đã trả về (không gọi lại API lần hai).
+            return RegistrationResult(
+                needsConfirm = true,
+                success = success,
+                message = message ?: warning ?: errorNotice ?: "Bạn có chắc chắn muốn thực hiện thay đổi này?",
+                error = errorNotice ?: if (!success) message else null,
+                warning = warning,
+                removedIds = removedIds
+            )
+        }
+        return if (success) {
+            // Web hiển thị thông báo tiên quyết (nếu có) rồi thông báo kết quả (thong_bao_loi có thể
+            // mang nội dung thông tin ngay cả khi thành công).
+            val notice = listOfNotNull(warning, errorNotice)
+                .distinct()
+                .joinToString("\n")
+                .takeIf { it.isNotBlank() }
+            RegistrationResult(success = true, message = notice, warning = warning, removedIds = removedIds)
+        } else {
+            RegistrationResult(
+                success = false,
+                error = errorNotice ?: message ?: "Không thực hiện được đăng ký môn học.",
+                warning = warning,
+                removedIds = removedIds
+            )
+        }
+    }
+
+    /** `id_to_hoc_xoa` có thể là chuỗi "12,34" hoặc mảng; chuẩn hoá thành danh sách id. */
+    fun parseIdList(el: JsonElement?): List<String> = when {
+        el == null || el.isJsonNull -> emptyList()
+        el.isJsonPrimitive -> el.asString.split(",")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+        el.isJsonArray -> el.asJsonArray.mapNotNull { item ->
+            if (!item.isJsonPrimitive) return@mapNotNull null
+            item.asString.trim().takeIf { it.isNotEmpty() }
+        }
+        else -> emptyList()
+    }
+
+    // ------------------------- Đăng ký cấp giấy chứng nhận -------------------------
+
+    /**
+     * `sms/w-kiemtradkgcn`: `code 200` + `message` rỗng là đủ điều kiện; `code 200` + message khác
+     * rỗng (hoặc `str_hoan_thanh_dgrl`) hoặc `code 500` + message là bị chặn kèm lý do.
+     */
+    fun parseCertificateCondition(body: JsonElement?): CertificateCondition {
+        val root = body.asObjectOrNull()
+            ?: return CertificateCondition(false, "Không kiểm tra được điều kiện đăng ký giấy chứng nhận.")
+        val code = root.get("code").lenientInt()
+        val message = root.str("message")
+        val reason = root.str("str_hoan_thanh_dgrl")
+        return when {
+            code == 200 && message.isNullOrEmpty() -> CertificateCondition(allowed = true)
+            code == 200 -> CertificateCondition(
+                allowed = false,
+                message = reason?.takeIf { it.isNotBlank() }
+                    ?: message?.takeIf { it.isNotBlank() }
+                    ?: "Bạn chưa đủ điều kiện đăng ký giấy chứng nhận."
+            )
+            code == 500 -> CertificateCondition(
+                allowed = false,
+                message = message?.takeIf { it.isNotBlank() }
+                    ?: "Bạn chưa đủ điều kiện đăng ký giấy chứng nhận."
+            )
+            else -> CertificateCondition(
+                allowed = false,
+                message = message?.takeIf { it.isNotBlank() }
+                    ?: "Không kiểm tra được điều kiện đăng ký giấy chứng nhận."
+            )
+        }
+    }
+
+    fun parseCertificateTypes(body: JsonElement?): CertificateTypeList {
+        val data = body.asObjectOrNull()?.obj("data") ?: return CertificateTypeList()
+        return CertificateTypeList(
+            types = data.arr("ds_GiayCN").map(::parseCertificateType),
+            isShowGhiChuGcn = data.flag("is_show_ghi_chu_GCN"),
+            isThuPhiVangLai = data.flag("is_thu_phi_vang_lai")
+        )
+    }
+
+    private fun parseCertificateType(item: JsonObject): CertificateType {
+        val vangLai = item.obj("loai_vang_lai")?.let { fee ->
+            CertificateFee(
+                donGia = fee.firstDouble("don_gia"),
+                thueVat = fee.firstDouble("thue_vat"),
+                soTienThue = fee.firstDouble("so_tien_thue"),
+                idLoaiThu = fee.firstStr("id_loai_thu")
+            )
+        }
+        return CertificateType(
+            idGiayCn = item.firstStr("id_GiayCN", "id"),
+            idGiayCnRaw = item.get("id_GiayCN") ?: item.get("id"),
+            maGiayCn = item.firstStr("ma_GiayCN", "ma_giay_cn"),
+            tenGiayCn = item.firstStr("ten_GiayCN", "ten_giay_cn"),
+            tenNhomGiayCn = item.firstStr("ten_nhom_GiayCN", "ten_nhom"),
+            loaiGcn = item.firstInt("loai_gcn"),
+            lePhi = item.firstDouble("le_phi") ?: 0.0,
+            idBodemGcn = item.firstStr("id_bodem_gcn"),
+            idBodemGcnRaw = item.get("id_bodem_gcn"),
+            dsThongTinBoSung = item.arr("ds_thong_tin_bo_sung")
+                .map(::parseCertificateExtraInfo)
+                .sortedBy { it.order ?: Int.MAX_VALUE },
+            ghiChuLoiNhanSv = item.firstStr("ghi_chu_loi_nhan_sv", "luu_y"),
+            ghiChuGiayCn = item.str("ghi_chu_GiayCN"),
+            noiNhanGiayCn = item.str("noi_nhan_GiayCN"),
+            isBatBuocFileMinhChung = item.flag("is_batbuoc_fileminhchung"),
+            isBangDiem = item.flag("is_bang_diem"),
+            bangDiemHocKy = item.flag("bang_diem_hoc_ky"),
+            loaiVangLai = vangLai,
+            donGia = item.firstDouble("don_gia"),
+            thueVat = item.firstDouble("thue_vat"),
+            soTienThue = item.firstDouble("so_tien_thue"),
+            idLoaiThu = item.firstStr("id_loai_thu")
+        )
+    }
+
+    private fun parseCertificateExtraInfo(item: JsonObject): CertificateExtraInfo =
+        CertificateExtraInfo(
+            question = item.firstStr("noi_dung_cau_hoi", "cau_hoi", "ten", "noi_dung"),
+            answer = item.str("noi_dung_tra_loi").orEmpty(),
+            required = item.flag("is_bat_buoc") || item.flag("is_bat_buoc_ld"),
+            order = item.firstInt("stt_gcnct"),
+            raw = item
+        )
+
+    fun parseCertificateRegistrations(body: JsonElement?): CertificateRegistrations {
+        val data = body.asObjectOrNull()?.obj("data") ?: return CertificateRegistrations()
+        val items = data.arr("ds_XuLyCN")
+            .map(::parseCertificateRegistration)
+            .sortedWith(compareByDescending { it.ngayDk.orEmpty() })
+        return CertificateRegistrations(
+            items = items,
+            tenNhhk = data.firstStr("ten_nhhk_gcn", "ten_NHHK"),
+            nhhk = data.get("NHHK"),
+            showDonViXuLy = data.flag("show_don_vi_xu_ly")
+        )
+    }
+
+    private fun parseCertificateRegistration(item: JsonObject): CertificateRegistration =
+        CertificateRegistration(
+            idGiayCn = item.firstStr("id_GiayCN"),
+            idGiayCnRaw = item.get("id_GiayCN"),
+            idGiayCnSv = item.firstStr("id_GiayCN_SV", "id"),
+            tenGiayCn = item.firstStr("ten_GiayCN", "ten"),
+            lyDo = item.str("ly_do_dk_gcn"),
+            filename = item.str("filename"),
+            filenameMinhChung = item.str("filename_minh_chung"),
+            fileMinhChung = item.str("file_minh_chung"),
+            filenameThongTin = item.str("filename_thong_tin"),
+            fileThongTin = item.str("file_thong_tin"),
+            filenameThanhToan = item.str("filename_thanh_toan"),
+            fileThanhToan = item.str("file_thanh_toan"),
+            dsTienDo = item.arr("ds_tien_do").map(::parseCertificateProgress),
+            ngayDk = item.str("ngaydk"),
+            ngayCap = item.str("ngay_cap"),
+            trangThai = item.firstInt("trangthai") ?: 0,
+            soGcn = item.firstStr("so_gcn"),
+            trangThaiXuLy = item.str("trang_thai_xu_ly"),
+            phanHoi = item.str("phanhoi"),
+            dsPhanHoi = item.arr("ds_phan_hoi").map(::parseCertificateFeedback),
+            soTienDeNghi = item.firstDouble("so_tien_de_nghi"),
+            soTienThanhToan = item.firstDouble("so_tien_thanh_toan"),
+            fileDuyet = item.str("file_duyet"),
+            filenameDuyet = item.str("filename_duyet"),
+            dsThongTinBoSung = item.arr("ds_thong_tin_bo_sung")
+                .map(::parseCertificateExtraInfo)
+                .sortedBy { it.order ?: Int.MAX_VALUE },
+            tuHocKy = item.str("tu_hoc_ky"),
+            denHocKy = item.str("den_hoc_ky"),
+            soLuongBangDiem = item.firstInt("so_luong_bang_diem"),
+            loaiGcn = item.firstInt("loai_gcn"),
+            nganHang = item.str("ngan_hang"),
+            chiNhanh = item.str("chi_nhanh"),
+            soTaiKhoan = item.str("so_tai_khoan"),
+            tenChuTaiKhoan = item.str("ten_chu_tai_khoan"),
+            lePhi = item.firstDouble("le_phi")
+        )
+
+    private fun parseCertificateProgress(item: JsonObject): CertificateProgress = CertificateProgress(
+        tenDonVi = item.firstStr("ten_don_vi"),
+        userXuLy = item.firstStr("user_xu_ly", "nguoi_xu_ly"),
+        ngayXuLy = item.str("ngay_xu_ly"),
+        trangThaiXuLy = item.str("trang_thai_xu_ly"),
+        maTrangThai = item.firstInt("ma_trang_thai_xu_ly"),
+        isMute = item.flag("is_mute")
+    )
+
+    private fun parseCertificateFeedback(item: JsonObject): CertificateFeedback = CertificateFeedback(
+        tenDonVi = item.firstStr("ten_don_vi"),
+        ghiChu = item.str("ghi_chu")
+    )
+
+    /**
+     * `sms/w-savesvdkgcn`: thành công khi `code 200` và `data.ds_XuLyCN` là mảng; `code 500` trả
+     * message lỗi; `code 200` thiếu danh sách coi như không lưu được (giống web không báo thành công).
+     */
+    fun parseCertificateSaveResult(body: JsonElement?): CertificateSaveResult {
+        val root = body.asObjectOrNull()
+            ?: return CertificateSaveResult(
+                success = false,
+                error = "Portal không trả về kết quả đăng ký giấy chứng nhận."
+            )
+        val code = root.get("code").lenientInt()
+        val message = root.str("message")?.takeIf { it.isNotBlank() }
+        val data = root.obj("data")
+        val itemsEl = data?.get("ds_XuLyCN")?.takeIf { it.isJsonArray }
+        val items = itemsEl?.asJsonArray?.mapNotNull { el ->
+            if (el.isJsonObject) parseCertificateRegistration(el.asJsonObject) else null
+        }?.sortedWith(compareByDescending { it.ngayDk.orEmpty() })
+        return when {
+            code == 200 && items != null -> CertificateSaveResult(
+                success = true,
+                message = message ?: "Đã lưu đăng ký giấy chứng nhận.",
+                items = items
+            )
+            code == 500 -> CertificateSaveResult(
+                success = false,
+                error = message ?: "Không lưu được đăng ký giấy chứng nhận. Vui lòng kiểm tra lại thông tin."
+            )
+            code == 200 -> CertificateSaveResult(
+                success = false,
+                error = "Portal không trả về danh sách sau khi lưu. Vui lòng tải lại để kiểm tra."
+            )
+            else -> CertificateSaveResult(
+                success = false,
+                error = message ?: "Không lưu được đăng ký giấy chứng nhận."
+            )
+        }
+    }
+
+    fun parseCertificateActionResult(body: JsonElement?): CertificateActionResult {
+        val root = body.asObjectOrNull()
+            ?: return CertificateActionResult(false, error = "Portal không trả về kết quả xoá đăng ký.")
+        val code = root.get("code").lenientInt()
+        val message = root.str("message")?.takeIf { it.isNotBlank() }
+        return if (code == 200) {
+            CertificateActionResult(
+                success = true,
+                message = message ?: "Đã xoá đăng ký giấy chứng nhận."
+            )
+        } else {
+            CertificateActionResult(
+                success = false,
+                error = message ?: "Không xoá được đăng ký. Vui lòng kiểm tra lại."
+            )
+        }
+    }
+
+    fun parseCertificateGuide(body: JsonElement?): CertificateGuide {
+        val root = body.asObjectOrNull() ?: return CertificateGuide()
+        val data = root.obj("data") ?: root
+        val url = data.firstStr("URLFile", "url_file", "url") ?: root.firstStr("URLFile", "url_file")
+        val base64 = data.firstStr("FileBase64", "file_base64") ?: root.firstStr("FileBase64", "file_base64")
+        val filename = url?.substringAfterLast('/')?.substringBefore('?')?.takeIf { it.isNotBlank() }
+        val hasFile = root.flag("isCoFile") || data.flag("isCoFile") ||
+            !url.isNullOrBlank() || !base64.isNullOrBlank()
+        return CertificateGuide(
+            hasFile = hasFile,
+            url = url?.takeIf { it.isNotBlank() },
+            base64 = base64?.takeIf { it.isNotBlank() },
+            filename = filename
+        )
+    }
+
+    // ------------------------- Hóa đơn: kết quả tải -------------------------
+
+    fun parseViettelInvoice(body: JsonElement?): InvoiceDownload {
+        val root = body.asObjectOrNull()
+            ?: throw PortalException("Hóa đơn không có dữ liệu PDF.")
+        val errorCode = root.str("errorCode")
+        if (!errorCode.isNullOrBlank() && errorCode != "0") {
+            val description = root.str("description").orEmpty()
+            throw PortalException("Không tải được hóa đơn ($errorCode${if (description.isNotBlank()) ": $description" else ""}).")
+        }
+        val base64 = root.firstStr("fileToBytes")
+            ?: root.obj("data")?.firstStr("fileToBytes", "file_to_bytes")
+        val bytes = base64?.let(::decodeBase64Pdf)
+            ?: throw PortalException("Hóa đơn không có dữ liệu PDF.")
+        return InvoiceDownload.Pdf("hoa-don.pdf", bytes)
+    }
+
+    fun parseVnptInvoice(text: String): InvoiceDownload {
+        val trimmed = text.trim()
+        if (trimmed.startsWith("ERR:")) throw PortalException(trimmed.removePrefix("ERR:").trim().ifBlank { "Không tải được hóa đơn." })
+        if (trimmed.startsWith("{")) {
+            val message = runCatching { com.google.gson.JsonParser.parseString(trimmed) }.getOrNull()
+                .asObjectOrNull()?.firstStr("message", "error", "description")
+            throw PortalException(message ?: "Không tải được hóa đơn.")
+        }
+        val compact = trimmed.filterNot { it.isWhitespace() }.trim('"')
+        val bytes = decodeBase64Pdf(compact) ?: throw PortalException("Hóa đơn không có dữ liệu PDF.")
+        return InvoiceDownload.Pdf("hoa-don.pdf", bytes)
+    }
+
+    fun parseDreamsoftInvoice(body: JsonElement?): InvoiceDownload {
+        val root = body.asObjectOrNull() ?: throw PortalException("Không tải được hóa đơn.")
+        val status = root.firstInt("Status", "status")
+        val message = root.firstStr("Message", "message").orEmpty()
+        if (status != null && status != 200) {
+            throw PortalException("Không tải được hóa đơn ($status${if (message.isNotBlank()) ": $message" else ""}).")
+        }
+        val dataObj = root.obj("Data") ?: root.obj("data")
+        val base64 = dataObj?.firstStr("Html", "html")
+            ?: root.firstStr("Data", "data")
+        val bytes = base64?.let(::decodeBase64Pdf) ?: throw PortalException("Hóa đơn không có dữ liệu PDF.")
+        return InvoiceDownload.Pdf("hoa-don.pdf", bytes)
+    }
+
+    fun parseWintechInvoice(body: JsonElement?): InvoiceDownload {
+        val root = body.asObjectOrNull() ?: throw PortalException("Không tải được hóa đơn.")
+        val errorCode = root.firstInt("ErrorCode", "errorCode")
+        if (errorCode != null && errorCode != 0) {
+            val message = root.firstStr("errorMessage", "ErrorMessage").orEmpty()
+            throw PortalException("Không tải được hóa đơn ($errorCode${if (message.isNotBlank()) ": $message" else ""}).")
+        }
+        val url = root.obj("data")?.firstStr("link") ?: root.obj("Data")?.firstStr("link") ?: root.str("link")
+        if (url.isNullOrBlank()) throw PortalException("Hóa đơn không có liên kết tải xuống.")
+        return InvoiceDownload.OpenUrl(url)
+    }
+
+    fun parseErrorCode(body: JsonElement?): Int? = body.asObjectOrNull()?.get("code").lenientInt()
+    fun parseErrorMessage(body: JsonElement?): String? = body.asObjectOrNull()?.str("message")
+
+    private fun JsonElement?.asObjectOrNull(): JsonObject? =
+        if (this != null && isJsonObject) asJsonObject else null
+
+    private inline fun <K, V> List<JsonObject>.associateNotNull(transform: (JsonObject) -> Pair<K?, V?>): Map<K, V> {
+        val result = LinkedHashMap<K, V>()
+        for (item in this) {
+            val (key, value) = transform(item)
+            if (key != null && value != null) result[key] = value
+        }
+        return result
+    }
+}
+
+/** Định dạng tiền rút gọn dùng trong mô tả dòng học phí. */
+internal fun formatMoneyShort(value: Double): String =
+    if (value == value.toLong().toDouble()) "${value.toLong()} đ" else "%,.0f đ".format(value)

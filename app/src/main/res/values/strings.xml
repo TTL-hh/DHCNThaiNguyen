@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DHCN Thái Nguyên</string>
+    <string name="notification_channel_name">Thông báo TNUT</string>
+    <string name="notification_channel_description">Thông báo mới từ cổng portal.tnut.edu.vn</string>
+    <string name="notification_default_title">Thông báo mới từ TNUT</string>
+    <string name="notification_default_text">Bạn có thông báo mới</string>
+    <string name="notification_summary_title">DHCN Thái Nguyên</string>
+    <plurals name="new_notifications_count">
+        <item quantity="other">%d thông báo mới</item>
+    </plurals>
+</resources>

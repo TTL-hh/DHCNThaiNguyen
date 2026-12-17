@@ -1,0 +1,210 @@
+package vn.edu.dhcnthainguyen.data
+
+import com.google.gson.JsonElement
+import okhttp3.ResponseBody
+import retrofit2.Response
+import retrofit2.http.Body
+import retrofit2.http.Field
+import retrofit2.http.FormUrlEncoded
+import retrofit2.http.POST
+import retrofit2.http.Path
+import retrofit2.http.Query
+
+/**
+ * Các endpoint thật của portal.tnut.edu.vn (đối chiếu từ bundle JS của web).
+ * Dùng Response<T> để chủ động xử lý cả HTTP lỗi lẫn JSON code 401 trả trong HTTP 200.
+ *
+ * Các endpoint nghiệp vụ sinh viên trả về Response<JsonElement> và được đọc thủ công bằng
+ * FeatureJson vì portal trả field không ổn định kiểu (số/chuỗi/boolean thay đổi tuỳ cấu hình).
+ */
+interface PortalApi {
+
+    @FormUrlEncoded
+    @POST("auth/login")
+    suspend fun login(
+        @Field("grant_type") grantType: String,
+        @Field("username") username: String,
+        @Field("password") password: String,
+        @Field("uri") uri: String,
+        @Field("vaitro") vaitro: String,
+        @Field("mgr") mgr: Int
+    ): Response<LoginResponse>
+
+    @FormUrlEncoded
+    @POST("auth/login")
+    suspend fun refresh(
+        @Field("grant_type") grantType: String,
+        @Field("refresh_token") refreshToken: String
+    ): Response<LoginResponse>
+
+    @POST("web/w-locdsthongbao")
+    suspend fun getNotifications(
+        @Body body: NotificationRequest
+    ): Response<ApiResponse<NotificationData>>
+
+    @POST("web/w-luudadocthongbao")
+    suspend fun markRead(
+        @Body body: MarkReadRequest
+    ): Response<ApiResponse<NotificationData>>
+
+    /**
+     * Trả HTTP 412 nếu tài khoản đang bị yêu cầu xác thực OTP. Khi không cần OTP, portal trả
+     * HTTP 200 với body là chuỗi JSON `"otp"` thay vì object `{code, data...}` nên kiểu trả về
+     * là JsonElement để đọc được mọi dạng JSON.
+     */
+    @POST("web/w-checkotp")
+    suspend fun checkOtp(
+        @Body body: Map<String, String>
+    ): Response<JsonElement>
+
+    /** Gửi mã OTP tới email đã đăng ký; data là email (dạng chuỗi) hoặc rỗng. */
+    @POST("otp/setup")
+    suspend fun setupOtp(
+        @Body body: Map<String, String>
+    ): Response<ApiResponse<JsonElement>>
+
+    @POST("otp/validate/{code}")
+    suspend fun validateOtp(
+        @Path("code") code: String,
+        @Body body: Map<String, String>
+    ): Response<ApiResponse<JsonElement>>
+
+    // ---------------------------------------------------------------------
+    // Thời khóa biểu
+    // ---------------------------------------------------------------------
+
+    @POST("sch/w-locdshockytkbuser")
+    suspend fun getTimetableSemesters(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("sch/w-locdstkbtuanusertheohocky")
+    suspend fun getTimetableWeeks(@Body body: JsonElement): Response<JsonElement>
+
+    // ---------------------------------------------------------------------
+    // Lịch thi
+    // ---------------------------------------------------------------------
+
+    @POST("report/w-locdshockylichthisinhvien")
+    suspend fun getExamSemesters(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("epm/w-locdslichthisvtheohocky")
+    suspend fun getExamSchedule(@Body body: JsonElement): Response<JsonElement>
+
+    // ---------------------------------------------------------------------
+    // Học phí
+    // ---------------------------------------------------------------------
+
+    @POST("report/w-locdshockyhocphisinhvien")
+    suspend fun getTuitionSemesters(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("rms/w-locdstonghophocphisv")
+    suspend fun getTuitionSummary(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("rms/w-locdschitiethocphisvtheohocky")
+    suspend fun getTuitionDetail(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("merchant/w-locdsphieubaohocphisinhvien")
+    suspend fun getTuitionBills(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("merchant/w-locdsnganhang")
+    suspend fun getBanks(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("merchant/w-khoitaothanhtoanhocphi")
+    suspend fun createTuitionPayment(@Body body: JsonElement): Response<JsonElement>
+
+    // ---------------------------------------------------------------------
+    // Hóa đơn điện tử
+    // ---------------------------------------------------------------------
+
+    @POST("rms/w-locdshockyhoadondientu")
+    suspend fun getInvoiceSemesters(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("rms/w-locdshoadondientu")
+    suspend fun getInvoices(@Body body: JsonElement): Response<JsonElement>
+
+    /** Các endpoint tải hóa đơn trả về base64 hoặc text thuần nên đọc dạng ResponseBody. */
+    @POST("rms/w-taihoadondientuviettel")
+    suspend fun downloadViettelInvoice(
+        @Query("id_phieu_thu") idPhieuThu: String,
+        @Query("ghi_chu") ghiChu: String
+    ): Response<ResponseBody>
+
+    @POST("rms/w-taihoadondientuvnpt")
+    suspend fun downloadVnptInvoice(
+        @Query("id_phieu_thu") idPhieuThu: String,
+        @Query("ghi_chu") ghiChu: String
+    ): Response<ResponseBody>
+
+    @POST("rms/w-taihoadondientuwintech")
+    suspend fun downloadWintechInvoice(
+        @Query("id_phieu_thu") idPhieuThu: String,
+        @Query("ghi_chu") ghiChu: String
+    ): Response<ResponseBody>
+
+    @POST("rms/w-taihoadondientudreamsoft")
+    suspend fun downloadDreamsoftInvoice(
+        @Query("id_phieu_thu") idPhieuThu: String,
+        @Query("ghi_chu") ghiChu: String
+    ): Response<ResponseBody>
+
+    // ---------------------------------------------------------------------
+    // Điểm
+    // ---------------------------------------------------------------------
+
+    @POST("srm/w-locsettingxemdiemdg")
+    suspend fun getGradeSettings(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("srm/w-kiemtrahoanthanhdg")
+    suspend fun checkEvaluationDone(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("srm/w-lochockydanhgia")
+    suspend fun getEvaluationSemester(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("srm/w-locdsmonhocchuadg")
+    suspend fun getIncompleteEvaluationSubjects(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("srm/w-locdsdiemsinhvien")
+    suspend fun getGrades(
+        @Query("hien_thi_mon_theo_hkdk") showByRegistration: Int,
+        @Body body: JsonElement
+    ): Response<JsonElement>
+
+    // ---------------------------------------------------------------------
+    // Đăng ký môn học
+    // ---------------------------------------------------------------------
+
+    @POST("dkmh/w-locdsnhomto")
+    suspend fun getRegistrationGroups(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("dkmh/w-locdskqdkmhsinhvien")
+    suspend fun getRegisteredCourses(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("dkmh/w-xulydkmhsinhvien")
+    suspend fun submitRegistration(@Body body: JsonElement): Response<JsonElement>
+
+    // ---------------------------------------------------------------------
+    // Đăng ký cấp giấy chứng nhận
+    // ---------------------------------------------------------------------
+
+    /** Body là chuỗi rỗng `""` giống web; `code 200` + message rỗng = đủ điều kiện. */
+    @POST("sms/w-kiemtradkgcn")
+    suspend fun checkCertificateCondition(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("sms/w-locdsdanhmucgcn")
+    suspend fun getCertificateTypes(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("sms/w-locdssvdkgcn")
+    suspend fun getCertificateRegistrations(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("sms/w-savesvdkgcn")
+    suspend fun saveCertificateRegistration(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("sms/w-xoagiaycn")
+    suspend fun deleteCertificateRegistration(
+        @Query("IDGiayCN_SV") idGiayCnSv: String,
+        @Body body: JsonElement
+    ): Response<JsonElement>
+
+    /** File hướng dẫn/biểu mẫu của loại giấy chứng nhận (base64 hoặc URL). */
+    @POST("sms/w-filehuongdangcn")
+    suspend fun getCertificateGuide(@Body body: JsonElement): Response<JsonElement>
+}

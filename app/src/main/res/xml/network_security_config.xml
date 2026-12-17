@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Mặc định: chỉ tin CA hệ thống, không cho phép cleartext. -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!--
+        portal.tnut.edu.vn dùng chuỗi: *.tnut.edu.vn
+          <- GlobalSign GCC R46 AlphaSSL CA 2025
+          <- GlobalSign Root R46 (CA gốc)
+        Một số máy Android 13 (vd. Samsung) không có GlobalSign Root R46 trong
+        /system/etc/security/cacerts mà chỉ có trong CA store của APEX Conscrypt,
+        nên TrustManager của app báo "Trust anchor for certification path not found".
+        Tin thêm đúng CA gốc R46 (kèm CA hệ thống) cho riêng miền tnut.edu.vn.
+    -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">tnut.edu.vn</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/globalsign_root_r46" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

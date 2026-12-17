@@ -1,0 +1,1552 @@
+package vn.edu.dhcnthainguyen.ui
+
+import android.app.Application
+import android.util.Log
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.google.gson.JsonElement
+import com.google.gson.JsonPrimitive
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import vn.edu.dhcnthainguyen.BuildConfig
+import vn.edu.dhcnthainguyen.DhcnApp
+import vn.edu.dhcnthainguyen.data.BankOption
+import vn.edu.dhcnthainguyen.data.CertificateGuide
+import vn.edu.dhcnthainguyen.data.CertificateRegistration
+import vn.edu.dhcnthainguyen.data.CertificateSubmission
+import vn.edu.dhcnthainguyen.data.CertificateType
+import vn.edu.dhcnthainguyen.data.ExamSchedule
+import vn.edu.dhcnthainguyen.data.GradesResult
+import vn.edu.dhcnthainguyen.data.InvoiceDownload
+import vn.edu.dhcnthainguyen.data.InvoiceItem
+import vn.edu.dhcnthainguyen.data.InvoicePage
+import vn.edu.dhcnthainguyen.data.InvoiceProvider
+import vn.edu.dhcnthainguyen.data.OtpRequiredException
+import vn.edu.dhcnthainguyen.data.RegisteredCourse
+import vn.edu.dhcnthainguyen.data.RegistrationData
+import vn.edu.dhcnthainguyen.data.RegistrationGroup
+import vn.edu.dhcnthainguyen.data.RegistrationResult
+import vn.edu.dhcnthainguyen.data.Semester
+import vn.edu.dhcnthainguyen.data.SessionExpiredException
+import vn.edu.dhcnthainguyen.data.TimetableData
+import vn.edu.dhcnthainguyen.data.TimetableWeek
+import vn.edu.dhcnthainguyen.data.TuitionBills
+import vn.edu.dhcnthainguyen.data.TuitionDetail
+import vn.edu.dhcnthainguyen.data.TuitionBill
+import vn.edu.dhcnthainguyen.data.TuitionSummary
+import java.io.File
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+
+data class TimetableUiState(
+    val semesters: List<Semester> = emptyList(),
+    val selected: Semester? = null,
+    val data: TimetableData? = null,
+    val selectedWeek: Int = 0,
+    val loading: Boolean = false,
+    val loadingData: Boolean = false,
+    val error: String? = null,
+    val loaded: Boolean = false
+) {
+    val week: TimetableWeek?
+        get() = data?.weeks?.getOrNull(selectedWeek)
+}
+
+data class ExamUiState(
+    val semesters: List<Semester> = emptyList(),
+    val selected: Semester? = null,
+    val midterm: Boolean = false,
+    val data: ExamSchedule? = null,
+    val loading: Boolean = false,
+    val loadingData: Boolean = false,
+    val error: String? = null,
+    val loaded: Boolean = false
+)
+
+data class TuitionUiState(
+    val semesters: List<Semester> = emptyList(),
+    val selected: Semester? = null,
+    val summary: TuitionSummary? = null,
+    val detail: TuitionDetail? = null,
+    val loading: Boolean = false,
+    val loadingDetail: Boolean = false,
+    val error: String? = null,
+    val loaded: Boolean = false,
+    // Thanh toán
+    val paymentDialogVisible: Boolean = false,
+    val loadingBills: Boolean = false,
+    val bills: TuitionBills? = null,
+    val banks: List<BankOption> = emptyList(),
+    val billsError: String? = null,
+    val paying: Boolean = false,
+    val paymentError: String? = null,
+    val paymentUrl: String? = null
+) {
+    val isAllSemesters: Boolean get() = selected?.hocKy == ALL_SEMESTERS_KEY
+
+    companion object {
+        const val ALL_SEMESTERS_KEY = "0"
+    }
+}
+
+sealed interface InvoiceEvent {
+    data class OpenPdf(val file: File) : InvoiceEvent
+    data class OpenUrl(val url: String) : InvoiceEvent
+}
+
+data class InvoicesUiState(
+    val semesters: List<Semester> = emptyList(),
+    val selected: Semester? = null,
+    val query: String = "",
+    val items: List<InvoiceItem> = emptyList(),
+    val total: Int = 0,
+    val page: Int = 1,
+    val provider: InvoiceProvider = InvoiceProvider.UNKNOWN,
+    val loading: Boolean = false,
+    val refreshing: Boolean = false,
+    val loadingMore: Boolean = false,
+    val loaded: Boolean = false,
+    val error: String? = null,
+    val downloadingId: String? = null,
+    val message: String? = null,
+    val event: InvoiceEvent? = null
+) {
+    val canLoadMore: Boolean get() = items.isNotEmpty() && items.size < total
+}
+
+data class GradesUiState(
+    val result: GradesResult? = null,
+    val loading: Boolean = false,
+    val refreshing: Boolean = false,
+    val error: String? = null,
+    val loaded: Boolean = false
+)
+
+data class PendingRegistration(
+    val idToHoc: JsonElement,
+    val register: Boolean,
+    val subjectLabel: String,
+    val serverMessage: String?,
+    val success: Boolean = true,
+    val errorMessage: String? = null
+)
+
+data class RegistrationUiState(
+    val data: RegistrationData? = null,
+    val registered: List<RegisteredCourse> = emptyList(),
+    val loading: Boolean = false,
+    val refreshing: Boolean = false,
+    val error: String? = null,
+    val loaded: Boolean = false,
+    val submittingId: String? = null,
+    val pendingConfirm: PendingRegistration? = null,
+    val message: String? = null,
+    val messageIsError: Boolean = false
+)
+
+enum class CertificateFileKind { MINH_CHUNG, THANH_TOAN }
+
+data class CertificateUiState(
+    val loading: Boolean = false,
+    val refreshing: Boolean = false,
+    val loaded: Boolean = false,
+    /** null = chưa kiểm tra, true = đủ điều kiện, false = bị chặn. */
+    val allowed: Boolean? = null,
+    val blockedMessage: String? = null,
+    val error: String? = null,
+    val types: List<CertificateType> = emptyList(),
+    val isShowGhiChuGcn: Boolean = false,
+    val isThuPhiVangLai: Boolean = false,
+    val registrations: List<CertificateRegistration> = emptyList(),
+    val showDonViXuLy: Boolean = false,
+    val tenNhhk: String? = null,
+    val semesters: List<Semester> = emptyList(),
+    // Form đăng ký mới
+    val selectedTypeId: String? = null,
+    val reason: String = "",
+    val extraAnswers: Map<Int, String> = emptyMap(),
+    val soLuongBangDiem: String = "",
+    val tuHocKy: Semester? = null,
+    val denHocKy: Semester? = null,
+    val soTienDeNghi: String = "",
+    val nganHang: String = "",
+    val chiNhanh: String = "",
+    val soTaiKhoan: String = "",
+    val tenChuTaiKhoan: String = "",
+    val paymentMethod: String = "direct",
+    val filenameMinhChung: String? = null,
+    val fileMinhChungBase64: String? = null,
+    val filenameThanhToan: String? = null,
+    val fileThanhToanBase64: String? = null,
+    val filenameThongTin: String? = null,
+    val fileThongTinBase64: String? = null,
+    val guideLoading: Boolean = false,
+    val guide: CertificateGuide? = null,
+    val formError: String? = null,
+    val submitting: Boolean = false,
+    val deletingId: String? = null,
+    val pendingDelete: CertificateRegistration? = null,
+    val message: String? = null,
+    val messageIsError: Boolean = false
+) {
+    val selectedType: CertificateType?
+        get() = selectedTypeId?.let { id -> types.firstOrNull { it.idGiayCn == id } }
+
+    val bangDiemQuantity: Int
+        get() = soLuongBangDiem.toIntOrNull()?.coerceIn(1, 10) ?: 1
+
+    /** Lệ phí dự kiến theo công thức web: (đơn giá + tiền thuế) × số lượng bảng điểm. */
+    val estimatedFee: Double
+        get() {
+            val type = selectedType ?: return 0.0
+            val quantity = if (type.isBangDiem) bangDiemQuantity else 1
+            return (type.unitFee + type.taxAmount) * quantity
+        }
+
+    val isOnlinePayment: Boolean
+        get() = selectedType?.requiresBankInfo == true && paymentMethod == "online"
+}
+
+// ---------------------------------------------------------------------------
+// ViewModel
+// ---------------------------------------------------------------------------
+
+class FeaturesViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val app = application as DhcnApp
+    private val repository get() = app.repository
+
+    private val _timetable = MutableStateFlow(TimetableUiState())
+    val timetable: StateFlow<TimetableUiState> = _timetable.asStateFlow()
+
+    private val _exams = MutableStateFlow(ExamUiState())
+    val exams: StateFlow<ExamUiState> = _exams.asStateFlow()
+
+    private val _tuition = MutableStateFlow(TuitionUiState())
+    val tuition: StateFlow<TuitionUiState> = _tuition.asStateFlow()
+
+    private val _invoices = MutableStateFlow(InvoicesUiState())
+    val invoices: StateFlow<InvoicesUiState> = _invoices.asStateFlow()
+
+    private val _grades = MutableStateFlow(GradesUiState())
+    val grades: StateFlow<GradesUiState> = _grades.asStateFlow()
+
+    private val _registration = MutableStateFlow(RegistrationUiState())
+    val registration: StateFlow<RegistrationUiState> = _registration.asStateFlow()
+
+    private val _certificates = MutableStateFlow(CertificateUiState())
+    val certificates: StateFlow<CertificateUiState> = _certificates.asStateFlow()
+
+    /** Thông báo phiên hết hạn / cần OTP để MainActivity đưa người dùng về màn đăng nhập. */
+    private val _sessionLost = MutableStateFlow<String?>(null)
+    val sessionLost: StateFlow<String?> = _sessionLost.asStateFlow()
+
+    fun clearSessionLost() {
+        _sessionLost.value = null
+    }
+
+    fun resetAll() {
+        _timetable.value = TimetableUiState()
+        _exams.value = ExamUiState()
+        _tuition.value = TuitionUiState()
+        _invoices.value = InvoicesUiState()
+        _grades.value = GradesUiState()
+        _registration.value = RegistrationUiState()
+        _certificates.value = CertificateUiState()
+        _sessionLost.value = null
+    }
+
+    // ---------------------------------------------------------------------
+    // Thời khóa biểu
+    // ---------------------------------------------------------------------
+
+    fun loadTimetableIfNeeded() {
+        val state = _timetable.value
+        if (state.loaded || state.loading || state.loadingData) return
+        reloadTimetable()
+    }
+
+    fun reloadTimetable() {
+        if (_timetable.value.loading || _timetable.value.loadingData) return
+        _timetable.update { it.copy(loading = true, error = null) }
+        launchCatching("timetableSemesters", onError = { msg ->
+            _timetable.update { it.copy(loading = false, error = msg) }
+        }) {
+            val semesters = repository.getTimetableSemesters()
+            val selected = _timetable.value.selected?.takeIf { old -> semesters.any { it.hocKy == old.hocKy } }
+                ?: semesters.firstOrNull()
+            if (selected == null) {
+                _timetable.update {
+                    it.copy(
+                        semesters = emptyList(),
+                        selected = null,
+                        data = null,
+                        loading = false,
+                        loadingData = false,
+                        loaded = true,
+                        error = null
+                    )
+                }
+                return@launchCatching
+            }
+            _timetable.update {
+                it.copy(semesters = semesters, selected = selected, loading = false, loadingData = true)
+            }
+            fetchTimetable(selected)
+        }
+    }
+
+    fun selectTimetableSemester(semester: Semester) {
+        val state = _timetable.value
+        if (state.selected?.hocKy == semester.hocKy && state.data != null) return
+        if (state.loadingData) return
+        _timetable.update {
+            it.copy(selected = semester, loadingData = true, error = null, selectedWeek = 0)
+        }
+        launchCatching("timetable", onError = { msg ->
+            _timetable.update { it.copy(loadingData = false, error = msg) }
+        }) {
+            fetchTimetable(semester)
+        }
+    }
+
+    fun refreshTimetable() {
+        val state = _timetable.value
+        val semester = state.selected ?: return reloadTimetable()
+        if (state.loadingData) return
+        _timetable.update { it.copy(loadingData = true, error = null) }
+        launchCatching("timetable", onError = { msg ->
+            _timetable.update { it.copy(loadingData = false, error = msg) }
+        }) {
+            fetchTimetable(semester)
+        }
+    }
+
+    private suspend fun fetchTimetable(semester: Semester) {
+        val data = repository.getTimetable(semester)
+        _timetable.update { state ->
+            if (state.selected?.hocKy != semester.hocKy) return@update state
+            state.copy(
+                data = data,
+                selectedWeek = pickCurrentWeek(data.weeks),
+                loading = false,
+                loadingData = false,
+                loaded = true,
+                error = null
+            )
+        }
+    }
+
+    fun selectTimetableWeek(index: Int) {
+        _timetable.update { state ->
+            if (index !in state.data?.weeks.orEmpty().indices) state else state.copy(selectedWeek = index)
+        }
+    }
+
+    private fun pickCurrentWeek(weeks: List<TimetableWeek>): Int {
+        if (weeks.isEmpty()) return 0
+        val today = LocalDate.now()
+        val current = weeks.indexOfFirst { week ->
+            val start = parseDate(week.ngayBatDau)
+            val end = parseDate(week.ngayKetThuc)
+            start != null && end != null && !today.isBefore(start) && !today.isAfter(end)
+        }
+        if (current >= 0) return current
+        val withItems = weeks.indexOfFirst { it.items.isNotEmpty() }
+        return if (withItems >= 0) withItems else 0
+    }
+
+    // ---------------------------------------------------------------------
+    // Lịch thi
+    // ---------------------------------------------------------------------
+
+    fun loadExamsIfNeeded() {
+        val state = _exams.value
+        if (state.loaded || state.loading || state.loadingData) return
+        reloadExams()
+    }
+
+    fun reloadExams() {
+        if (_exams.value.loading || _exams.value.loadingData) return
+        _exams.update { it.copy(loading = true, error = null) }
+        launchCatching("examSemesters", onError = { msg ->
+            _exams.update { it.copy(loading = false, error = msg) }
+        }) {
+            val semesters = repository.getExamSemesters()
+            val selected = _exams.value.selected?.takeIf { old -> semesters.any { it.hocKy == old.hocKy } }
+                ?: semesters.firstOrNull()
+            if (selected == null) {
+                _exams.update {
+                    it.copy(
+                        semesters = emptyList(),
+                        selected = null,
+                        data = null,
+                        loading = false,
+                        loadingData = false,
+                        loaded = true,
+                        error = null
+                    )
+                }
+                return@launchCatching
+            }
+            _exams.update {
+                it.copy(semesters = semesters, selected = selected, loading = false, loadingData = true)
+            }
+            fetchExams(selected, _exams.value.midterm)
+        }
+    }
+
+    fun selectExamSemester(semester: Semester) {
+        val state = _exams.value
+        if (state.selected?.hocKy == semester.hocKy && state.data != null) return
+        if (state.loadingData) return
+        _exams.update { it.copy(selected = semester, loadingData = true, error = null) }
+        launchCatching("exams", onError = { msg ->
+            _exams.update { it.copy(loadingData = false, error = msg) }
+        }) {
+            fetchExams(semester, _exams.value.midterm)
+        }
+    }
+
+    fun setExamMidterm(midterm: Boolean) {
+        val state = _exams.value
+        if (state.midterm == midterm) return
+        val semester = state.selected
+        _exams.update { it.copy(midterm = midterm) }
+        if (semester == null) return
+        if (state.loadingData) return
+        _exams.update { it.copy(loadingData = true, error = null) }
+        launchCatching("exams", onError = { msg ->
+            _exams.update { it.copy(loadingData = false, error = msg) }
+        }) {
+            fetchExams(semester, midterm)
+        }
+    }
+
+    fun refreshExams() {
+        val state = _exams.value
+        val semester = state.selected ?: return reloadExams()
+        if (state.loadingData) return
+        _exams.update { it.copy(loadingData = true, error = null) }
+        launchCatching("exams", onError = { msg ->
+            _exams.update { it.copy(loadingData = false, error = msg) }
+        }) {
+            fetchExams(semester, _exams.value.midterm)
+        }
+    }
+
+    private suspend fun fetchExams(semester: Semester, midterm: Boolean) {
+        val data = repository.getExamSchedule(semester, midterm)
+        _exams.update { state ->
+            if (state.selected?.hocKy != semester.hocKy || state.midterm != midterm) return@update state
+            state.copy(
+                data = data,
+                loading = false,
+                loadingData = false,
+                loaded = true,
+                error = null
+            )
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Học phí
+    // ---------------------------------------------------------------------
+
+    fun loadTuitionIfNeeded() {
+        val state = _tuition.value
+        if (state.loaded || state.loading || state.loadingDetail) return
+        reloadTuition()
+    }
+
+    fun reloadTuition() {
+        if (_tuition.value.loading || _tuition.value.loadingDetail) return
+        _tuition.update { it.copy(loading = true, error = null) }
+        launchCatching("tuition", onError = { msg ->
+            _tuition.update { it.copy(loading = false, loadingDetail = false, error = msg) }
+        }) {
+            val apiSemesters = repository.getTuitionSemesters()
+            val allSemester = Semester(
+                hocKy = TuitionUiState.ALL_SEMESTERS_KEY,
+                tenHocKy = "Tất cả học kỳ",
+                rawHocKy = JsonPrimitive(0)
+            )
+            val semesters = listOf(allSemester) + apiSemesters
+            val previous = _tuition.value.selected
+            val selected = semesters.firstOrNull { it.hocKy == previous?.hocKy } ?: allSemester
+            _tuition.update { it.copy(semesters = semesters, selected = selected) }
+            if (selected.hocKy == TuitionUiState.ALL_SEMESTERS_KEY) {
+                val summary = repository.getTuitionSummary()
+                _tuition.update {
+                    it.copy(
+                        summary = summary,
+                        detail = null,
+                        loading = false,
+                        loadingDetail = false,
+                        loaded = true,
+                        error = null
+                    )
+                }
+            } else {
+                val detail = repository.getTuitionDetail(selected)
+                _tuition.update {
+                    it.copy(
+                        summary = null,
+                        detail = detail,
+                        loading = false,
+                        loadingDetail = false,
+                        loaded = true,
+                        error = null
+                    )
+                }
+            }
+        }
+    }
+
+    fun selectTuitionSemester(semester: Semester) {
+        val state = _tuition.value
+        if (state.selected?.hocKy == semester.hocKy) return
+        if (state.loading || state.loadingDetail) return
+        _tuition.update { it.copy(selected = semester, error = null) }
+        if (semester.hocKy == TuitionUiState.ALL_SEMESTERS_KEY) {
+            if (state.summary != null) {
+                _tuition.update { it.copy(detail = null) }
+                return
+            }
+            _tuition.update { it.copy(loadingDetail = true, detail = null) }
+            launchCatching("tuitionSummary", onError = { msg ->
+                _tuition.update { it.copy(loadingDetail = false, error = msg) }
+            }) {
+                val summary = repository.getTuitionSummary()
+                _tuition.update { st ->
+                    if (st.selected?.hocKy != TuitionUiState.ALL_SEMESTERS_KEY) return@update st
+                    st.copy(summary = summary, detail = null, loadingDetail = false, loaded = true, error = null)
+                }
+            }
+            return
+        }
+        _tuition.update { it.copy(loadingDetail = true, detail = null) }
+        launchCatching("tuitionDetail", onError = { msg ->
+            _tuition.update { it.copy(loadingDetail = false, error = msg) }
+        }) {
+            val detail = repository.getTuitionDetail(semester)
+            _tuition.update { st ->
+                if (st.selected?.hocKy != semester.hocKy) return@update st
+                st.copy(detail = detail, loadingDetail = false, loaded = true, error = null)
+            }
+        }
+    }
+
+    fun refreshTuition() {
+        val state = _tuition.value
+        if (state.loading || state.loadingDetail) return
+        val selected = state.selected ?: return reloadTuition()
+        _tuition.update { it.copy(loadingDetail = true, error = null) }
+        launchCatching("tuition", onError = { msg ->
+            _tuition.update { it.copy(loadingDetail = false, error = msg) }
+        }) {
+            if (selected.hocKy == TuitionUiState.ALL_SEMESTERS_KEY) {
+                val summary = repository.getTuitionSummary()
+                _tuition.update { st ->
+                    st.copy(
+                        summary = summary,
+                        detail = null,
+                        loading = false,
+                        loadingDetail = false,
+                        loaded = true,
+                        error = null
+                    )
+                }
+            } else {
+                val detail = repository.getTuitionDetail(selected)
+                _tuition.update { st ->
+                    st.copy(
+                        detail = detail,
+                        loading = false,
+                        loadingDetail = false,
+                        loaded = true,
+                        error = null
+                    )
+                }
+            }
+        }
+    }
+
+    fun openPaymentDialog() {
+        if (_tuition.value.paymentDialogVisible) return
+        _tuition.update {
+            it.copy(
+                paymentDialogVisible = true,
+                loadingBills = true,
+                billsError = null,
+                paymentError = null
+            )
+        }
+        launchCatching("tuitionBills", onError = { msg ->
+            _tuition.update { it.copy(loadingBills = false, billsError = msg) }
+        }) {
+            val bills = repository.getTuitionBills()
+            val banks = runCatching { repository.getBanks() }.getOrDefault(emptyList())
+            _tuition.update {
+                it.copy(
+                    bills = bills,
+                    banks = banks,
+                    loadingBills = false,
+                    billsError = null
+                )
+            }
+        }
+    }
+
+    fun closePaymentDialog() {
+        if (_tuition.value.paying) return
+        _tuition.update {
+            it.copy(
+                paymentDialogVisible = false,
+                paymentError = null,
+                billsError = null,
+                bills = null,
+                banks = emptyList()
+            )
+        }
+    }
+
+    fun payBill(bill: TuitionBill, bankId: String, amount: Double? = null) {
+        val state = _tuition.value
+        if (state.paying) return
+        if (bankId.isBlank() && state.banks.isNotEmpty()) {
+            _tuition.update { it.copy(paymentError = "Vui lòng chọn ngân hàng thanh toán.") }
+            return
+        }
+        _tuition.update { it.copy(paying = true, paymentError = null) }
+        launchCatching("createPayment", onError = { msg ->
+            _tuition.update { it.copy(paying = false, paymentError = msg) }
+        }) {
+            val url = repository.createTuitionPayment(bill, bankId, amount)
+            _tuition.update {
+                it.copy(
+                    paying = false,
+                    paymentUrl = url,
+                    paymentDialogVisible = false
+                )
+            }
+        }
+    }
+
+    fun consumePaymentUrl() {
+        _tuition.update { it.copy(paymentUrl = null) }
+    }
+
+    fun dismissPaymentError() {
+        _tuition.update { it.copy(paymentError = null) }
+    }
+
+    fun reportPaymentError(message: String) {
+        _tuition.update { it.copy(paymentError = message) }
+    }
+
+    fun retryTuitionBills() {
+        val state = _tuition.value
+        if (state.loadingBills || !state.paymentDialogVisible) return
+        _tuition.update { it.copy(loadingBills = true, billsError = null, paymentError = null) }
+        launchCatching("tuitionBills", onError = { msg ->
+            _tuition.update { it.copy(loadingBills = false, billsError = msg) }
+        }) {
+            val bills = repository.getTuitionBills()
+            val banks = runCatching { repository.getBanks() }.getOrDefault(emptyList())
+            _tuition.update {
+                it.copy(bills = bills, banks = banks, loadingBills = false, billsError = null)
+            }
+        }
+    }
+
+    fun dismissBillsError() {
+        _tuition.update { it.copy(billsError = null) }
+    }
+
+    // ---------------------------------------------------------------------
+    // Hóa đơn điện tử
+    // ---------------------------------------------------------------------
+
+    fun loadInvoicesIfNeeded() {
+        val state = _invoices.value
+        if (state.loaded || state.loading || state.refreshing) return
+        reloadInvoices()
+    }
+
+    fun reloadInvoices() {
+        val state = _invoices.value
+        if (state.loading || state.refreshing) return
+        _invoices.update { it.copy(loading = true, error = null, message = null) }
+        launchCatching("invoiceSemesters", onError = { msg ->
+            _invoices.update { it.copy(loading = false, refreshing = false, error = msg) }
+        }) {
+            val apiSemesters = repository.getInvoiceSemesters()
+            val allSemester = Semester(
+                hocKy = TuitionUiState.ALL_SEMESTERS_KEY,
+                tenHocKy = "Tất cả học kỳ",
+                rawHocKy = JsonPrimitive(0)
+            )
+            val semesters = if (apiSemesters.isEmpty()) listOf(allSemester) else apiSemesters
+            val previous = _invoices.value.selected
+            val selected = semesters.firstOrNull { it.hocKy == previous?.hocKy }
+                ?: semesters.firstOrNull { it.hocKy == TuitionUiState.ALL_SEMESTERS_KEY }
+                ?: semesters.first()
+            _invoices.update {
+                it.copy(semesters = semesters, selected = selected, page = 1)
+            }
+            fetchInvoicePage(selected, _invoices.value.query, page = 1, append = false)
+        }
+    }
+
+    fun selectInvoiceSemester(semester: Semester) {
+        val state = _invoices.value
+        if (state.selected?.hocKy == semester.hocKy) return
+        if (state.loading || state.refreshing || state.loadingMore) return
+        _invoices.update {
+            it.copy(selected = semester, loading = true, error = null, message = null, page = 1)
+        }
+        launchCatching("invoices", onError = { msg ->
+            _invoices.update { it.copy(loading = false, refreshing = false, error = msg) }
+        }) {
+            fetchInvoicePage(semester, _invoices.value.query, page = 1, append = false)
+        }
+    }
+
+    fun searchInvoices(query: String) {
+        val state = _invoices.value
+        if (state.loading || state.refreshing) return
+        val semester = state.selected ?: return reloadInvoices()
+        _invoices.update {
+            it.copy(query = query.trim(), loading = true, error = null, message = null, page = 1)
+        }
+        launchCatching("invoices", onError = { msg ->
+            _invoices.update { it.copy(loading = false, refreshing = false, error = msg) }
+        }) {
+            fetchInvoicePage(semester, _invoices.value.query, page = 1, append = false)
+        }
+        return
+    }
+
+    fun refreshInvoices() {
+        val state = _invoices.value
+        if (state.loading || state.refreshing) return
+        val semester = state.selected ?: return reloadInvoices()
+        if (state.items.isEmpty()) {
+            _invoices.update { it.copy(loading = true, error = null, message = null) }
+        } else {
+            _invoices.update { it.copy(refreshing = true, error = null, message = null) }
+        }
+        launchCatching("invoices", onError = { msg ->
+            _invoices.update { it.copy(loading = false, refreshing = false, error = msg) }
+        }) {
+            fetchInvoicePage(semester, state.query, page = 1, append = false)
+        }
+    }
+
+    fun loadMoreInvoices() {
+        val state = _invoices.value
+        if (state.loading || state.refreshing || state.loadingMore || !state.canLoadMore) return
+        val semester = state.selected ?: return
+        val nextPage = state.page + 1
+        _invoices.update { it.copy(loadingMore = true, error = null) }
+        launchCatching("invoices", onError = { msg ->
+            _invoices.update { it.copy(loadingMore = false, error = msg) }
+        }) {
+            fetchInvoicePage(semester, state.query, page = nextPage, append = true)
+        }
+    }
+
+    private suspend fun fetchInvoicePage(
+        semester: Semester,
+        query: String,
+        page: Int,
+        append: Boolean
+    ) {
+        val result: InvoicePage = repository.getInvoices(semester, query, page)
+        _invoices.update { state ->
+            if (state.selected?.hocKy != semester.hocKy && !append) return@update state
+            val merged = if (append) {
+                (state.items + result.items).distinctBy { it.idPhieuThu ?: "${it.soHoaDon}-${it.codeHoaDon}" }
+            } else {
+                result.items
+            }
+            state.copy(
+                items = merged,
+                total = maxOf(result.totalItems, merged.size),
+                provider = if (result.provider != InvoiceProvider.UNKNOWN) result.provider else state.provider,
+                page = page,
+                loading = false,
+                refreshing = false,
+                loadingMore = false,
+                loaded = true,
+                error = null
+            )
+        }
+    }
+
+    fun downloadInvoice(item: InvoiceItem) {
+        val state = _invoices.value
+        if (state.downloadingId != null) return
+        val key = item.idPhieuThu ?: item.soHoaDon ?: item.codeHoaDon ?: "hd"
+        _invoices.update { it.copy(downloadingId = key, message = null) }
+        launchCatching("downloadInvoice", onError = { msg ->
+            _invoices.update { it.copy(downloadingId = null, message = msg) }
+        }) {
+            val download = repository.downloadInvoice(item, _invoices.value.provider)
+            when (download) {
+                is InvoiceDownload.OpenUrl -> {
+                    _invoices.update { it.copy(downloadingId = null, event = InvoiceEvent.OpenUrl(download.url)) }
+                }
+                is InvoiceDownload.Pdf -> {
+                    val file = withContext(Dispatchers.IO) {
+                        val dir = File(app.cacheDir, "invoices").apply { mkdirs() }
+                        val target = File(dir, download.fileName)
+                        target.writeBytes(download.bytes)
+                        target
+                    }
+                    _invoices.update { it.copy(downloadingId = null, event = InvoiceEvent.OpenPdf(file)) }
+                }
+            }
+        }
+    }
+
+    fun consumeInvoiceEvent() {
+        _invoices.update { it.copy(event = null) }
+    }
+
+    fun dismissInvoiceMessage() {
+        _invoices.update { it.copy(message = null) }
+    }
+
+    fun reportInvoiceMessage(message: String) {
+        _invoices.update { it.copy(message = message) }
+    }
+
+    // ---------------------------------------------------------------------
+    // Điểm
+    // ---------------------------------------------------------------------
+
+    fun loadGradesIfNeeded() {
+        val state = _grades.value
+        if (state.loaded || state.loading || state.refreshing) return
+        reloadGrades()
+    }
+
+    fun reloadGrades() {
+        val state = _grades.value
+        if (state.loading || state.refreshing) return
+        _grades.update { it.copy(loading = state.result == null, refreshing = state.result != null, error = null) }
+        launchCatching("grades", onError = { msg ->
+            _grades.update { it.copy(loading = false, refreshing = false, error = msg) }
+        }) {
+            val result = repository.getGrades()
+            _grades.update {
+                it.copy(
+                    result = result,
+                    loading = false,
+                    refreshing = false,
+                    loaded = true,
+                    error = null
+                )
+            }
+        }
+    }
+
+    fun refreshGrades() = reloadGrades()
+
+    // ---------------------------------------------------------------------
+    // Đăng ký môn học
+    // ---------------------------------------------------------------------
+
+    fun loadRegistrationIfNeeded() {
+        val state = _registration.value
+        if (state.loaded || state.loading || state.refreshing) return
+        reloadRegistration()
+    }
+
+    fun reloadRegistration() {
+        val state = _registration.value
+        if (state.loading || state.refreshing) return
+        _registration.update {
+            it.copy(
+                loading = it.data == null,
+                refreshing = it.data != null,
+                error = null
+            )
+        }
+        launchCatching("registration", onError = { msg ->
+            _registration.update { it.copy(loading = false, refreshing = false, error = msg) }
+        }) {
+            fetchRegistration()
+        }
+    }
+
+    private suspend fun fetchRegistration(silent: Boolean = false) {
+        val data = repository.getRegistrationData()
+        val registered = repository.getRegisteredCourses()
+        _registration.update { state ->
+            state.copy(
+                data = data,
+                registered = registered,
+                loading = false,
+                refreshing = false,
+                loaded = true,
+                error = null
+            )
+        }
+    }
+
+    /** Đăng ký một nhóm tổ học phần. */
+    fun register(group: RegistrationGroup) {
+        if (_registration.value.submittingId != null) return
+        val id = group.requestId
+        submitRegistration(
+            id = id,
+            register = true,
+            submittingKey = registrationGroupKey(group),
+            label = "${group.subjectName}${group.nhomTo?.let { " - nhóm $it" }.orEmpty()}"
+        )
+    }
+
+    /** Huỷ một nhóm tổ đang ở trạng thái đã đăng ký (trong danh sách nhóm tổ). */
+    fun cancelGroup(group: RegistrationGroup) {
+        if (_registration.value.submittingId != null) return
+        submitRegistration(
+            id = group.requestId,
+            register = false,
+            submittingKey = registrationGroupKey(group),
+            label = "${group.subjectName}${group.nhomTo?.let { " - nhóm $it" }.orEmpty()}"
+        )
+    }
+
+    /** Huỷ đăng ký một môn đã đăng ký. */
+    fun cancel(course: RegisteredCourse) {
+        if (_registration.value.submittingId != null) return
+        submitRegistration(
+            id = course.requestId,
+            register = false,
+            submittingKey = registeredCourseKey(course),
+            label = "${course.subjectName}${course.nhomTo?.let { " - nhóm $it" }.orEmpty()}"
+        )
+    }
+
+    private fun submitRegistration(
+        id: JsonElement,
+        register: Boolean,
+        submittingKey: String,
+        label: String
+    ) {
+        _registration.update {
+            it.copy(submittingId = submittingKey, message = null, pendingConfirm = null)
+        }
+        launchCatching("submitRegistration", onError = { msg ->
+            _registration.update {
+                it.copy(submittingId = null, message = msg, messageIsError = true)
+            }
+        }) {
+            val result: RegistrationResult = repository.submitRegistration(id, register)
+            if (result.needsConfirm) {
+                _registration.update {
+                    it.copy(
+                        submittingId = null,
+                        pendingConfirm = PendingRegistration(
+                            idToHoc = id,
+                            register = register,
+                            subjectLabel = label,
+                            serverMessage = result.message,
+                            success = result.success,
+                            errorMessage = result.error
+                        )
+                    )
+                }
+                return@launchCatching
+            }
+            handleRegistrationResult(result, register, label)
+        }
+    }
+
+    private suspend fun handleRegistrationResult(
+        result: RegistrationResult,
+        register: Boolean,
+        label: String
+    ) {
+        if (!result.success) {
+            _registration.update {
+                it.copy(submittingId = null, message = result.error, messageIsError = true)
+            }
+            return
+        }
+        val action = if (register) "Đăng ký" else "Huỷ đăng ký"
+        val notice = result.message?.takeIf { it.isNotBlank() }
+            ?: "$action thành công: $label."
+        _registration.update { it.copy(submittingId = null, message = notice, messageIsError = false) }
+        // Tải lại danh sách để đồng bộ trạng thái is_dk / môn đã đăng ký.
+        launchCatching("refreshRegistration", onError = { msg ->
+            _registration.update { it.copy(message = msg, messageIsError = true) }
+        }) {
+            fetchRegistration(silent = true)
+        }
+    }
+
+    /**
+     * Người dùng xác nhận tiếp tục sau khi server trả `is_choose` (cần xác nhận).
+     * Web không gọi lại API: kết quả đã nằm trong response đầu tiên, chỉ cần áp dụng và đồng bộ lại.
+     */
+    fun confirmPendingRegistration() {
+        val pending = _registration.value.pendingConfirm ?: return
+        val submittingKey = "${pending.idToHoc}-${pending.subjectLabel}"
+        val action = if (pending.register) "Đăng ký" else "Huỷ đăng ký"
+        _registration.update {
+            it.copy(
+                pendingConfirm = null,
+                submittingId = submittingKey,
+                message = if (pending.success) {
+                    "$action thành công: ${pending.subjectLabel}."
+                } else {
+                    pending.errorMessage ?: pending.serverMessage ?: "Không thực hiện được đăng ký môn học."
+                },
+                messageIsError = !pending.success
+            )
+        }
+        launchCatching("refreshRegistration", onError = { msg ->
+            _registration.update { it.copy(submittingId = null, message = msg, messageIsError = true) }
+        }) {
+            fetchRegistration(silent = true)
+            _registration.update { it.copy(submittingId = null) }
+        }
+    }
+
+    fun dismissPendingRegistration() {
+        // Server đã áp dụng thay đổi ngay trong response kèm is_choose. Nếu người dùng không đồng ý,
+        // web gọi lại API với is_checked=false để hoàn tác; ở đây hoàn tác theo chiều ngược lại
+        // (đang đăng ký thì huỷ, đang huỷ thì đăng ký lại) rồi đồng bộ lại danh sách.
+        val pending = _registration.value.pendingConfirm ?: return
+        val submittingKey = "${pending.idToHoc}-${pending.subjectLabel}"
+        _registration.update {
+            it.copy(
+                pendingConfirm = null,
+                submittingId = submittingKey,
+                message = null,
+                messageIsError = false
+            )
+        }
+        launchCatching("rollbackRegistration", onError = { msg ->
+            _registration.update { it.copy(submittingId = null, message = msg, messageIsError = true) }
+        }) {
+            val rollback = repository.submitRegistration(pending.idToHoc, register = !pending.register)
+            val error = if (!rollback.success) {
+                rollback.error ?: rollback.message ?: "Không hoàn tác được thay đổi đăng ký."
+            } else {
+                null
+            }
+            fetchRegistration(silent = true)
+            _registration.update {
+                it.copy(
+                    submittingId = null,
+                    message = error ?: "Đã huỷ thay đổi.",
+                    messageIsError = error != null
+                )
+            }
+        }
+    }
+
+    fun dismissRegistrationMessage() {
+        _registration.update { it.copy(message = null, messageIsError = false) }
+    }
+
+    // ---------------------------------------------------------------------
+    // Đăng ký cấp giấy chứng nhận
+    // ---------------------------------------------------------------------
+
+    fun loadCertificatesIfNeeded() {
+        val state = _certificates.value
+        if (state.loaded || state.loading || state.refreshing) return
+        reloadCertificates()
+    }
+
+    fun reloadCertificates() {
+        val state = _certificates.value
+        if (state.loading || state.refreshing) return
+        val hasAccess = state.allowed == true
+        _certificates.update {
+            it.copy(
+                loading = !hasAccess,
+                refreshing = hasAccess,
+                error = null,
+                formError = null
+            )
+        }
+        launchCatching("certificates", onError = { msg ->
+            _certificates.update { it.copy(loading = false, refreshing = false, error = msg) }
+        }) {
+            val condition = repository.checkCertificateCondition()
+            if (!condition.allowed) {
+                _certificates.update {
+                    it.copy(
+                        loading = false,
+                        refreshing = false,
+                        loaded = true,
+                        allowed = false,
+                        blockedMessage = condition.message
+                            ?: "Bạn chưa đủ điều kiện đăng ký giấy chứng nhận.",
+                        error = null
+                    )
+                }
+                return@launchCatching
+            }
+            val typeList = repository.getCertificateTypes(-1)
+            val registrations = repository.getCertificateRegistrations(-1)
+            val semesters = runCatching { repository.getTimetableSemesters() }.getOrDefault(emptyList())
+            _certificates.update { current ->
+                val updated = current.copy(
+                    loading = false,
+                    refreshing = false,
+                    loaded = true,
+                    allowed = true,
+                    blockedMessage = null,
+                    error = null,
+                    types = typeList.types,
+                    isShowGhiChuGcn = typeList.isShowGhiChuGcn,
+                    isThuPhiVangLai = typeList.isThuPhiVangLai,
+                    registrations = registrations.items,
+                    showDonViXuLy = registrations.showDonViXuLy,
+                    tenNhhk = registrations.tenNhhk,
+                    semesters = semesters
+                )
+                val stillSelected = current.selectedTypeId == null ||
+                    updated.types.any { it.idGiayCn == current.selectedTypeId }
+                if (stillSelected) updated else updated.withResetCertificateForm()
+            }
+        }
+    }
+
+    fun selectCertificateType(typeId: String) {
+        val state = _certificates.value
+        if (state.submitting) return
+        if (state.selectedTypeId == typeId) return
+        val type = state.types.firstOrNull { it.idGiayCn == typeId } ?: return
+        _certificates.value = state
+            .withResetCertificateForm()
+            .copy(
+                selectedTypeId = typeId,
+                soLuongBangDiem = if (type.isBangDiem) "1" else "",
+                guideLoading = !type.maGiayCn.isNullOrBlank()
+            )
+        val maGcn = type.maGiayCn?.takeIf { it.isNotBlank() } ?: return
+        launchCatching("certificateGuide", onError = { _ ->
+            _certificates.update { current ->
+                if (current.selectedTypeId == typeId) current.copy(guideLoading = false) else current
+            }
+        }) {
+            val guide = repository.getCertificateGuide(maGcn)
+            _certificates.update { current ->
+                if (current.selectedTypeId != typeId) return@update current
+                current.copy(
+                    guideLoading = false,
+                    guide = guide,
+                    filenameThongTin = guide.filename?.takeIf { it.isNotBlank() }
+                        ?: current.filenameThongTin,
+                    fileThongTinBase64 = guide.base64?.takeIf { it.isNotBlank() }
+                        ?: current.fileThongTinBase64
+                )
+            }
+        }
+    }
+
+    fun updateCertificateReason(value: String) {
+        _certificates.update { it.copy(reason = value, formError = null) }
+    }
+
+    fun updateCertificateExtraAnswer(index: Int, value: String) {
+        _certificates.update {
+            it.copy(extraAnswers = it.extraAnswers + (index to value), formError = null)
+        }
+    }
+
+    fun updateCertificateBangDiemCount(value: String) {
+        val digits = value.filter { it.isDigit() }.take(2)
+        _certificates.update { it.copy(soLuongBangDiem = digits, formError = null) }
+    }
+
+    fun selectCertificateTuHocKy(semester: Semester) {
+        _certificates.update { it.copy(tuHocKy = semester, formError = null) }
+    }
+
+    fun selectCertificateDenHocKy(semester: Semester) {
+        _certificates.update { it.copy(denHocKy = semester, formError = null) }
+    }
+
+    fun updateCertificateSoTienDeNghi(value: String) {
+        _certificates.update { it.copy(soTienDeNghi = value, formError = null) }
+    }
+
+    fun updateCertificateNganHang(value: String) {
+        _certificates.update { it.copy(nganHang = value, formError = null) }
+    }
+
+    fun updateCertificateChiNhanh(value: String) {
+        _certificates.update { it.copy(chiNhanh = value, formError = null) }
+    }
+
+    fun updateCertificateSoTaiKhoan(value: String) {
+        _certificates.update { it.copy(soTaiKhoan = value, formError = null) }
+    }
+
+    fun updateCertificateTenChuTaiKhoan(value: String) {
+        _certificates.update { it.copy(tenChuTaiKhoan = value, formError = null) }
+    }
+
+    fun setCertificatePaymentMethod(method: String) {
+        if (method != "direct" && method != "online") return
+        _certificates.update { state ->
+            if (method == "direct") {
+                state.copy(
+                    paymentMethod = method,
+                    soTienDeNghi = "",
+                    nganHang = "",
+                    chiNhanh = "",
+                    soTaiKhoan = "",
+                    tenChuTaiKhoan = "",
+                    formError = null
+                )
+            } else {
+                state.copy(paymentMethod = method, formError = null)
+            }
+        }
+    }
+
+    fun setCertificateFile(kind: CertificateFileKind, filename: String, base64: String) {
+        if (filename.isBlank() || base64.isBlank()) return
+        _certificates.update {
+            when (kind) {
+                CertificateFileKind.MINH_CHUNG -> it.copy(
+                    filenameMinhChung = filename,
+                    fileMinhChungBase64 = base64,
+                    formError = null
+                )
+
+                CertificateFileKind.THANH_TOAN -> it.copy(
+                    filenameThanhToan = filename,
+                    fileThanhToanBase64 = base64,
+                    formError = null
+                )
+            }
+        }
+    }
+
+    fun clearCertificateFile(kind: CertificateFileKind) {
+        _certificates.update {
+            when (kind) {
+                CertificateFileKind.MINH_CHUNG -> it.copy(
+                    filenameMinhChung = null,
+                    fileMinhChungBase64 = null,
+                    formError = null
+                )
+
+                CertificateFileKind.THANH_TOAN -> it.copy(
+                    filenameThanhToan = null,
+                    fileThanhToanBase64 = null,
+                    formError = null
+                )
+            }
+        }
+    }
+
+    fun reportCertificateFormError(message: String) {
+        _certificates.update { it.copy(formError = message) }
+    }
+
+    fun submitCertificate() {
+        val state = _certificates.value
+        if (state.submitting) return
+        val type = state.selectedType
+        val validationError = validateCertificateForm(state, type)
+        if (validationError != null) {
+            _certificates.update { it.copy(formError = validationError) }
+            return
+        }
+        type ?: return
+        val quantity = if (type.isBangDiem) state.bangDiemQuantity else 1
+        val amountText = state.soTienDeNghi.trim()
+        val amount = if (amountText.isEmpty()) null else {
+            amountText.replace(".", "").replace(",", "").replace(" ", "").toDoubleOrNull()
+        }
+        val extras = type.dsThongTinBoSung.mapIndexed { index, info ->
+            val answer = state.extraAnswers[index] ?: info.answer
+            info.copy(answer = answer.trim())
+        }
+        val bankAllowed = type.requiresBankInfo
+        val submission = CertificateSubmission(
+            loaiGcn = type.loaiGcn,
+            type = type,
+            idGiayCnSv = null,
+            reason = state.reason.trim(),
+            soLuongBangDiem = if (type.isBangDiem) quantity else null,
+            tuHocKy = if (type.bangDiemHocKy) state.tuHocKy else null,
+            denHocKy = if (type.bangDiemHocKy) state.denHocKy else null,
+            soTienDeNghi = if (bankAllowed) amount else null,
+            nganHang = if (bankAllowed) state.nganHang.trim() else "",
+            chiNhanh = if (bankAllowed) state.chiNhanh.trim() else "",
+            soTaiKhoan = if (bankAllowed) state.soTaiKhoan.trim() else "",
+            tenChuTaiKhoan = if (bankAllowed) state.tenChuTaiKhoan.trim() else "",
+            filenameMinhChung = state.filenameMinhChung,
+            fileMinhChungBase64 = state.fileMinhChungBase64,
+            filenameThanhToan = state.filenameThanhToan,
+            fileThanhToanBase64 = state.fileThanhToanBase64,
+            filenameThongTin = state.filenameThongTin,
+            fileThongTinBase64 = state.fileThongTinBase64,
+            extraInfo = extras
+        )
+        _certificates.update {
+            it.copy(submitting = true, formError = null, message = null, messageIsError = false)
+        }
+        launchCatching("saveCertificate", onError = { msg ->
+            _certificates.update {
+                it.copy(submitting = false, message = msg, messageIsError = true)
+            }
+        }) {
+            val result = repository.saveCertificateRegistration(submission)
+            if (result.success) {
+                _certificates.update { current ->
+                    current.withResetCertificateForm().copy(
+                        submitting = false,
+                        registrations = result.items ?: current.registrations,
+                        message = result.message ?: "Đã lưu đăng ký giấy chứng nhận.",
+                        messageIsError = false,
+                        formError = null
+                    )
+                }
+            } else {
+                _certificates.update {
+                    it.copy(
+                        submitting = false,
+                        message = result.error
+                            ?: "Không lưu được đăng ký giấy chứng nhận. Vui lòng kiểm tra lại.",
+                        messageIsError = true
+                    )
+                }
+            }
+        }
+    }
+
+    private fun validateCertificateForm(
+        state: CertificateUiState,
+        type: CertificateType?
+    ): String? {
+        if (type == null) return "Vui lòng chọn loại giấy chứng nhận cần đăng ký."
+        if (state.isShowGhiChuGcn && state.reason.isBlank()) {
+            return "Vui lòng nhập lý do đăng ký giấy chứng nhận."
+        }
+        type.dsThongTinBoSung.forEachIndexed { index, info ->
+            if (info.required) {
+                val answer = (state.extraAnswers[index] ?: info.answer).trim()
+                if (answer.isEmpty()) {
+                    return info.question?.takeIf { it.isNotBlank() }?.let {
+                        "Vui lòng trả lời câu hỏi bổ sung: $it"
+                    } ?: "Vui lòng nhập đầy đủ thông tin bổ sung."
+                }
+            }
+        }
+        if (type.isBangDiem) {
+            val quantity = state.soLuongBangDiem.toIntOrNull()
+            if (quantity == null || quantity !in 1..10) {
+                return "Số lượng bảng điểm phải từ 1 đến 10."
+            }
+        }
+        if (type.bangDiemHocKy) {
+            val tu = state.tuHocKy ?: return "Vui lòng chọn học kỳ từ."
+            val den = state.denHocKy ?: return "Vui lòng chọn học kỳ đến."
+            val tuValue = tu.hocKy.toIntOrNull()
+            val denValue = den.hocKy.toIntOrNull()
+            val invalidRange = if (tuValue != null && denValue != null) {
+                tuValue > denValue
+            } else {
+                tu.hocKy > den.hocKy
+            }
+            if (invalidRange) return "Học kỳ từ không được lớn hơn học kỳ đến."
+        }
+        if (type.requiresBankInfo) {
+            val amountText = state.soTienDeNghi.trim()
+            if (amountText.isNotEmpty()) {
+                val parsed = amountText.replace(".", "").replace(",", "")
+                    .replace(" ", "").toDoubleOrNull()
+                if (parsed == null || parsed < 0) return "Số tiền đề nghị không hợp lệ."
+            }
+        }
+        if (type.isBatBuocFileMinhChung && state.fileMinhChungBase64.isNullOrBlank()) {
+            return "Vui lòng tải lên file minh chứng."
+        }
+        val vangLaiFlow = state.isThuPhiVangLai &&
+            type.loaiVangLai?.let { (it.donGia ?: 0.0) > 0.0 } == true
+        if (type.isBangDiem && state.estimatedFee > 0.0 && !vangLaiFlow &&
+            state.fileThanhToanBase64.isNullOrBlank()
+        ) {
+            return "Vui lòng tải lên file thanh toán lệ phí."
+        }
+        return null
+    }
+
+    fun requestDeleteCertificate(item: CertificateRegistration) {
+        if (!item.canDelete) return
+        if (_certificates.value.deletingId != null) return
+        _certificates.update { it.copy(pendingDelete = item) }
+    }
+
+    fun cancelDeleteCertificate() {
+        if (_certificates.value.deletingId != null) return
+        _certificates.update { it.copy(pendingDelete = null) }
+    }
+
+    fun confirmDeleteCertificate() {
+        val target = _certificates.value.pendingDelete ?: return
+        val id = target.idGiayCnSv?.takeIf { it.isNotBlank() } ?: return
+        if (_certificates.value.deletingId != null) return
+        _certificates.update {
+            it.copy(
+                pendingDelete = null,
+                deletingId = id,
+                message = null,
+                messageIsError = false
+            )
+        }
+        launchCatching("deleteCertificate", onError = { msg ->
+            _certificates.update {
+                it.copy(deletingId = null, message = msg, messageIsError = true)
+            }
+        }) {
+            val result = repository.deleteCertificateRegistration(id)
+            if (!result.success) {
+                _certificates.update {
+                    it.copy(
+                        deletingId = null,
+                        message = result.error
+                            ?: "Không xoá được đăng ký giấy chứng nhận. Vui lòng kiểm tra lại.",
+                        messageIsError = true
+                    )
+                }
+                return@launchCatching
+            }
+            val registrations = repository.getCertificateRegistrations(-1)
+            val typeList = runCatching { repository.getCertificateTypes(-1) }.getOrNull()
+            _certificates.update { current ->
+                val updated = current.copy(
+                    deletingId = null,
+                    registrations = registrations.items,
+                    showDonViXuLy = registrations.showDonViXuLy,
+                    tenNhhk = registrations.tenNhhk,
+                    message = result.message ?: "Đã xoá đăng ký giấy chứng nhận.",
+                    messageIsError = false
+                )
+                val withTypes = if (typeList != null) {
+                    updated.copy(
+                        types = typeList.types,
+                        isShowGhiChuGcn = typeList.isShowGhiChuGcn,
+                        isThuPhiVangLai = typeList.isThuPhiVangLai
+                    )
+                } else {
+                    updated
+                }
+                val stillSelected = current.selectedTypeId == null ||
+                    withTypes.types.any { it.idGiayCn == current.selectedTypeId }
+                if (stillSelected) withTypes else withTypes.withResetCertificateForm()
+            }
+        }
+    }
+
+    fun dismissCertificateMessage() {
+        _certificates.update { it.copy(message = null, messageIsError = false) }
+    }
+
+    // ---------------------------------------------------------------------
+    // Tiện ích
+    // ---------------------------------------------------------------------
+
+    private fun launchCatching(
+        step: String,
+        onError: (String) -> Unit,
+        block: suspend () -> Unit
+    ) {
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logFailure(step, e)
+                if (!isAuthFailure(e)) onError(e.userMessage())
+            }
+        }
+    }
+
+    private fun isAuthFailure(e: Exception): Boolean {
+        if (e is SessionExpiredException || e is OtpRequiredException) {
+            _sessionLost.value = e.message?.takeIf { it.isNotBlank() }
+                ?: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+            return true
+        }
+        return false
+    }
+
+    private fun logFailure(step: String, e: Exception) {
+        if (BuildConfig.LOG_RAW_AUTH) {
+            Log.d("TnutPortal", "$step failed: ${e.javaClass.simpleName}: ${e.message}")
+        }
+    }
+
+    private fun Exception.userMessage(): String = when (this) {
+        is vn.edu.dhcnthainguyen.data.PortalException -> message?.takeIf { it.isNotBlank() }
+            ?: "Đã có lỗi xảy ra. Vui lòng thử lại."
+        else -> "Không kết nối được tới portal. Kiểm tra mạng và thử lại."
+    }
+}
+
+internal fun registrationGroupKey(group: RegistrationGroup): String =
+    "g:${group.idToHoc}:${group.maMon}:${group.nhomTo}"
+
+internal fun registeredCourseKey(course: RegisteredCourse): String =
+    "c:${course.idToHoc}:${course.maMon}:${course.nhomTo}"
+
+private fun CertificateUiState.withResetCertificateForm(): CertificateUiState = copy(
+    selectedTypeId = null,
+    reason = "",
+    extraAnswers = emptyMap(),
+    soLuongBangDiem = "",
+    tuHocKy = null,
+    denHocKy = null,
+    soTienDeNghi = "",
+    nganHang = "",
+    chiNhanh = "",
+    soTaiKhoan = "",
+    tenChuTaiKhoan = "",
+    paymentMethod = "direct",
+    filenameMinhChung = null,
+    fileMinhChungBase64 = null,
+    filenameThanhToan = null,
+    fileThanhToanBase64 = null,
+    filenameThongTin = null,
+    fileThongTinBase64 = null,
+    guideLoading = false,
+    guide = null,
+    formError = null
+)
+
+private val DdMmYyyy: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+
+private fun parseDate(raw: String?): LocalDate? {
+    val value = raw?.trim().orEmpty()
+    if (value.isEmpty()) return null
+    runCatching { return LocalDate.parse(value.take(10), DdMmYyyy) }
+    runCatching { return LocalDate.parse(value.take(10)) }
+    return null
+}

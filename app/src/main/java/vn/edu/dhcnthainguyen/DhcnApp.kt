@@ -1,0 +1,40 @@
+package vn.edu.dhcnthainguyen
+
+import android.app.Application
+import vn.edu.dhcnthainguyen.calendar.CalendarReminderSync
+import vn.edu.dhcnthainguyen.data.Network
+import vn.edu.dhcnthainguyen.data.PortalRepository
+import vn.edu.dhcnthainguyen.data.SessionManager
+import vn.edu.dhcnthainguyen.notify.NotificationHelper
+import vn.edu.dhcnthainguyen.work.NotificationWorker
+
+class DhcnApp : Application() {
+
+    lateinit var session: SessionManager
+        private set
+
+    lateinit var repository: PortalRepository
+        private set
+
+    lateinit var calendarReminders: CalendarReminderSync
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        session = SessionManager(this)
+        calendarReminders = CalendarReminderSync(this)
+        val api = Network.createApi(
+            session,
+            BuildConfig.LOG_RAW_NOTIFICATIONS,
+            BuildConfig.LOG_RAW_AUTH,
+            BuildConfig.LOG_RAW_FEATURES
+        )
+        repository = PortalRepository(api, session, Network.gson)
+        NotificationHelper.createChannel(this)
+
+        // Đảm bảo job poll định kỳ luôn được đăng ký nếu phiên còn hợp lệ.
+        if (session.isLoggedIn) {
+            NotificationWorker.schedule(this)
+        }
+    }
+}
