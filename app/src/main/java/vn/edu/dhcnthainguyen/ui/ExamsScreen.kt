@@ -49,7 +49,8 @@ fun ExamsScreen(
     onLoad: () -> Unit,
     onRefresh: () -> Unit,
     onSelectSemester: (Semester) -> Unit,
-    onSelectMidterm: (Boolean) -> Unit
+    onSelectMidterm: (Boolean) -> Unit,
+    onBack: (() -> Unit)? = null
 ) {
     LaunchedEffect(Unit) { onLoad() }
 
@@ -59,6 +60,7 @@ fun ExamsScreen(
             FeatureTopBar(
                 title = "Lịch thi",
                 subtitle = state.selected?.tenHocKy ?: displayName,
+                onBack = onBack,
                 onRefresh = onRefresh,
                 refreshing = state.loading || state.loadingData
             )

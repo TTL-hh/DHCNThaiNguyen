@@ -56,7 +56,8 @@ fun TimetableScreen(
     onLoad: () -> Unit,
     onRefresh: () -> Unit,
     onSelectSemester: (Semester) -> Unit,
-    onSelectWeek: (Int) -> Unit
+    onSelectWeek: (Int) -> Unit,
+    onBack: (() -> Unit)? = null
 ) {
     LaunchedEffect(Unit) { onLoad() }
 
@@ -66,6 +67,7 @@ fun TimetableScreen(
             FeatureTopBar(
                 title = "Thời khóa biểu",
                 subtitle = displayName ?: state.selected?.tenHocKy,
+                onBack = onBack,
                 onRefresh = onRefresh,
                 refreshing = state.loading || state.loadingData
             )

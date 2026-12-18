@@ -77,7 +77,8 @@ fun TuitionScreen(
     onDismissPaymentError: () -> Unit,
     onDismissBillsError: () -> Unit,
     onRetryBills: () -> Unit,
-    onReportPaymentError: (String) -> Unit
+    onReportPaymentError: (String) -> Unit,
+    onBack: (() -> Unit)? = null
 ) {
     LaunchedEffect(Unit) { onLoad() }
 
@@ -87,6 +88,7 @@ fun TuitionScreen(
             FeatureTopBar(
                 title = "Học phí",
                 subtitle = state.selected?.tenHocKy ?: displayName,
+                onBack = onBack,
                 onRefresh = onRefresh,
                 refreshing = state.loading || state.loadingDetail
             )

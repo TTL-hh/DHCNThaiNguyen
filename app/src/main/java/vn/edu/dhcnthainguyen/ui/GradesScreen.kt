@@ -51,7 +51,8 @@ fun GradesScreen(
     state: GradesUiState,
     displayName: String?,
     onLoad: () -> Unit,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    onBack: (() -> Unit)? = null
 ) {
     LaunchedEffect(Unit) { onLoad() }
     var selectedTermIndex by rememberSaveable { mutableStateOf(0) }
@@ -62,6 +63,7 @@ fun GradesScreen(
             FeatureTopBar(
                 title = "Xem điểm",
                 subtitle = displayName,
+                onBack = onBack,
                 onRefresh = onRefresh,
                 refreshing = state.loading || state.refreshing
             )

@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Refresh
@@ -93,7 +94,8 @@ fun HomeScreen(
     onRefresh: () -> Unit,
     onNavigate: (HomeTarget) -> Unit,
     onOpenNotification: (NotificationItem) -> Unit,
-    onCloseNotification: () -> Unit
+    onCloseNotification: () -> Unit,
+    onLogout: (() -> Unit)? = null
 ) {
     val colors = MaterialTheme.colorScheme
 
@@ -111,6 +113,11 @@ fun HomeScreen(
                 actions = {
                     IconButton(onClick = onRefresh, enabled = !refreshing) {
                         Icon(Icons.Default.Refresh, contentDescription = "Làm mới")
+                    }
+                    if (onLogout != null) {
+                        IconButton(onClick = onLogout) {
+                            Icon(Icons.Default.ExitToApp, contentDescription = "Đăng xuất")
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

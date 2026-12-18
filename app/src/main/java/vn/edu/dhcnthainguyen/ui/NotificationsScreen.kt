@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -91,7 +92,8 @@ fun NotificationsScreen(
     onDisableCalendarSync: () -> Unit,
     onRequestCalendarPermission: () -> Unit,
     onSyncCalendar: () -> Unit,
-    onDismissCalendarNotice: () -> Unit
+    onDismissCalendarNotice: () -> Unit,
+    onBack: (() -> Unit)? = null
 ) {
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
     var showCalendarDialog by rememberSaveable { mutableStateOf(false) }
@@ -114,6 +116,16 @@ fun NotificationsScreen(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
+                    }
+                },
+                navigationIcon = {
+                    if (onBack != null) {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Quay lại"
+                            )
+                        }
                     }
                 },
                 actions = {

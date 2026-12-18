@@ -39,7 +39,7 @@ học và đăng ký cấp giấy chứng nhận.
   - Android 13+ xin quyền `POST_NOTIFICATIONS`; ứng dụng có banner nhắc bật thông báo nếu đang tắt.
 - **Nhắc lịch tự động**: đọc mốc “từ ngày … đến ngày …” trong nội dung thông báo, thêm sự kiện cả ngày
   vào lịch của thiết bị kèm nhắc trước **1 ngày** so với ngày kết thúc. Áp dụng cho cả thông báo cũ còn
-  hạn, tự chống trùng khi làm mới/poll định kỳ. Bật/tắt trong tab Thông báo (biểu tượng lịch trên thanh
+  hạn, tự chống trùng khi làm mới/poll định kỳ. Bật/tắt trong màn Thông báo (biểu tượng lịch trên thanh
   tiêu đề).
 - **Tự động gia hạn phiên**: gặp lỗi 401 (HTTP hoặc `code: 401` trong body) sẽ refresh token **một lần**
   có `Mutex`, tránh nhiều request cùng refresh làm hỏng refresh token; refresh thất bại thì xoá phiên và
@@ -48,15 +48,16 @@ học và đăng ký cấp giấy chứng nhận.
 
 ### Tiện ích sinh viên
 
-Giao diện chính gồm **6 tab**: **Trang chủ**, Thông báo, TKB, Lịch thi, Học phí và Thêm. Ứng dụng mở
-lần đầu sẽ vào tab **Trang chủ**. Chỉ màn hình của tab đang chọn mới được compose nên dữ liệu từng
-tính năng chỉ tải khi người dùng mở tab lần đầu.
+Ứng dụng **không có thanh điều hướng dưới cùng**; **Trang chủ** là màn hình gốc. Các chức năng mở dạng
+toàn màn hình từ phím tắt trên Trang chủ, quay lại Trang chủ bằng nút back trên thanh tiêu đề hoặc thao
+tác back hệ thống. Chỉ màn hình đang mở mới được compose nên dữ liệu từng tính năng chỉ tải khi người
+dùng mở màn hình đó lần đầu.
 
-- **Trang chủ**:dashboard gọn gồm lời chào + tên sinh viên + số thông báo chưa đọc, lưới **8 phím tắt**
+- **Trang chủ**: dashboard gọn gồm lời chào + tên sinh viên + số thông báo chưa đọc, lưới **8 phím tắt**
   (Thông báo, Thời khóa biểu, Lịch thi, Học phí, Hóa đơn, Xem điểm, Đăng ký môn học, Giấy chứng nhận)
-  nhảy thẳng tới đúng tab/màn hình tương ứng, và danh sách **5 thông báo mới nhất** (bấm để xem chi
-  tiết ngay trên Trang chủ, nút "Xem tất cả" mở tab Thông báo). Nút làm mới trên thanh tiêu đề gọi lại
-  `refresh()` của danh sách thông báo.
+  nhảy thẳng tới đúng màn hình tương ứng, và danh sách **5 thông báo mới nhất** (bấm để xem chi tiết ngay
+  trên Trang chủ, nút "Xem tất cả" mở màn Thông báo). Thanh tiêu đề có nút làm mới (gọi `refresh()` danh
+  sách thông báo) và nút **đăng xuất**.
 - **Thông báo**: chính là mục "Tin nhắn từ nhà trường" trên portal (cùng endpoint `web/w-locdsthongbao`);
   chi tiết về danh sách, lọc, đánh dấu đã đọc và nhắc lịch xem ở phần **Danh sách thông báo** phía trên.
 
@@ -79,17 +80,15 @@ tính năng chỉ tải khi người dùng mở tab lần đầu.
 - **Đăng ký môn học**: xem nhóm tổ học phần và môn đã đăng ký, lọc theo mã/tên môn/giảng viên, đăng ký
   hoặc huỷ đăng ký, xử lý hộp thoại xác nhận `is_choose` của server, cảnh báo tiên quyết/lỗi và tự tải
   lại danh sách sau khi thay đổi.
-- **Giấy chứng nhận** (trong tab Thêm): kiểm tra điều kiện đăng ký, chọn loại giấy chứng nhận theo danh mục
+- **Giấy chứng nhận** (mở từ phím tắt trên Trang chủ): kiểm tra điều kiện đăng ký, chọn loại giấy chứng nhận theo danh mục
   của trường, nhập lý do, trả lời câu hỏi bổ sung, chọn số lượng bảng điểm 1–10 và khoảng học kỳ (khi loại
   GCN yêu cầu), nhập thông tin ngân hàng khi loại GCN là loại 2 (nộp trực tiếp/chuyển khoản), đính kèm file
   minh chứng/thanh toán (chọn từ thiết bị, gửi base64, tối đa 5 MB/tệp), xem phí dự kiến, gửi đăng ký, xem
   danh sách đã đăng ký kèm trạng thái/ngày/phản hồi/tiến độ xử lý và xoá đăng ký đang chờ xử lý. Nút làm mới
   tải lại điều kiện + danh mục + danh sách; đổi loại GCN sẽ nạp tài liệu hướng dẫn/mẫu đơn (`w-filehuongdangcn`)
   nếu có. Chưa hỗ trợ sửa đăng ký, in GCN, ký số và thanh toán trực tuyến EduBill.
-- **Tab Thêm**: thẻ hồ sơ sinh viên, lối vào Hóa đơn điện tử / Xem điểm / Đăng ký môn học / Giấy chứng nhận,
-  nút đăng xuất (có hộp thoại xác nhận).
 - **Logo**: huy hiệu tròn TNUT lấy từ `https://tnut.edu.vn/img/logo.png` (PNG 1280×1280, nền trong
-  suốt), lưu ở `res/drawable-nodpi/logo_tnut_badge.png` (512×512) dùng ở màn đăng nhập/OTP và tab Thêm;
+  suốt), lưu ở `res/drawable-nodpi/logo_tnut_badge.png` (512×512) dùng ở màn đăng nhập/OTP và Trang chủ;
   icon launcher adaptive dùng `res/drawable-nodpi/ic_launcher_foreground.png` (432×432) trên nền xanh
   `#1447A6`.
 
@@ -134,7 +133,7 @@ tính năng chỉ tải khi người dùng mở tab lần đầu.
         │   │   └── ui/
         │   │       ├── MainViewModel.kt
         │   │       ├── FeaturesViewModel.kt # StateFlow + nghiệp vụ 7 tính năng sinh viên
-        │   │       ├── MainScaffold.kt      # 6 tab + điều hướng phụ trong tab Thêm
+        │   │       ├── MainScaffold.kt      # Trang chủ là màn gốc; điều hướng phím tắt + nút back
         │   │       ├── HomeScreen.kt        # Trang chủ: lời chào, lưới phím tắt, thông báo mới nhất
         │   │       ├── LoginScreen.kt      # LoginScreen + OtpScreen
         │   │       ├── NotificationsScreen.kt
@@ -147,7 +146,7 @@ tính năng chỉ tải khi người dùng mở tab lần đầu.
         │   │       ├── CertificateScreen.kt  # Đăng ký cấp giấy chứng nhận + danh sách đã đăng ký
         │   │       ├── MoreScreen.kt
         │   │       ├── Components.kt
-        │   │       ├── FeatureComponents.kt # Component + formatter dùng chung cho tab mới
+        │   │       ├── FeatureComponents.kt # Component + formatter dùng chung cho các màn hình tính năng
         │   │       ├── PortalFormatters.kt # Format ngày giờ, HTML -> text
         │   │       └── theme/Theme.kt      # Màu xanh TNUT + vàng, Material 3
         │   └── res/                        # strings, colors, themes, icon adaptive,

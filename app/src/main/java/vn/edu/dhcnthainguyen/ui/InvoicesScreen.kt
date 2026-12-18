@@ -64,7 +64,8 @@ fun InvoicesScreen(
     onSearch: (String) -> Unit,
     onLoadMore: () -> Unit,
     onDownload: (InvoiceItem) -> Unit,
-    onDismissMessage: () -> Unit
+    onDismissMessage: () -> Unit,
+    onBack: (() -> Unit)? = null
 ) {
     LaunchedEffect(Unit) { onLoad() }
     var queryInput by rememberSaveable { mutableStateOf(state.query) }
@@ -76,6 +77,7 @@ fun InvoicesScreen(
             FeatureTopBar(
                 title = "Hóa đơn điện tử",
                 subtitle = state.selected?.tenHocKy ?: displayName,
+                onBack = onBack,
                 onRefresh = onRefresh,
                 refreshing = state.loading || state.refreshing || state.loadingMore
             )

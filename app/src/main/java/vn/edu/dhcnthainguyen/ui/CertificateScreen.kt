@@ -101,7 +101,8 @@ fun CertificateScreen(
     onRequestDelete: (CertificateRegistration) -> Unit,
     onCancelDelete: () -> Unit,
     onConfirmDelete: () -> Unit,
-    onDismissMessage: () -> Unit
+    onDismissMessage: () -> Unit,
+    onBack: (() -> Unit)? = null
 ) {
     LaunchedEffect(Unit) { onLoad() }
     var tab by rememberSaveable { mutableStateOf(0) }
@@ -145,6 +146,7 @@ fun CertificateScreen(
             FeatureTopBar(
                 title = "Giấy chứng nhận",
                 subtitle = state.tenNhhk?.takeIf { it.isNotBlank() } ?: displayName,
+                onBack = onBack,
                 onRefresh = onRefresh,
                 refreshing = state.loading || state.refreshing || state.submitting ||
                     state.deletingId != null

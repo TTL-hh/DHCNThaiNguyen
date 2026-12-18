@@ -66,7 +66,8 @@ fun RegistrationScreen(
     onCancel: (RegisteredCourse) -> Unit,
     onConfirmPending: () -> Unit,
     onDismissPending: () -> Unit,
-    onDismissMessage: () -> Unit
+    onDismissMessage: () -> Unit,
+    onBack: (() -> Unit)? = null
 ) {
     LaunchedEffect(Unit) { onLoad() }
     var tab by rememberSaveable { mutableStateOf(0) }
@@ -82,6 +83,7 @@ fun RegistrationScreen(
             FeatureTopBar(
                 title = "Đăng ký môn học",
                 subtitle = data?.hocKyTitle ?: displayName,
+                onBack = onBack,
                 onRefresh = onRefresh,
                 refreshing = state.loading || state.refreshing || state.submittingId != null
             )
