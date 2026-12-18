@@ -210,4 +210,39 @@ interface PortalApi {
     /** File hướng dẫn/biểu mẫu của loại giấy chứng nhận (base64 hoặc URL). */
     @POST("sms/w-filehuongdangcn")
     suspend fun getCertificateGuide(@Body body: JsonElement): Response<JsonElement>
+
+    // ---------------------------------------------------------------------
+    // Ký túc xá
+    // ---------------------------------------------------------------------
+
+    /** Kiểm tra sinh viên đã đăng ký lưu trú chưa; query `MaSV`. */
+    @POST("mds/w-kiemtrasinhviendangluutru")
+    suspend fun checkKtxRegistration(
+        @Query("MaSV") maSv: String,
+        @Body body: JsonElement
+    ): Response<JsonElement>
+
+    /** Danh mục thông tin KTX (đ对象 lưu trú, ưu tiên, chất lượng phòng...). */
+    @POST("mds/w-locthongtindanhmucktx")
+    suspend fun getKtxCategories(@Body body: JsonElement): Response<JsonElement>
+
+    /** Thông tin dãy phòng theo điều kiện lọc. */
+    @POST("mds/w-locthongtinphongdayphong")
+    suspend fun getKtxRooms(@Body body: JsonElement): Response<JsonElement>
+
+    /** Lưu đơn đăng ký KTX. */
+    @POST("mds/w-themdondangkyluutru")
+    suspend fun submitKtxRegistration(@Body body: JsonElement): Response<JsonElement>
+
+    /** Danh sách đơn đã đăng ký theo mã đối tượng. */
+    @POST("mds/w-locdsdondangkytheomadoituong")
+    suspend fun getKtxRegisteredList(@Body body: JsonElement): Response<JsonElement>
+
+    /** Gia hạn KTX. */
+    @POST("mds/w-giahanktx")
+    suspend fun extendKtx(@Body body: JsonElement): Response<JsonElement>
+
+    /** Xóa đơn đăng ký KTX. */
+    @POST("mds/w-xoadonktx")
+    suspend fun deleteKtxRegistration(@Body body: JsonElement): Response<JsonElement>
 }

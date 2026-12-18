@@ -750,6 +750,56 @@ class PortalRepository(
             }
         )
 
+    // ------------------------- Ký túc xá -------------------------
+
+    suspend fun checkKtxRegistration(maSv: String): KtxCheckRegistration =
+        FeatureJson.parseKtxCheckRegistration(
+            authorizedRawCall(allowNon200 = true) {
+                api.checkKtxRegistration(maSv, emptyJsonObject())
+            }
+        )
+
+    suspend fun getKtxRooms(
+        idChatLuongPhong: String? = null,
+        idUuTienKtx: String? = null,
+        lyDoUuTien: String? = null,
+        idDoiTuongLuuTru: String? = null,
+        phai: String? = null,
+        maSv: String,
+        tuNgayLt: String? = null,
+        denNgayLt: String? = null
+    ): KtxRoomsResponse =
+        FeatureJson.parseKtxRooms(
+            authorizedRawCall(allowNon200 = true) {
+                api.getKtxRooms(
+                    jsonObject(
+                        "id_chat_luong_phong" to nullableString(idChatLuongPhong),
+                        "id_uu_tien_ktx" to nullableString(idUuTienKtx),
+                        "ly_do_uu_tien" to nullableString(lyDoUuTien),
+                        "id_doi_tuong_luu_tru" to nullableString(idDoiTuongLuuTru),
+                        "phai" to nullableString(phai),
+                        "ma_sv" to maSv,
+                        "tu_ngay_lt" to nullableString(tuNgayLt),
+                        "den_ngay_lt" to nullableString(denNgayLt)
+                    )
+                )
+            }
+        )
+
+    suspend fun submitKtxRegistration(body: JsonObject): KtxSubmitResult =
+        FeatureJson.parseKtxSubmitResult(
+            authorizedRawCall(allowNon200 = true) {
+                api.submitKtxRegistration(body)
+            }
+        )
+
+    suspend fun getKtxRegisteredList(maSv: String): List<KtxRegistration> =
+        FeatureJson.parseKtxRegisteredList(
+            authorizedRawCall(allowNon200 = true) {
+                api.getKtxRegisteredList(jsonObject("ma_sv" to maSv))
+            }
+        )
+
     private fun nullableString(value: String?): JsonElement? =
         value?.let { JsonPrimitive(it) }
 

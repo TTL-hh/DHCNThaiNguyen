@@ -40,6 +40,7 @@ fun MainScaffold(
     val gradesState by featuresViewModel.grades.collectAsStateWithLifecycle()
     val registrationState by featuresViewModel.registration.collectAsStateWithLifecycle()
     val certificatesState by featuresViewModel.certificates.collectAsStateWithLifecycle()
+    val ktxState by featuresViewModel.ktx.collectAsStateWithLifecycle()
 
     when (screen) {
         null -> HomeScreen(
@@ -167,6 +168,18 @@ fun MainScaffold(
             onCancelDelete = featuresViewModel::cancelDeleteCertificate,
             onConfirmDelete = featuresViewModel::confirmDeleteCertificate,
             onDismissMessage = featuresViewModel::dismissCertificateMessage,
+            onBack = { screen = null }
+        )
+
+        HomeTarget.KTX -> KtxScreen(
+            state = ktxState,
+            displayName = displayName,
+            onLoad = featuresViewModel::loadKtxIfNeeded,
+            onRefresh = featuresViewModel::refreshKtx,
+            onSelectTab = featuresViewModel::selectKtxTab,
+            onSelectRoom = featuresViewModel::selectKtxRoom,
+            onSubmitRegistration = featuresViewModel::submitKtxRegistration,
+            onRefreshRegisteredList = featuresViewModel::refreshKtxRegisteredList,
             onBack = { screen = null }
         )
     }

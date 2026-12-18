@@ -722,6 +722,56 @@ data class CertificateActionResult(
 )
 
 // ---------------------------------------------------------------------------
+// Ký túc xá
+// ---------------------------------------------------------------------------
+
+data class KtxCheckRegistration(
+    val isRegistered: Boolean = false,
+    val isOriginalRoom: Boolean = false,
+    val canRegisterWithoutDate: Boolean = false,
+    val errorMessage: String? = null
+)
+
+data class KtxRoom(
+    val maPhong: String? = null,
+    val tenChatLuong: String? = null,
+    val soCho: Int? = null,
+    val raw: JsonObject = JsonObject()
+) {
+    val displayName: String
+        get() = maPhong?.takeIf { it.isNotBlank() } ?: "Phòng"
+}
+
+data class KtxRoomBlock(
+    val maDay: String? = null,
+    val tangPhong: String? = null,
+    val rooms: List<KtxRoom> = emptyList()
+)
+
+data class KtxRoomsResponse(
+    val isDhhn: Boolean = false,
+    val rooms: List<KtxRoomBlock> = emptyList()
+)
+
+data class KtxRegistration(
+    val maDon: String? = null,
+    val maSv: String? = null,
+    val hoTen: String? = null,
+    val maDay: String? = null,
+    val maPhong: String? = null,
+    val tuNgay: String? = null,
+    val denNgay: String? = null,
+    val trangThai: Int = 0,
+    val raw: JsonObject = JsonObject()
+)
+
+data class KtxSubmitResult(
+    val success: Boolean,
+    val message: String? = null,
+    val error: String? = null
+)
+
+// ---------------------------------------------------------------------------
 // Bộ đọc phản hồi
 // ---------------------------------------------------------------------------
 
@@ -1418,6 +1468,80 @@ object FeatureJson {
             base64 = base64?.takeIf { it.isNotBlank() },
             filename = filename
         )
+    }
+
+    // ------------------------- Ký túc xá -------------------------
+
+    fun parseKtxCheckRegistration(body: JsonElement?): KtxCheckRegistration {
+        val root = body.asObjectOrNull()
+        val data = root?.obj("data")
+        return KtxCheckRegistration(
+            isRegistered = data?.flag("is_dang_luu_tru") ?: false,
+            isOriginalRoom = data?.flag("is_dang_ky_nguyen_phong") ?: false,
+            canRegisterWithoutDate = data?.flag("is_mo_dang_ky_khong_theo_ngay") ?: false,
+            errorMessage = data?.str("mesError")?.takeIf { it.isNotBlank() }
+        )
+    }
+
+    fun parseKtxRooms(body: JsonElement?): KtxRoomsResponse {
+        val data = body.asObjectOrNull()?.obj("data") ?: return KtxRoomsResponse()
+        val isDhhn = data.flag("is_DHHN")
+        val roomsDhhn = if (isDhhn) {
+            data.arr("ds_day_phong_ktx_DHHN").map(::parseKtxRoomBlock)
+        } else {
+            emptyList()
+        }
+        val roomsNormal = if (!isDhhn) {
+            data.arr("ds_day_phong_ktx").map(::parseKtxRoomBlock)
+        } else {
+            emptyList()
+        }
+        return KtxRoomsResponse(
+            isDhhn = isDhhn,
+            rooms = if (isDhhn) roomsDhhn else roomsNormal
+        )
+    }
+
+    private fun parseKtxRoomBlock(item: JsonObject): KtxRoomBlock = KtxRoomBlock(
+        maDay = item.firstStr("ma_day_ktx", "ma_day"),
+        tangPhong = item.firstStr("tang_phong"),
+        rooms = item.arr("ds_phong").map { room ->
+            KtxRoom(
+                maPhong = room.firstStr("ma_phong_ktx", "ma_phong"),
+                tenChatLuong = room.firstStr("ten_chat_luong_phong"),
+                soCho = room.firstInt("so_cho"),
+                raw = room
+            )
+        }
+    )
+
+    fun parseKtxRegisteredList(body: JsonElement?): List<KtxRegistration> {
+        val data = body.asObjectOrNull()?.obj("data") ?: return emptyList()
+        return data.arr("ds_don_dang_ky").map { item ->
+            KtxRegistration(
+                maDon = item.firstStr("ma_don", "id"),
+                maSv = item.str("ma_sv"),
+                hoTen = item.firstStr("ho_ten", "ho_ten_dt"),
+                maDay = item.firstStr("ma_day_ktx"),
+                maPhong = item.firstStr("ma_phong_ktx"),
+                tuNgay = item.str("tu_ngay"),
+                denNgay = item.str("den_ngay"),
+                trangThai = item.firstInt("trang_thai") ?: 0,
+                raw = item
+            )
+        }
+    }
+
+    fun parseKtxSubmitResult(body: JsonElement?): KtxSubmitResult {
+        val root = body.asObjectOrNull()
+            ?: return KtxSubmitResult(success = false, error = "Portal không trả về kết quả.")
+        val code = root.get("code").lenientInt()
+        val message = root.str("message")?.takeIf { it.isNotBlank() }
+        return if (code == 200) {
+            KtxSubmitResult(success = true, message = message ?: "Đăng ký ký túc xá thành công.")
+        } else {
+            KtxSubmitResult(success = false, error = message ?: "Không đăng ký được ký túc xá.")
+        }
     }
 
     // ------------------------- Hóa đơn: kết quả tải -------------------------

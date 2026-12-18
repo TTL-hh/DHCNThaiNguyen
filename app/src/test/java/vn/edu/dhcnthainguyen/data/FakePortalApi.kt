@@ -94,6 +94,22 @@ class FakePortalApi : PortalApi {
     var certificateGuideHandler: suspend (JsonElement) -> Response<JsonElement> =
         { error("getCertificateGuide chưa được cấu hình") }
 
+    // --- Ký túc xá ---
+    var checkKtxRegistrationHandler: suspend (maSv: String, JsonElement) -> Response<JsonElement> =
+        { _, _ -> error("checkKtxRegistration chưa được cấu hình") }
+    var getKtxCategoriesHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getKtxCategories chưa được cấu hình") }
+    var getKtxRoomsHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getKtxRooms chưa được cấu hình") }
+    var submitKtxRegistrationHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("submitKtxRegistration chưa được cấu hình") }
+    var getKtxRegisteredListHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getKtxRegisteredList chưa được cấu hình") }
+    var extendKtxHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("extendKtx chưa được cấu hình") }
+    var deleteKtxRegistrationHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("deleteKtxRegistration chưa được cấu hình") }
+
     val loginCalls = mutableListOf<List<Any?>>()
     val refreshCalls = mutableListOf<String>()
     val notificationRequests = mutableListOf<NotificationRequest>()
@@ -324,6 +340,30 @@ class FakePortalApi : PortalApi {
         certificateGuideRequests += body
         return certificateGuideHandler(body)
     }
+
+    // --- Ký túc xá ---
+    override suspend fun checkKtxRegistration(
+        maSv: String,
+        body: JsonElement
+    ): Response<JsonElement> = checkKtxRegistrationHandler(maSv, body)
+
+    override suspend fun getKtxCategories(body: JsonElement): Response<JsonElement> =
+        getKtxCategoriesHandler(body)
+
+    override suspend fun getKtxRooms(body: JsonElement): Response<JsonElement> =
+        getKtxRoomsHandler(body)
+
+    override suspend fun submitKtxRegistration(body: JsonElement): Response<JsonElement> =
+        submitKtxRegistrationHandler(body)
+
+    override suspend fun getKtxRegisteredList(body: JsonElement): Response<JsonElement> =
+        getKtxRegisteredListHandler(body)
+
+    override suspend fun extendKtx(body: JsonElement): Response<JsonElement> =
+        extendKtxHandler(body)
+
+    override suspend fun deleteKtxRegistration(body: JsonElement): Response<JsonElement> =
+        deleteKtxRegistrationHandler(body)
 }
 
 fun jsonBody(json: String): ResponseBody = json.toResponseBody("application/json".toMediaType())

@@ -22,6 +22,11 @@ import vn.edu.dhcnthainguyen.DhcnApp
 import vn.edu.dhcnthainguyen.data.BankOption
 import vn.edu.dhcnthainguyen.data.CertificateGuide
 import vn.edu.dhcnthainguyen.data.CertificateRegistration
+import vn.edu.dhcnthainguyen.data.KtxCheckRegistration
+import vn.edu.dhcnthainguyen.data.KtxRegistration
+import vn.edu.dhcnthainguyen.data.KtxRoom
+import vn.edu.dhcnthainguyen.data.KtxRoomBlock
+import vn.edu.dhcnthainguyen.data.jsonObject
 import vn.edu.dhcnthainguyen.data.CertificateSubmission
 import vn.edu.dhcnthainguyen.data.CertificateType
 import vn.edu.dhcnthainguyen.data.ExamSchedule
@@ -220,6 +225,21 @@ data class CertificateUiState(
         get() = selectedType?.requiresBankInfo == true && paymentMethod == "online"
 }
 
+data class KtxUiState(
+    val loading: Boolean = false,
+    val refreshing: Boolean = false,
+    val loaded: Boolean = false,
+    val error: String? = null,
+    val selectedTab: KtxTab = KtxTab.STATUS,
+    val checkResult: vn.edu.dhcnthainguyen.data.KtxCheckRegistration? = null,
+    val rooms: List<vn.edu.dhcnthainguyen.data.KtxRoomBlock> = emptyList(),
+    val selectedRoom: vn.edu.dhcnthainguyen.data.KtxRoom? = null,
+    val registered: List<vn.edu.dhcnthainguyen.data.KtxRegistration> = emptyList(),
+    val submitting: Boolean = false,
+    val message: String? = null,
+    val messageIsError: Boolean = false
+)
+
 // ---------------------------------------------------------------------------
 // ViewModel
 // ---------------------------------------------------------------------------
@@ -249,6 +269,9 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
 
     private val _certificates = MutableStateFlow(CertificateUiState())
     val certificates: StateFlow<CertificateUiState> = _certificates.asStateFlow()
+
+    private val _ktx = MutableStateFlow(KtxUiState())
+    val ktx: StateFlow<KtxUiState> = _ktx.asStateFlow()
 
     /** Thông báo phiên hết hạn / cần OTP để MainActivity đưa người dùng về màn đăng nhập. */
     private val _sessionLost = MutableStateFlow<String?>(null)
@@ -1511,6 +1534,110 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
         is vn.edu.dhcnthainguyen.data.PortalException -> message?.takeIf { it.isNotBlank() }
             ?: "Đã có lỗi xảy ra. Vui lòng thử lại."
         else -> "Không kết nối được tới portal. Kiểm tra mạng và thử lại."
+    }
+
+    // ------------------------- Ký túc xá -------------------------
+
+    fun loadKtxIfNeeded() {
+        if (_ktx.value.loaded || _ktx.value.loading) return
+        refreshKtx()
+    }
+
+    fun refreshKtx() {
+        if (_ktx.value.loading) return
+        _ktx.update { it.copy(loading = true, refreshing = true, error = null) }
+        launchCatching("refreshKtx", onError = { msg ->
+            _ktx.update { it.copy(loading = false, refreshing = false, error = msg) }
+        }) {
+            val maSv = app.session.userName.orEmpty()
+            val check = repository.checkKtxRegistration(maSv)
+            _ktx.update { it.copy(checkResult = check, loading = false, refreshing = false, loaded = true) }
+        }
+    }
+
+    fun selectKtxTab(tab: KtxTab) {
+        _ktx.update { it.copy(selectedTab = tab) }
+        when (tab) {
+            KtxTab.ROOMS -> if (_ktx.value.rooms.isEmpty()) loadKtxRooms()
+            KtxTab.REGISTERED -> if (_ktx.value.registered.isEmpty()) loadKtxRegisteredList()
+            else -> {}
+        }
+    }
+
+    private fun loadKtxRooms() {
+        if (_ktx.value.loading) return
+        _ktx.update { it.copy(loading = true, error = null) }
+        launchCatching("loadKtxRooms", onError = { msg ->
+            _ktx.update { it.copy(loading = false, error = msg) }
+        }) {
+            val maSv = app.session.userName.orEmpty()
+            val rooms = repository.getKtxRooms(maSv = maSv)
+            _ktx.update { it.copy(rooms = rooms.rooms, loading = false) }
+        }
+    }
+
+    fun selectKtxRoom(room: vn.edu.dhcnthainguyen.data.KtxRoom) {
+        _ktx.update { it.copy(selectedRoom = room) }
+    }
+
+    fun submitKtxRegistration() {
+        val state = _ktx.value
+        val room = state.selectedRoom ?: return
+        if (state.submitting) return
+        _ktx.update { it.copy(submitting = true, message = null, messageIsError = false) }
+        launchCatching("submitKtx", onError = { msg ->
+            _ktx.update { it.copy(submitting = false, message = msg, messageIsError = true) }
+        }) {
+            val maSv = app.session.userName.orEmpty()
+            val maDay = room.raw.get("ma_day_ktx")?.asString ?: ""
+            val body = jsonObject(
+                "ma_sv" to maSv,
+                "ds_don_dang_ky" to com.google.gson.JsonArray().apply {
+                    add(
+                        jsonObject(
+                            "ma_phong_ktx" to room.maPhong,
+                            "ma_day_ktx" to maDay
+                        )
+                    )
+                }
+            )
+            val result = repository.submitKtxRegistration(body)
+            if (result.success) {
+                _ktx.update {
+                    it.copy(
+                        submitting = false,
+                        message = result.message ?: "Đăng ký thành công.",
+                        messageIsError = false,
+                        selectedRoom = null
+                    )
+                }
+                loadKtxRegisteredList()
+            } else {
+                _ktx.update {
+                    it.copy(
+                        submitting = false,
+                        message = result.error ?: "Không đăng ký được.",
+                        messageIsError = true
+                    )
+                }
+            }
+        }
+    }
+
+    private fun loadKtxRegisteredList() {
+        if (_ktx.value.loading) return
+        _ktx.update { it.copy(loading = true, error = null) }
+        launchCatching("loadKtxRegisteredList", onError = { msg ->
+            _ktx.update { it.copy(loading = false, error = msg) }
+        }) {
+            val maSv = app.session.userName.orEmpty()
+            val list = repository.getKtxRegisteredList(maSv)
+            _ktx.update { it.copy(registered = list, loading = false) }
+        }
+    }
+
+    fun refreshKtxRegisteredList() {
+        loadKtxRegisteredList()
     }
 }
 

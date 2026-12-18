@@ -10,7 +10,7 @@ học và đăng ký cấp giấy chứng nhận.
 - **Package / applicationId:** `vn.edu.dhcnthainguyen`
 - **Ngôn ngữ / UI:** Kotlin, Jetpack Compose, Material 3 (sáng + tối)
 - **minSdk:** 26 (Android 8.0) – **targetSdk:** 37 – **compileSdk:** 37.1
-- **Phiên bản:** 1.3.0 (`versionCode = 4`)
+- **Phiên bản:** 1.4.0 (`versionCode = 5`)
 
 > Tên package không thể chứa dấu gạch nối hay dấu tiếng Việt theo quy định của Java/Android, nên
 > “DHCN-Thái Nguyên” được chuẩn hoá thành `vn.edu.dhcnthainguyen`; tên hiển thị ngoài màn hình giữ
@@ -87,6 +87,10 @@ dùng mở màn hình đó lần đầu.
   danh sách đã đăng ký kèm trạng thái/ngày/phản hồi/tiến độ xử lý và xoá đăng ký đang chờ xử lý. Nút làm mới
   tải lại điều kiện + danh mục + danh sách; đổi loại GCN sẽ nạp tài liệu hướng dẫn/mẫu đơn (`w-filehuongdangcn`)
   nếu có. Chưa hỗ trợ sửa đăng ký, in GCN, ký số và thanh toán trực tuyến EduBill.
+- **Ký túc xá** (mở từ phím tắt trên Trang chủ): xem trạng thái đăng ký lưu trú, danh sách phòng trống theo
+  dãy/tầng, chọn phòng và gửi đăng ký, xem danh sách đã đăng ký. Portal có thêm endpoint gia hạn/xóa nhưng
+  phiên bản này chưa triển khai (cần phân tích thêm). Endpoint: `mds/w-kiemtrasinhviendangluutru`,
+  `mds/w-locthongtinphongdayphong`, `mds/w-themdondangkyluutru`, `mds/w-locdsdondangkytheomadoituong`.
 - **Logo**: huy hiệu tròn TNUT lấy từ `https://tnut.edu.vn/img/logo.png` (PNG 1280×1280, nền trong
   suốt), lưu ở `res/drawable-nodpi/logo_tnut_badge.png` (512×512) dùng ở màn đăng nhập/OTP và Trang chủ;
   icon launcher adaptive dùng `res/drawable-nodpi/ic_launcher_foreground.png` (432×432) trên nền xanh

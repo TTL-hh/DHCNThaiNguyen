@@ -8646,7 +8646,6 @@ androidx.compose.material.icons.filled.MediationKt
 androidx.compose.material.icons.filled.MedicalInformationKt
 androidx.compose.material.icons.filled.MedicalServicesKt
 androidx.compose.material.icons.filled.MedicationKt
-androidx.compose.material.icons.filled.MeetingRoomKt
 androidx.compose.material.icons.filled.MemoryKt
 androidx.compose.material.icons.filled.MenuBookKt
 androidx.compose.material.icons.filled.MenuKt
@@ -54908,6 +54907,24 @@ vn.edu.dhcnthainguyen.ui.InvoicesUiState:
     public final vn.edu.dhcnthainguyen.data.InvoiceProvider component7()
     public final boolean component8()
     public final boolean component9()
+vn.edu.dhcnthainguyen.ui.KtxScreenKt$KtxScreen$1$1:
+    int label
+vn.edu.dhcnthainguyen.ui.KtxUiState:
+    public void <init>()
+    public final boolean component1()
+    public final boolean component10()
+    public final java.lang.String component11()
+    public final boolean component12()
+    public final boolean component2()
+    public final boolean component3()
+    public final java.lang.String component4()
+    public final vn.edu.dhcnthainguyen.ui.KtxTab component5()
+    public final vn.edu.dhcnthainguyen.data.KtxCheckRegistration component6()
+    public final java.util.List component7()
+    public final vn.edu.dhcnthainguyen.data.KtxRoom component8()
+    public final java.util.List component9()
+    public final java.lang.String getError()
+    public final boolean getRefreshing()
 vn.edu.dhcnthainguyen.ui.MainUiState:
     public void <init>()
     public final boolean component1()
@@ -58369,6 +58386,8 @@ androidx.compose.material.icons.filled.LocationOnKt:
     static void <clinit>()
 androidx.compose.material.icons.filled.LockKt:
     static void <clinit>()
+androidx.compose.material.icons.filled.MeetingRoomKt:
+    static void <clinit>()
 androidx.compose.material.icons.filled.NotificationsKt:
     static void <clinit>()
 androidx.compose.material.icons.filled.PersonKt:
@@ -58498,7 +58517,7 @@ androidx.compose.material3.ButtonKt$$InternalSyntheticLambda$6$76d9957ab5e064e79
     public final synthetic androidx.compose.foundation.interaction.MutableInteractionSourceImpl f$8
 androidx.compose.material3.ButtonKt$$InternalSyntheticLambda$7$4bb853e822a1a735944246104613fe60a490d1e8768efaed65395617646b94e6$2:
     public final synthetic androidx.compose.foundation.interaction.MutableInteractionSourceImpl f$8
-androidx.compose.material3.ButtonKt$$InternalSyntheticLambda$9$4840892b4d0014f0d600dec81b05e8083228462b628396ac18b3c28b66e2e956$0:
+androidx.compose.material3.ButtonKt$$InternalSyntheticLambda$8$4840892b4d0014f0d600dec81b05e8083228462b628396ac18b3c28b66e2e956$0:
     public final synthetic androidx.compose.material3.ButtonElevation f$5
     public final synthetic androidx.compose.foundation.interaction.MutableInteractionSourceImpl f$8
 androidx.compose.material3.CardColors:
@@ -58527,8 +58546,6 @@ androidx.compose.material3.CardKt$$InternalSyntheticLambda$10$1a050957136e8de6e2
 androidx.compose.material3.CardKt$$InternalSyntheticLambda$6$ea4d890c2c08c90d5539be67f9c4e7180e3256191062bf62051978bdcd6706d8$0:
     public final synthetic short f$5
     public final synthetic int f$6
-androidx.compose.material3.CardKt$$InternalSyntheticLambda$7$647322c38cba77200093d98c14f71ef943a63e93ee0211478c4b01e6d9e85df1$1:
-    public final synthetic int f$7
 androidx.compose.material3.ChipKt$$InternalSyntheticLambda$10$8976d0cf491b32b85743a1d2f310b3fda7839c4f3ee1bc503f92c9a54b9c4df2$1:
     public final synthetic kotlin.jvm.functions.Function2 f$6
     public final synthetic kotlin.jvm.functions.Function2 f$7
@@ -69910,6 +69927,18 @@ vn.edu.dhcnthainguyen.data.InvoiceItem:
     static void <clinit>()
 vn.edu.dhcnthainguyen.data.InvoicePage:
     static void <clinit>()
+vn.edu.dhcnthainguyen.data.KtxCheckRegistration:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.KtxRegistration:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.KtxRoom:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.KtxRoomBlock:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.KtxRoomsResponse:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.KtxSubmitResult:
+    static void <clinit>()
 vn.edu.dhcnthainguyen.data.LoginResponse:
     static void <clinit>()
 vn.edu.dhcnthainguyen.data.LoginResponseDeserializer:
@@ -70026,6 +70055,8 @@ vn.edu.dhcnthainguyen.ui.ComposableSingletons$HomeScreenKt:
     public static final vn.edu.dhcnthainguyen.ui.ComposableSingletons$HomeScreenKt INSTANCE
 vn.edu.dhcnthainguyen.ui.ComposableSingletons$InvoicesScreenKt:
     public static final vn.edu.dhcnthainguyen.ui.ComposableSingletons$InvoicesScreenKt INSTANCE
+vn.edu.dhcnthainguyen.ui.ComposableSingletons$KtxScreenKt:
+    public static final vn.edu.dhcnthainguyen.ui.ComposableSingletons$KtxScreenKt INSTANCE
 vn.edu.dhcnthainguyen.ui.ComposableSingletons$LoginScreenKt:
     public static final vn.edu.dhcnthainguyen.ui.ComposableSingletons$LoginScreenKt INSTANCE
 vn.edu.dhcnthainguyen.ui.ComposableSingletons$NotificationsScreenKt:
@@ -70094,6 +70125,12 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel$handleRegistrationResult$5:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$launchCatching$1:
     public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$loadKtxRegisteredList$3:
+    public java.lang.Object L$0
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$loadKtxRooms$3:
+    public java.lang.Object L$0
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$loadMoreInvoices$3:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$openPaymentDialog$3:
@@ -70104,6 +70141,9 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel$payBill$4:
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$refreshExams$3:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$refreshInvoices$4:
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$refreshKtx$3:
+    public java.lang.Object L$0
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$refreshTimetable$3:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
@@ -70160,6 +70200,11 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel$setExamMidterm$4:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$submitCertificate$4:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$submitKtxRegistration$3:
+    public java.lang.Object L$0
+    public java.lang.Object L$1
+    public java.lang.Object L$2
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$submitRegistration$3:
     public java.lang.Object L$0
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
@@ -70187,6 +70232,7 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel:
     public static void loadExamsIfNeeded()
     public static void loadGradesIfNeeded()
     public static void loadInvoicesIfNeeded()
+    public static void loadKtxIfNeeded()
     public static void loadMoreInvoices()
     public static void loadRegistrationIfNeeded()
     public static void loadTimetableIfNeeded()
@@ -70207,6 +70253,8 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel:
     public static void selectCertificateType()
     public static void selectExamSemester()
     public static void selectInvoiceSemester()
+    public static void selectKtxRoom()
+    public static void selectKtxTab()
     public static void selectTimetableSemester()
     public static void selectTimetableWeek()
     public static void selectTuitionSemester()
@@ -70214,6 +70262,7 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel:
     public static void setCertificatePaymentMethod()
     public static void setExamMidterm()
     public static void submitCertificate()
+    public static void submitKtxRegistration()
     public static void updateCertificateBangDiemCount()
     public static void updateCertificateChiNhanh()
     public static void updateCertificateExtraAnswer()
@@ -70287,6 +70336,28 @@ vn.edu.dhcnthainguyen.ui.InvoicesScreenKt:
 vn.edu.dhcnthainguyen.ui.InvoicesUiState:
     public static vn.edu.dhcnthainguyen.ui.InvoicesUiState copy()
     public final boolean getCanLoadMore()
+vn.edu.dhcnthainguyen.ui.KtxScreenKt$$InternalSyntheticLambda$5$4e62506eb5e2104c3029d964a8df2714df9735b25bdd7b49c6f7b5495ffb565a$2:
+    public final synthetic int f$10
+vn.edu.dhcnthainguyen.ui.KtxScreenKt$KtxScreen$1$1:
+    public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.KtxScreenKt$KtxScreen$lambda$2$0$0$$inlined$items$default$1
+vn.edu.dhcnthainguyen.ui.KtxScreenKt$KtxScreen$lambda$2$0$0$$inlined$items$default$2:
+    public final java.lang.Object invoke$32()
+vn.edu.dhcnthainguyen.ui.KtxScreenKt$KtxScreen$lambda$2$0$0$$inlined$items$default$3:
+    public final synthetic kotlin.jvm.functions.Function1 $contentType
+    public final java.lang.Object invoke$32()
+vn.edu.dhcnthainguyen.ui.KtxScreenKt$KtxScreen$lambda$2$0$0$$inlined$items$default$4:
+    public final void invoke$14()
+vn.edu.dhcnthainguyen.ui.KtxScreenKt$KtxScreen$lambda$2$0$0$$inlined$items$default$5
+vn.edu.dhcnthainguyen.ui.KtxScreenKt$KtxScreen$lambda$2$0$0$$inlined$items$default$6:
+    public final java.lang.Object invoke$32()
+vn.edu.dhcnthainguyen.ui.KtxScreenKt$KtxScreen$lambda$2$0$0$$inlined$items$default$7:
+    public final synthetic kotlin.jvm.functions.Function1 $contentType
+    public final java.lang.Object invoke$32()
+vn.edu.dhcnthainguyen.ui.KtxScreenKt$KtxScreen$lambda$2$0$0$$inlined$items$default$8:
+    public final void invoke$14()
+vn.edu.dhcnthainguyen.ui.KtxUiState:
+    public static vn.edu.dhcnthainguyen.ui.KtxUiState copy()
 vn.edu.dhcnthainguyen.ui.LoginScreenKt$$InternalSyntheticLambda$4$37963afcac905be067b4d8e5feafc2c7ca628f67b808f7783cdd2ac8fd8bfd63$3:
     public final synthetic byte f$3
 vn.edu.dhcnthainguyen.ui.LoginScreenKt$$InternalSyntheticLambda$4$d0a6b895f259d7e470ed3085a08ebddc9984541e6440541aa4bd435a7586c77a$2:
@@ -70295,7 +70366,7 @@ vn.edu.dhcnthainguyen.ui.LoginScreenKt$$InternalSyntheticLambda$5$d48595307aace4
     public final synthetic byte f$1
 vn.edu.dhcnthainguyen.ui.LoginScreenKt:
     public static final boolean LoginScreen$lambda$7(androidx.compose.runtime.MutableState)
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$$InternalSyntheticLambda$4$e535ba04d41c7b20403aa589af2c0282064bfe5ee2f81a07451795dae8694a11$11:
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$$InternalSyntheticLambda$4$e535ba04d41c7b20403aa589af2c0282064bfe5ee2f81a07451795dae8694a11$12:
     public final synthetic short f$8
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$10$1:
     public static void invoke$15()
@@ -70433,6 +70504,18 @@ vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$78$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$8$1:
     public final void invoke$19()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$80$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$81$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$82$1:
+    public static void invoke$27()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$83$1:
+    public static void invoke$28()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$84$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$85$1:
+    public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$9$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt:
