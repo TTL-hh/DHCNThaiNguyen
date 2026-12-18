@@ -1,3 +1,6 @@
+/**
+ * Model dữ liệu và bộ parse JSON chịu lỗi kiểu field (FeatureJson) cho TKB, lịch thi, học phí, hóa đơn, điểm, đăng ký môn học và giấy chứng nhận.
+ */
 package vn.edu.dhcnthainguyen.data
 
 import com.google.gson.JsonElement

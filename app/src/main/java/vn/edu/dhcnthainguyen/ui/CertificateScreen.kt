@@ -1,3 +1,6 @@
+/**
+ * Màn hình Giấy chứng nhận: kiểm tra điều kiện, chọn loại GCN, nhập thông tin/ngân hàng, đính kèm tệp, gửi đăng ký và xem/xóa danh sách đã đăng ký.
+ */
 package vn.edu.dhcnthainguyen.ui
 
 import android.content.Context

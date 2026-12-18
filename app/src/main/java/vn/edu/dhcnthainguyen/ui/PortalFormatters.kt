@@ -1,3 +1,6 @@
+/**
+ * Hàm format dùng chung: ngày giờ portal, HTML sang văn bản thuần, preview một dòng và thời điểm đồng bộ cuối.
+ */
 package vn.edu.dhcnthainguyen.ui
 
 import androidx.core.text.HtmlCompat

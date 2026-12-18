@@ -1,3 +1,6 @@
+/**
+ * CoroutineWorker chạy nền định kỳ 15 phút: kiểm tra thông báo mới, bắn notification, đồng bộ nhắc lịch và xử lý khi phiên hết hạn.
+ */
 package vn.edu.dhcnthainguyen.work
 
 import android.content.Context

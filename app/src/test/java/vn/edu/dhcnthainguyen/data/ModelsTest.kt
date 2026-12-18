@@ -1,3 +1,6 @@
+/**
+ * Unit test cho model và PortalJson: parse/serialize thông báo, đăng nhập, các kiểu field thay đổi và body w-checkotp.
+ */
 package vn.edu.dhcnthainguyen.data
 
 import com.google.gson.Gson

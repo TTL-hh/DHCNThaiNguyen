@@ -1,3 +1,4 @@
+# Luật R8/ProGuard cho bản release: giữ model Gson/Retrofit và NotificationWorker khỏi bị obfuscate/xóa.
 # ---- TNUT Portal models (Gson deserialize bằng reflection) ----
 -keep class vn.edu.dhcnthainguyen.data.** { *; }
 -keepclassmembers class vn.edu.dhcnthainguyen.data.** {

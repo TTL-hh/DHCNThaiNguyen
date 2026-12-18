@@ -1,3 +1,6 @@
+/**
+ * Màn hình Lịch thi: chọn học kỳ, chuyển thi cuối kỳ/giữa kỳ, nhóm lịch theo ngày, hiển thị lịch hoàn thi, ghi chú và cảnh báo.
+ */
 package vn.edu.dhcnthainguyen.ui
 
 import androidx.compose.foundation.BorderStroke

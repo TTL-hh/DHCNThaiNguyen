@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="vn.edu.dhcnthainguyen.data.SessionStoreTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-17T13:33:46.085Z" hostname="DESKTOP-VMVPQP8" time="0.003">
+<testsuite name="vn.edu.dhcnthainguyen.data.SessionStoreTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-18T08:07:21.741Z" hostname="DESKTOP-VMVPQP8" time="0.009">
   <properties/>
-  <testcase name="first recordSeen only seeds and does not report old notifications" classname="vn.edu.dhcnthainguyen.data.SessionStoreTest" time="0.0"/>
-  <testcase name="recordSeen caps stored ids at MAX_SEEN_IDS and always keeps current ids" classname="vn.edu.dhcnthainguyen.data.SessionStoreTest" time="0.002"/>
+  <testcase name="first recordSeen only seeds and does not report old notifications" classname="vn.edu.dhcnthainguyen.data.SessionStoreTest" time="0.001"/>
+  <testcase name="recordSeen caps stored ids at MAX_SEEN_IDS and always keeps current ids" classname="vn.edu.dhcnthainguyen.data.SessionStoreTest" time="0.005"/>
   <testcase name="saveAuth keeps existing values when refresh returns only access token" classname="vn.edu.dhcnthainguyen.data.SessionStoreTest" time="0.0"/>
-  <testcase name="recordSeen after seeding merges new ids" classname="vn.edu.dhcnthainguyen.data.SessionStoreTest" time="0.0"/>
+  <testcase name="recordSeen after seeding merges new ids" classname="vn.edu.dhcnthainguyen.data.SessionStoreTest" time="0.001"/>
   <testcase name="clearAuth resets sync state so next login does not alert old items" classname="vn.edu.dhcnthainguyen.data.SessionStoreTest" time="0.0"/>
   <testcase name="isLoggedIn requires token and finished otp" classname="vn.edu.dhcnthainguyen.data.SessionStoreTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>

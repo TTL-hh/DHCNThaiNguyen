@@ -1,3 +1,6 @@
+/**
+ * Màn hình Học phí: tổng hợp/chi tiết theo học kỳ và hộp thoại thanh toán (chọn phiếu, ngân hàng, nhập số tiền, EduBill).
+ */
 package vn.edu.dhcnthainguyen.ui
 
 import androidx.compose.foundation.BorderStroke

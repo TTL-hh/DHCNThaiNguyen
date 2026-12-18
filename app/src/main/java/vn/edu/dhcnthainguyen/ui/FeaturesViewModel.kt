@@ -1,3 +1,6 @@
+/**
+ * ViewModel quản lý state (StateFlow) và nghiệp vụ cho 7 tính năng sinh viên: TKB, lịch thi, học phí/thanh toán, hóa đơn, điểm, ĐKMH, GCN.
+ */
 package vn.edu.dhcnthainguyen.ui
 
 import android.app.Application

@@ -1,3 +1,6 @@
+/**
+ * Cài đặt SessionStore bằng EncryptedSharedPreferences (mã hóa token bằng Android Keystore) và lưu trạng thái đồng bộ/cache.
+ */
 package vn.edu.dhcnthainguyen.data
 
 import android.content.Context

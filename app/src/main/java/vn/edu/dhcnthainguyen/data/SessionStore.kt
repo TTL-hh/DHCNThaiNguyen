@@ -1,3 +1,6 @@
+/**
+ * Interface lưu phiên đăng nhập, token, idpc, cache thông báo và tập id đã thấy; chứa logic seed/giới hạn 1000 id để test được không cần Android.
+ */
 package vn.edu.dhcnthainguyen.data
 
 /**

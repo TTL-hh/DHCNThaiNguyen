@@ -1,3 +1,6 @@
+/**
+ * Component và formatter dùng chung cho các màn hình tiện ích sinh viên: tiền, tín chỉ, ngày tháng, top bar, trạng thái rỗng/lỗi/tải, chọn học kỳ...
+ */
 package vn.edu.dhcnthainguyen.ui
 
 import androidx.compose.foundation.background

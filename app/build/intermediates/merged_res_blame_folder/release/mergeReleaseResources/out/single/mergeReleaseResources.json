@@ -1,42 +1,34 @@
 [
     {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-release-45:\\mipmap-anydpi-v26_ic_launcher_round.xml.flat",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-main-46:\\mipmap-anydpi-v26\\ic_launcher_round.xml"
+        "merged": "vn.edu.dhcnthainguyen.app-release-46:/drawable-nodpi_logo_tnut_badge.png.flat",
+        "source": "vn.edu.dhcnthainguyen.app-main-47:/drawable-nodpi/logo_tnut_badge.png"
     },
     {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-release-45:\\drawable-nodpi_logo_tnut_badge.png.flat",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-main-46:\\drawable-nodpi\\logo_tnut_badge.png"
+        "merged": "vn.edu.dhcnthainguyen.app-release-46:/xml_file_paths.xml.flat",
+        "source": "vn.edu.dhcnthainguyen.app-main-47:/xml/file_paths.xml"
     },
     {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-release-45:\\drawable_ic_launcher_foreground.xml.flat",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-main-46:\\drawable\\ic_launcher_foreground.xml"
+        "merged": "vn.edu.dhcnthainguyen.app-release-46:/xml_network_security_config.xml.flat",
+        "source": "vn.edu.dhcnthainguyen.app-main-47:/xml/network_security_config.xml"
     },
     {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-release-45:\\drawable-nodpi_ic_launcher_foreground.png.flat",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-main-46:\\drawable-nodpi\\ic_launcher_foreground.png"
+        "merged": "vn.edu.dhcnthainguyen.app-release-46:/raw_globalsign_root_r46.pem.flat",
+        "source": "vn.edu.dhcnthainguyen.app-main-47:/raw/globalsign_root_r46.pem"
     },
     {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-release-45:\\drawable_logo_tnut.xml.flat",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-main-46:\\drawable\\logo_tnut.xml"
+        "merged": "vn.edu.dhcnthainguyen.app-release-46:/drawable_ic_stat_notification.xml.flat",
+        "source": "vn.edu.dhcnthainguyen.app-main-47:/drawable/ic_stat_notification.xml"
     },
     {
-        "merged": "vn.edu.dhcnthainguyen.app-release-45:/raw_globalsign_root_r46.pem.flat",
-        "source": "vn.edu.dhcnthainguyen.app-main-46:/raw/globalsign_root_r46.pem"
+        "merged": "vn.edu.dhcnthainguyen.app-release-46:/drawable-nodpi_ic_launcher_foreground.png.flat",
+        "source": "vn.edu.dhcnthainguyen.app-main-47:/drawable-nodpi/ic_launcher_foreground.png"
     },
     {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-release-45:\\mipmap-anydpi-v26_ic_launcher.xml.flat",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-main-46:\\mipmap-anydpi-v26\\ic_launcher.xml"
+        "merged": "vn.edu.dhcnthainguyen.app-release-46:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "vn.edu.dhcnthainguyen.app-main-47:/mipmap-anydpi-v26/ic_launcher_round.xml"
     },
     {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-release-45:\\drawable_ic_stat_notification.xml.flat",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-main-46:\\drawable\\ic_stat_notification.xml"
-    },
-    {
-        "merged": "vn.edu.dhcnthainguyen.app-release-45:/xml_network_security_config.xml.flat",
-        "source": "vn.edu.dhcnthainguyen.app-main-46:/xml/network_security_config.xml"
-    },
-    {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-release-45:\\xml_file_paths.xml.flat",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-main-46:\\xml\\file_paths.xml"
+        "merged": "vn.edu.dhcnthainguyen.app-release-46:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "vn.edu.dhcnthainguyen.app-main-47:/mipmap-anydpi-v26/ic_launcher.xml"
     }
 ]

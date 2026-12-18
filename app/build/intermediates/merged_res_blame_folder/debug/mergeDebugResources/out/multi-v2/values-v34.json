@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "vn.edu.dhcnthainguyen.app-mergeDebugResources-43:/values-v34/values-v34.xml",
+            "outputFile": "vn.edu.dhcnthainguyen.app-mergeDebugResources-44:/values-v34/values-v34.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\Administrator\\.gradle\\caches\\9.9.4\\transforms\\af33425f259e72d5fea02f140d49cfb2\\transformed\\material3\\res\\values-v34\\values-v34.xml",
+                    "source": "C:\\Users\\Administrator\\.gradle\\caches\\9.9.4\\transforms\\f182b1c6078304615ce7593a8a88bd5b\\transformed\\material3\\res\\values-v34\\values-v34.xml",
                     "from": {
                         "startLines": "2,47",
                         "startColumns": "4,4",

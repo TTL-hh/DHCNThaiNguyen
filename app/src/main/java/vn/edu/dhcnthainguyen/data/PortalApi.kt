@@ -1,3 +1,6 @@
+/**
+ * Interface Retrofit khai báo toàn bộ endpoint của portal TNUT: đăng nhập, OTP, thông báo và các tiện ích sinh viên.
+ */
 package vn.edu.dhcnthainguyen.data
 
 import com.google.gson.JsonElement

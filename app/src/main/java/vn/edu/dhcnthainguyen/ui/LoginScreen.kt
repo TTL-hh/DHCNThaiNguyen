@@ -1,3 +1,6 @@
+/**
+ * Màn hình đăng nhập tài khoản TNUT và màn hình nhập/xác thực OTP.
+ */
 package vn.edu.dhcnthainguyen.ui
 
 import androidx.activity.compose.BackHandler

@@ -1,15 +1,16 @@
 # DHCN Thái Nguyên – Ứng dụng thông báo TNUT
 
 Ứng dụng Android viết bằng **Kotlin + Jetpack Compose** (Material 3), đăng nhập bằng tài khoản cổng
-[portal.tnut.edu.vn](https://portal.tnut.edu.vn/#/home), tải danh sách thông báo, gửi thông báo đẩy
-(notification) khi có thông báo mới và cung cấp các tiện ích sinh viên: thời khóa biểu, lịch thi,
-học phí, hóa đơn điện tử, xem điểm, đăng ký môn học và đăng ký cấp giấy chứng nhận.
+[portal.tnut.edu.vn](https://portal.tnut.edu.vn/#/home), có màn hình **Trang chủ** tổng hợp, tải danh
+sách thông báo (tin nhắn từ nhà trường), gửi thông báo đẩy (notification) khi có thông báo mới và cung
+cấp các tiện ích sinh viên: thời khóa biểu, lịch thi, học phí, hóa đơn điện tử, xem điểm, đăng ký môn
+học và đăng ký cấp giấy chứng nhận.
 
 - **Tên ứng dụng:** DHCN Thái Nguyên
 - **Package / applicationId:** `vn.edu.dhcnthainguyen`
 - **Ngôn ngữ / UI:** Kotlin, Jetpack Compose, Material 3 (sáng + tối)
 - **minSdk:** 26 (Android 8.0) – **targetSdk:** 37 – **compileSdk:** 37.1
-- **Phiên bản:** 1.2.0 (`versionCode = 3`)
+- **Phiên bản:** 1.3.0 (`versionCode = 4`)
 
 > Tên package không thể chứa dấu gạch nối hay dấu tiếng Việt theo quy định của Java/Android, nên
 > “DHCN-Thái Nguyên” được chuẩn hoá thành `vn.edu.dhcnthainguyen`; tên hiển thị ngoài màn hình giữ
@@ -47,8 +48,17 @@ học phí, hóa đơn điện tử, xem điểm, đăng ký môn học và đă
 
 ### Tiện ích sinh viên
 
-Giao diện chính gồm **5 tab**: Thông báo, TKB, Lịch thi, Học phí và Thêm. Chỉ màn hình của tab đang
-chọn mới được compose nên dữ liệu từng tính năng chỉ tải khi người dùng mở tab lần đầu.
+Giao diện chính gồm **6 tab**: **Trang chủ**, Thông báo, TKB, Lịch thi, Học phí và Thêm. Ứng dụng mở
+lần đầu sẽ vào tab **Trang chủ**. Chỉ màn hình của tab đang chọn mới được compose nên dữ liệu từng
+tính năng chỉ tải khi người dùng mở tab lần đầu.
+
+- **Trang chủ**:dashboard gọn gồm lời chào + tên sinh viên + số thông báo chưa đọc, lưới **8 phím tắt**
+  (Thông báo, Thời khóa biểu, Lịch thi, Học phí, Hóa đơn, Xem điểm, Đăng ký môn học, Giấy chứng nhận)
+  nhảy thẳng tới đúng tab/màn hình tương ứng, và danh sách **5 thông báo mới nhất** (bấm để xem chi
+  tiết ngay trên Trang chủ, nút "Xem tất cả" mở tab Thông báo). Nút làm mới trên thanh tiêu đề gọi lại
+  `refresh()` của danh sách thông báo.
+- **Thông báo**: chính là mục "Tin nhắn từ nhà trường" trên portal (cùng endpoint `web/w-locdsthongbao`);
+  chi tiết về danh sách, lọc, đánh dấu đã đọc và nhắc lịch xem ở phần **Danh sách thông báo** phía trên.
 
 - **Thời khóa biểu**: chọn học kỳ, chuyển tuần bằng nút trái/phải hoặc chip tuần, tô sáng buổi học
   hôm nay, hiển thị thứ/tiết/giờ/phòng/giảng viên/ghi chú/cơ sở.
@@ -124,7 +134,8 @@ chọn mới được compose nên dữ liệu từng tính năng chỉ tải kh
         │   │   └── ui/
         │   │       ├── MainViewModel.kt
         │   │       ├── FeaturesViewModel.kt # StateFlow + nghiệp vụ 7 tính năng sinh viên
-        │   │       ├── MainScaffold.kt      # 5 tab + điều hướng phụ trong tab Thêm
+        │   │       ├── MainScaffold.kt      # 6 tab + điều hướng phụ trong tab Thêm
+        │   │       ├── HomeScreen.kt        # Trang chủ: lời chào, lưới phím tắt, thông báo mới nhất
         │   │       ├── LoginScreen.kt      # LoginScreen + OtpScreen
         │   │       ├── NotificationsScreen.kt
         │   │       ├── TimetableScreen.kt
@@ -511,7 +522,7 @@ bố cục khi chưa có tài khoản. Activity này chỉ nằm trong source se
 
 ```powershell
 adb shell am start -n vn.edu.dhcnthainguyen/.debug.FeaturePreviewActivity --es route grades
-# route: timetable | exams | tuition | payment | invoices | grades | registration | certificates | more
+# route: home | timetable | exams | tuition | payment | invoices | grades | registration | certificates | more
 ```
 
 ---
@@ -575,6 +586,7 @@ adb shell am start -n vn.edu.dhcnthainguyen/.debug.FeaturePreviewActivity --es r
 | Gradle Wrapper | 9.9.4 |
 | Kotlin + Compose Compiler Plugin | 2.4.21 |
 | Compose BOM | 2026.12.00 (Compose UI/Foundation 1.13.1, Material3 1.5.0) |
+| Compose Material Icons | core + extended (theo BOM; R8 tự loại icon không dùng ở bản release) |
 | core-ktx / Lifecycle / Activity Compose | 1.19.1 / 2.11.1 / 1.13.0 |
 | WorkManager / Security Crypto | 2.12.0 / 1.1.0 |
 | Coroutines | 1.11.0 |

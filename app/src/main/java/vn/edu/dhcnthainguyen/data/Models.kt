@@ -1,3 +1,6 @@
+/**
+ * Model request/response của luồng đăng nhập, OTP và danh sách/đánh dấu đã đọc thông báo.
+ */
 package vn.edu.dhcnthainguyen.data
 
 import com.google.gson.annotations.SerializedName

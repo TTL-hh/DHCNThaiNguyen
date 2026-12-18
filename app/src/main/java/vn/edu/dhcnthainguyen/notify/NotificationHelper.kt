@@ -1,3 +1,6 @@
+/**
+ * Tạo kênh thông báo, kiểm tra/mở cài đặt quyền thông báo và dựng notification thông báo mới (lẻ + tổng hợp) kèm deep-link tới đúng thông báo.
+ */
 package vn.edu.dhcnthainguyen.notify
 
 import android.Manifest

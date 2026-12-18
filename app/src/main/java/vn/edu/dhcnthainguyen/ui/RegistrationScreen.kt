@@ -1,3 +1,6 @@
+/**
+ * Màn hình Đăng ký môn học: lọc nhóm tổ/môn đã đăng ký, đăng ký hoặc hủy môn và hộp thoại xác nhận is_choose.
+ */
 package vn.edu.dhcnthainguyen.ui
 
 import androidx.compose.foundation.BorderStroke

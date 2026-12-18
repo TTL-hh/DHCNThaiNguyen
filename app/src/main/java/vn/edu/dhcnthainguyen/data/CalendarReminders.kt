@@ -1,3 +1,6 @@
+/**
+ * Logic thuần JVM: đọc khoảng ngày/hạn chót từ nội dung thông báo (NotificationDeadlines) và lập danh sách nhắc lịch còn hạn (CalendarReminderPlanner).
+ */
 package vn.edu.dhcnthainguyen.data
 
 import java.time.LocalDate

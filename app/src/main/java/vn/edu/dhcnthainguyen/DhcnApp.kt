@@ -1,3 +1,6 @@
+/**
+ * Application: khởi tạo session, repository/API, nhắc lịch, kênh thông báo và đăng ký job poll khi người dùng đã đăng nhập.
+ */
 package vn.edu.dhcnthainguyen
 
 import android.app.Application

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Theme gốc của ứng dụng (chế độ sáng): nền sáng, thanh trạng thái/điều hướng trong suốt. -->
 <resources>
     <style name="Theme.DhcnThaiNguyen" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/brand_background</item>

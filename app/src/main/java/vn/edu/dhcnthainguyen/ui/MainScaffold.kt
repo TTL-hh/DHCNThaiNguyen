@@ -1,3 +1,6 @@
+/**
+ * Khung chính gồm 5 tab (Thông báo, TKB, Lịch thi, Học phí, Thêm) và điều hướng phụ trong tab Thêm.
+ */
 package vn.edu.dhcnthainguyen.ui
 
 import androidx.activity.compose.BackHandler
@@ -8,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.ShoppingCart
@@ -30,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import vn.edu.dhcnthainguyen.data.Semester
 
 enum class MainTab(val label: String, val icon: ImageVector) {
+    HOME("Trang chủ", Icons.Default.Home),
     NOTIFICATIONS("Thông báo", Icons.Default.Notifications),
     TIMETABLE("TKB", Icons.Default.DateRange),
     EXAMS("Lịch thi", Icons.AutoMirrored.Filled.List),
@@ -50,7 +55,7 @@ fun MainScaffold(
     onRequestCalendarPermission: () -> Unit,
     onLogout: () -> Unit
 ) {
-    var tab by rememberSaveable { mutableStateOf(MainTab.NOTIFICATIONS) }
+    var tab by rememberSaveable { mutableStateOf(MainTab.HOME) }
     var moreRoute by rememberSaveable { mutableStateOf<MoreRoute?>(null) }
 
     val displayName = mainState.displayName ?: mainState.userName
@@ -110,6 +115,42 @@ fun MainScaffold(
                 .padding(innerPadding)
         ) {
             when (tab) {
+                MainTab.HOME -> HomeScreen(
+                    state = mainState,
+                    refreshing = mainState.refreshing,
+                    onRefresh = mainViewModel::refresh,
+                    onOpenNotification = mainViewModel::openNotification,
+                    onCloseNotification = mainViewModel::closeNotification,
+                    onNavigate = { target ->
+                        moreRoute = null
+                        when (target) {
+                            HomeTarget.NOTIFICATIONS -> tab = MainTab.NOTIFICATIONS
+                            HomeTarget.TIMETABLE -> tab = MainTab.TIMETABLE
+                            HomeTarget.EXAMS -> tab = MainTab.EXAMS
+                            HomeTarget.TUITION -> tab = MainTab.TUITION
+                            HomeTarget.INVOICES -> {
+                                tab = MainTab.MORE
+                                moreRoute = MoreRoute.INVOICES
+                            }
+
+                            HomeTarget.GRADES -> {
+                                tab = MainTab.MORE
+                                moreRoute = MoreRoute.GRADES
+                            }
+
+                            HomeTarget.REGISTRATION -> {
+                                tab = MainTab.MORE
+                                moreRoute = MoreRoute.REGISTRATION
+                            }
+
+                            HomeTarget.CERTIFICATES -> {
+                                tab = MainTab.MORE
+                                moreRoute = MoreRoute.CERTIFICATES
+                            }
+                        }
+                    }
+                )
+
                 MainTab.NOTIFICATIONS -> NotificationsScreen(
                     state = mainState,
                     notificationsEnabled = notificationsEnabled,

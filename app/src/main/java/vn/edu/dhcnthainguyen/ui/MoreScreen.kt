@@ -1,3 +1,6 @@
+/**
+ * Tab Thêm: thẻ hồ sơ sinh viên, lối vào Hóa đơn điện tử/Xem điểm/ĐKMH/Giấy chứng nhận và nút đăng xuất.
+ */
 package vn.edu.dhcnthainguyen.ui
 
 import androidx.compose.foundation.BorderStroke

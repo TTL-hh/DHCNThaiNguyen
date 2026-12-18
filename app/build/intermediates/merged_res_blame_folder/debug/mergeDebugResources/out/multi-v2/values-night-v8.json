@@ -1,11 +1,18 @@
 {
     "logs": [
         {
-            "outputFile": "vn.edu.dhcnthainguyen.app-mergeDebugResources-43:/values-night-v8/values-night-v8.xml",
+            "outputFile": "vn.edu.dhcnthainguyen.app-mergeDebugResources-44:/values-night-v8/values-night-v8.xml",
             "map": [
                 {
                     "source": "D:\\adroi\\app\\src\\main\\res\\values-night\\colors.xml",
                     "from": {
+                        "startLines": "3",
+                        "startColumns": "4",
+                        "startOffsets": "88",
+                        "endColumns": "50",
+                        "endOffsets": "134"
+                    },
+                    "to": {
                         "startLines": "2",
                         "startColumns": "4",
                         "startOffsets": "55",
@@ -16,12 +23,12 @@
                 {
                     "source": "D:\\adroi\\app\\src\\main\\res\\values-night\\themes.xml",
                     "from": {
-                        "startLines": "2",
+                        "startLines": "3",
                         "startColumns": "4",
-                        "startOffsets": "55",
-                        "endLines": "7",
+                        "startOffsets": "149",
+                        "endLines": "8",
                         "endColumns": "12",
-                        "endOffsets": "453"
+                        "endOffsets": "547"
                     },
                     "to": {
                         "startLines": "3",

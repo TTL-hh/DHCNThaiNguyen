@@ -1,3 +1,6 @@
+/**
+ * Màn hình Thời khóa biểu: chọn học kỳ/tuần, điều hướng tuần và hiển thị buổi học theo thứ/tiết, tô sáng buổi học hôm nay.
+ */
 package vn.edu.dhcnthainguyen.ui
 
 import androidx.compose.foundation.BorderStroke

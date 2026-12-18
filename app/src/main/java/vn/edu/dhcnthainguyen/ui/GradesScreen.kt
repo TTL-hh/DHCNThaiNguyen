@@ -1,3 +1,6 @@
+/**
+ * Màn hình Xem điểm: chọn học kỳ, hiển thị điểm trung bình học kỳ/tích lũy, điểm rèn luyện, xếp loại và bảng điểm từng môn (kể cả trạng thái bị ẩn điểm).
+ */
 package vn.edu.dhcnthainguyen.ui
 
 import androidx.compose.foundation.BorderStroke

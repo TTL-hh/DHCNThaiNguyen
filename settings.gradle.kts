@@ -1,3 +1,4 @@
+// Cấu hình kho plugin/dependency và khai báo các module của project (chỉ có :app).
 pluginManagement {
     repositories {
         google {

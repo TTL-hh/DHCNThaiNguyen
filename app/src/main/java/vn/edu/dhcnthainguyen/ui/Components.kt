@@ -1,3 +1,6 @@
+/**
+ * Component UI dùng chung: logo (BrandMark), banner lỗi (ErrorBanner) và nhãn thông tin (InfoPill).
+ */
 package vn.edu.dhcnthainguyen.ui
 
 import androidx.compose.foundation.Image

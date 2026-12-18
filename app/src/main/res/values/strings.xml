@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Chuỗi hiển thị dùng chung: tên ứng dụng và nội dung thông báo đẩy. -->
 <resources>
     <string name="app_name">DHCN Thái Nguyên</string>
     <string name="notification_channel_name">Thông báo TNUT</string>

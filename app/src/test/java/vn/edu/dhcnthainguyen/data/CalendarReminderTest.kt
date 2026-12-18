@@ -1,3 +1,6 @@
+/**
+ * Unit test cho việc đọc mốc ngày trong thông báo và lập nhắc lịch (khoảng ngày, hạn chót, lọc hết hạn, chống trùng).
+ */
 package vn.edu.dhcnthainguyen.data
 
 import org.junit.Assert.assertEquals

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="vn.edu.dhcnthainguyen.data.CalendarReminderTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-17T13:33:45.972Z" hostname="DESKTOP-VMVPQP8" time="0.014">
+<testsuite name="vn.edu.dhcnthainguyen.data.CalendarReminderTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-18T08:07:20.741Z" hostname="DESKTOP-VMVPQP8" time="0.086">
   <properties/>
-  <testcase name="ignore content without deadline keyword or range" classname="vn.edu.dhcnthainguyen.data.CalendarReminderTest" time="0.004"/>
-  <testcase name="parse range from real notification content" classname="vn.edu.dhcnthainguyen.data.CalendarReminderTest" time="0.005"/>
-  <testcase name="parse range inside html and with ngay prefix" classname="vn.edu.dhcnthainguyen.data.CalendarReminderTest" time="0.0"/>
-  <testcase name="parse single due date when keyword present" classname="vn.edu.dhcnthainguyen.data.CalendarReminderTest" time="0.003"/>
-  <testcase name="planner uses fallback title and keeps single day deadline" classname="vn.edu.dhcnthainguyen.data.CalendarReminderTest" time="0.001"/>
-  <testcase name="planner keeps future notifications and clamps start to today" classname="vn.edu.dhcnthainguyen.data.CalendarReminderTest" time="0.0"/>
-  <testcase name="ignore reversed range" classname="vn.edu.dhcnthainguyen.data.CalendarReminderTest" time="0.001"/>
+  <testcase name="ignore content without deadline keyword or range" classname="vn.edu.dhcnthainguyen.data.CalendarReminderTest" time="0.022"/>
+  <testcase name="parse range from real notification content" classname="vn.edu.dhcnthainguyen.data.CalendarReminderTest" time="0.013"/>
+  <testcase name="parse range inside html and with ngay prefix" classname="vn.edu.dhcnthainguyen.data.CalendarReminderTest" time="0.001"/>
+  <testcase name="parse single due date when keyword present" classname="vn.edu.dhcnthainguyen.data.CalendarReminderTest" time="0.014"/>
+  <testcase name="planner uses fallback title and keeps single day deadline" classname="vn.edu.dhcnthainguyen.data.CalendarReminderTest" time="0.007"/>
+  <testcase name="planner keeps future notifications and clamps start to today" classname="vn.edu.dhcnthainguyen.data.CalendarReminderTest" time="0.016"/>
+  <testcase name="ignore reversed range" classname="vn.edu.dhcnthainguyen.data.CalendarReminderTest" time="0.002"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

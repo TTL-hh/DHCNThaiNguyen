@@ -1,3 +1,6 @@
+/**
+ * Unit test cho PortalRepository: login/OTP, refresh token khi 401, lỗi phiên, markRead, cache và refresh khi gọi API.
+ */
 package vn.edu.dhcnthainguyen.data
 
 import com.google.gson.GsonBuilder

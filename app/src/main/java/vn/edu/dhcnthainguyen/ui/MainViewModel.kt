@@ -1,3 +1,6 @@
+/**
+ * ViewModel cho đăng nhập/OTP, danh sách thông báo (tải, lọc, phân trang, cache), đánh dấu đã đọc và đồng bộ nhắc lịch.
+ */
 package vn.edu.dhcnthainguyen.ui
 
 import android.app.Application

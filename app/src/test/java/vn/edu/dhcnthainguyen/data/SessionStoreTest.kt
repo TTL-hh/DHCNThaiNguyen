@@ -1,3 +1,6 @@
+/**
+ * Unit test cho logic seed/recordSeen, giới hạn 1000 id, giữ field khi refresh và reset khi clearAuth.
+ */
 package vn.edu.dhcnthainguyen.data
 
 import org.junit.Assert.assertEquals

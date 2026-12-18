@@ -1,3 +1,6 @@
+/**
+ * Theme Material 3 sáng/tối với bảng màu xanh TNUT + vàng.
+ */
 package vn.edu.dhcnthainguyen.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme

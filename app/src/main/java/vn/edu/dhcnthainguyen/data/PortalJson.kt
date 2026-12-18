@@ -1,3 +1,6 @@
+/**
+ * Cấu hình Gson tùy biến với deserializer chịu được field đổi kiểu (số/chuỗi/null, cờ 0/1/boolean) cho LoginResponse, NotificationItem và ApiResponse.
+ */
 package vn.edu.dhcnthainguyen.data
 
 import com.google.gson.Gson

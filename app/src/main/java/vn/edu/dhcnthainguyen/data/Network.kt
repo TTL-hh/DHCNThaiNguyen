@@ -1,3 +1,6 @@
+/**
+ * Khởi tạo Retrofit/OkHttp: AuthInterceptor gắn Bearer token + idpc, interceptor log raw cho bản debug và Gson dùng chung.
+ */
 package vn.edu.dhcnthainguyen.data
 
 import android.util.Log

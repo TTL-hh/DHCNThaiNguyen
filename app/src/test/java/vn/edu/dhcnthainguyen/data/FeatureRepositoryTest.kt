@@ -1,3 +1,6 @@
+/**
+ * Unit test cho parser và luồng gọi API của các tiện ích sinh viên (TKB, lịch thi, học phí, hóa đơn, điểm, ĐKMH, GCN, refresh token).
+ */
 package vn.edu.dhcnthainguyen.data
 
 import com.google.gson.GsonBuilder

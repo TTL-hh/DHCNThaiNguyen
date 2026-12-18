@@ -1,3 +1,6 @@
+/**
+ * Đồng bộ nhắc lịch vào lịch thiết bị: kiểm tra quyền, chọn hoặc tạo lịch TNUT, thêm sự kiện cả ngày kèm nhắc trước 1 ngày và chống trùng theo id thông báo.
+ */
 package vn.edu.dhcnthainguyen.calendar
 
 import android.Manifest

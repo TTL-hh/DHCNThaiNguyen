@@ -1,3 +1,6 @@
+/**
+ * Màn hình Hóa đơn điện tử: chọn học kỳ, tìm kiếm, phân trang và tải/mở hóa đơn theo nhà cung cấp.
+ */
 package vn.edu.dhcnthainguyen.ui
 
 import androidx.compose.foundation.BorderStroke

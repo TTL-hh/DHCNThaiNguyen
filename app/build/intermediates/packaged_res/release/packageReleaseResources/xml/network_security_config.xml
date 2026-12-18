@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Cấu hình bảo mật mạng: chỉ tin CA hệ thống, riêng tnut.edu.vn tin thêm CA gốc GlobalSign Root R46 đóng gói trong app. -->
 <network-security-config>
     <!-- Mặc định: chỉ tin CA hệ thống, không cho phép cleartext. -->
     <base-config cleartextTrafficPermitted="false">

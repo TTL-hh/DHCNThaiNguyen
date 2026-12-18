@@ -1,3 +1,6 @@
+/**
+ * Bản SessionStore lưu trong bộ nhớ dùng cho unit test repository, không cần Android Keystore.
+ */
 package vn.edu.dhcnthainguyen.data
 
 /** Bản lưu phiên trong bộ nhớ để test repository không cần Android Keystore. */

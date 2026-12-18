@@ -1,3 +1,6 @@
+/**
+ * Activity duy nhất: host Compose, xin quyền thông báo/lịch, xử lý deep-link từ notification, mở PDF/URL hóa đơn, cổng thanh toán và điều hướng khi hết phiên.
+ */
 package vn.edu.dhcnthainguyen
 
 import android.Manifest

@@ -1,3 +1,6 @@
+/**
+ * Màn hình Thông báo: danh sách, kéo làm mới, lọc chưa đọc, tải thêm, hộp thoại chi tiết, banner quyền thông báo và hộp thoại cấu hình nhắc lịch.
+ */
 package vn.edu.dhcnthainguyen.ui
 
 import androidx.compose.foundation.BorderStroke
@@ -800,7 +803,7 @@ private fun LoadMoreButton(loading: Boolean, onLoadMore: () -> Unit) {
 }
 
 @Composable
-private fun NotificationDetailDialog(
+internal fun NotificationDetailDialog(
     item: NotificationItem,
     onDismiss: () -> Unit
 ) {

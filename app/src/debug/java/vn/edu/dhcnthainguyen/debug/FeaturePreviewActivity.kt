@@ -1,3 +1,6 @@
+/**
+ * Activity chỉ có ở bản debug: dựng từng màn hình (Trang chủ, TKB, lịch thi, học phí, thanh toán, hóa đơn, điểm, ĐKMH, GCN, Thêm) bằng dữ liệu mẫu để xem trước giao diện khi chưa đăng nhập.
+ */
 package vn.edu.dhcnthainguyen.debug
 
 import android.os.Bundle
@@ -13,11 +16,13 @@ import vn.edu.dhcnthainguyen.data.BankOption
 import vn.edu.dhcnthainguyen.data.CertificateGuide
 import vn.edu.dhcnthainguyen.data.FeatureJson
 import vn.edu.dhcnthainguyen.data.GradesResult
+import vn.edu.dhcnthainguyen.data.NotificationItem
 import vn.edu.dhcnthainguyen.data.Semester
 import vn.edu.dhcnthainguyen.ui.CertificateScreen
 import vn.edu.dhcnthainguyen.ui.CertificateUiState
 import vn.edu.dhcnthainguyen.ui.ExamUiState
 import vn.edu.dhcnthainguyen.ui.GradesUiState
+import vn.edu.dhcnthainguyen.ui.HomeScreen
 import vn.edu.dhcnthainguyen.ui.InvoicesUiState
 import vn.edu.dhcnthainguyen.ui.ExamsScreen
 import vn.edu.dhcnthainguyen.ui.GradesScreen
@@ -47,6 +52,15 @@ class FeaturePreviewActivity : ComponentActivity() {
             DhcnTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     when (route) {
+                        "home" -> HomeScreen(
+                            state = previewHomeState(),
+                            refreshing = false,
+                            onRefresh = {},
+                            onNavigate = {},
+                            onOpenNotification = {},
+                            onCloseNotification = {}
+                        )
+
                         "exams" -> ExamsScreen(
                             state = previewExams(),
                             displayName = STUDENT,
@@ -178,6 +192,38 @@ class FeaturePreviewActivity : ComponentActivity() {
     )
 
     private fun json(raw: String) = JsonParser.parseString(raw.trimIndent())
+
+    private fun previewHomeState(): MainUiState = MainUiState(
+        loggedIn = true,
+        userName = "K235480106039",
+        displayName = STUDENT,
+        lastSyncAt = System.currentTimeMillis(),
+        totalItems = 3,
+        items = listOf(
+            NotificationItem(
+                id = "n1",
+                title = "Thông báo đóng học phí học kỳ 1 2026-2027",
+                content = "<p>Vui lòng đóng học phí từ 10/12/2026 đến 14/12/2026.</p>",
+                sentAt = "2026-12-10T08:00:00",
+                isRead = false,
+                mustView = true
+            ),
+            NotificationItem(
+                id = "n2",
+                title = "Lịch thi cuối kỳ sẽ được cập nhật",
+                content = "<p>Phòng Đào tạo sẽ công bố lịch thi chi tiết trong tuần tới.</p>",
+                sentAt = "2026-12-09T10:30:00",
+                isRead = false
+            ),
+            NotificationItem(
+                id = "n3",
+                title = "Nghỉ lễ Quốc khánh 02/09",
+                content = "<p>Nhà trường nghỉ lễ vào ngày 02/09, sinh viên lưu ý lịch học.</p>",
+                sentAt = "2026-09-01T07:00:00",
+                isRead = true
+            )
+        )
+    )
 
     private fun previewTimetable(): TimetableUiState {
         val data = FeatureJson.parseTimetable(

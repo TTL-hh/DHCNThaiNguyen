@@ -1,3 +1,6 @@
+/**
+ * Cài đặt giả PortalApi cho unit test: trả phản hồi JSON/text mẫu, dựng response lỗi và dữ liệu otp/thông báo.
+ */
 package vn.edu.dhcnthainguyen.data
 
 import com.google.gson.JsonElement

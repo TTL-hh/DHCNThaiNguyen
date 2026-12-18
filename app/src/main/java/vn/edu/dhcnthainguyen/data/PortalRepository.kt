@@ -1,3 +1,6 @@
+/**
+ * Nghiệp vụ chính gọi portal: đăng nhập/OTP, tự refresh token khi gặp 401, thông báo + cache, và các tính năng TKB, lịch thi, học phí, hóa đơn, điểm, ĐKMH, GCN.
+ */
 package vn.edu.dhcnthainguyen.data
 
 import android.util.Log
