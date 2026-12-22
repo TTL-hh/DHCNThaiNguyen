@@ -56886,10 +56886,7 @@ androidx.compose.foundation.layout.FlowLayoutBuildingBlocks:
     public final int maxLines
     static void <clinit>()
 androidx.compose.foundation.layout.FlowLayoutData
-androidx.compose.foundation.layout.FlowLayoutKt$$InternalSyntheticLambda$12$eb97828a4aecc655711daa453ddef339fd6c84b204d9c3e54abc345f1fc45655$0:
-    public final synthetic int f$7
-    public final synthetic int f$8
-androidx.compose.foundation.layout.FlowLayoutKt$$InternalSyntheticLambda$13$da69bf0d8222663525e8a0795a2646bfbaf2216eb735f0b08b13c15d6dbdcf11$1:
+androidx.compose.foundation.layout.FlowLayoutKt$$InternalSyntheticLambda$10$da69bf0d8222663525e8a0795a2646bfbaf2216eb735f0b08b13c15d6dbdcf11$1:
     public final synthetic int f$4
     public final synthetic int f$5
     public final synthetic int f$9
@@ -56915,7 +56912,7 @@ androidx.compose.foundation.layout.FlowLayoutOverflowState:
     public static int getShownItemCount$androidx_compose_foundation_foundation_layout()
     public static void setOverflowMeasurables--hBUhpc$androidx_compose_foundation_foundation_layout()
 androidx.compose.foundation.layout.FlowLineInfo
-androidx.compose.foundation.layout.FlowLineMeasurePolicy$$InternalSyntheticLambda$14$250c4bf63a0a29466465436d9c09ccf5cc9c2789ff2265a36be4e45ca068a97c$0:
+androidx.compose.foundation.layout.FlowLineMeasurePolicy$$InternalSyntheticLambda$11$250c4bf63a0a29466465436d9c09ccf5cc9c2789ff2265a36be4e45ca068a97c$0:
     public final synthetic int f$8
 androidx.compose.foundation.layout.FlowLineMeasurePolicy
 androidx.compose.foundation.layout.FlowMeasurePolicy:

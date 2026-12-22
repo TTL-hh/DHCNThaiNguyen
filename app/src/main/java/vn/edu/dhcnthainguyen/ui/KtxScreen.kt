@@ -5,6 +5,8 @@ package vn.edu.dhcnthainguyen.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -58,7 +60,7 @@ enum class KtxTab(val label: String) {
     REGISTERED("Đã đăng ký")
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun KtxScreen(
     state: KtxUiState,
@@ -93,9 +95,11 @@ fun KtxScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             item(key = "tabs") {
-                Row(
+                // FlowRow để chip tự xuống dòng thay vì bị ép hẹp gây chữ dọc trên màn hình nhỏ.
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     KtxTab.entries.forEach { tab ->
                         FilterChip(

@@ -1,4 +1,4 @@
-#Tue Dec 22 17:07:09 GMT+07:00 2026
+#Tue Dec 22 17:20:46 GMT+07:00 2026
 base.0=D\:\\adroi\\app\\build\\intermediates\\dex\\debug\\mergeExtDexDebug\\classes.dex
 base.1=D\:\\adroi\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\0\\classes.dex
 base.10=D\:\\adroi\\app\\build\\intermediates\\dex\\debug\\mergeExtDexDebug\\classes2.dex

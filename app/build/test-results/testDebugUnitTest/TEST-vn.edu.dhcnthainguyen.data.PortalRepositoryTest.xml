@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" tests="27" skipped="0" failures="0" errors="0" timestamp="2026-12-22T10:07:47.851Z" hostname="DESKTOP-VMVPQP8" time="0.066">
+<testsuite name="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" tests="27" skipped="0" failures="0" errors="0" timestamp="2026-12-22T10:20:46.608Z" hostname="DESKTOP-VMVPQP8" time="0.064">
   <properties/>
-  <testcase name="checkOtp raw otp string response counts as verified" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.002"/>
+  <testcase name="checkOtp raw otp string response counts as verified" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.004"/>
   <testcase name="cache roundtrip keeps items and sync timestamp" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.003"/>
   <testcase name="auth error after refresh retry clears auth" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.004"/>
   <testcase name="setupOtp 401 No Email explains missing email" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.002"/>
   <testcase name="login failure surfaces server message from error body" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.003"/>
-  <testcase name="markRead sends portal filter and returns updated data" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.002"/>
+  <testcase name="markRead sends portal filter and returns updated data" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.003"/>
   <testcase name="checkOtp 412 requests otp and returns email challenge" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.002"/>
   <testcase name="missing refresh token clears auth without calling refresh" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.001"/>
   <testcase name="cache handles corrupted json gracefully" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.001"/>
-  <testcase name="checkOtp object error code reports server message" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.001"/>
+  <testcase name="checkOtp object error code reports server message" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.002"/>
   <testcase name="login sends portal fields and keeps session pending OTP" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.002"/>
-  <testcase name="setupOtp 499 means already verified" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.001"/>
-  <testcase name="http 412 on notifications throws OtpRequiredException and keeps token" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.003"/>
+  <testcase name="setupOtp 499 means already verified" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.003"/>
+  <testcase name="http 412 on notifications throws OtpRequiredException and keeps token" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.001"/>
   <testcase name="message loggedoff with result false also triggers refresh" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.003"/>
-  <testcase name="body code 401 triggers one refresh then retries with new token" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.004"/>
-  <testcase name="login failure with empty body falls back to friendly default" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.002"/>
+  <testcase name="body code 401 triggers one refresh then retries with new token" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.003"/>
+  <testcase name="login failure with empty body falls back to friendly default" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.001"/>
   <testcase name="checkOtp unauthorized clears session" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.002"/>
-  <testcase name="refresh failure clears auth and throws session expired" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.003"/>
-  <testcase name="getNotifications sends paging and ordering and returns data" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.003"/>
-  <testcase name="login clears previous account before authenticating" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.003"/>
+  <testcase name="refresh failure clears auth and throws session expired" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.002"/>
+  <testcase name="getNotifications sends paging and ordering and returns data" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.002"/>
+  <testcase name="login clears previous account before authenticating" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.002"/>
   <testcase name="validateOtp success clears pending and wrong code keeps it" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.003"/>
   <testcase name="checkOtp verified clears pending flag" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.002"/>
   <testcase name="successful response without data is reported" classname="vn.edu.dhcnthainguyen.data.PortalRepositoryTest" time="0.002"/>
