@@ -309,6 +309,71 @@ class PortalRepository(
         )
     }
 
+    /** Thời khóa biểu toàn bộ học kỳ (danh sách buổi học phẳng). */
+    suspend fun getTimetableSemester(semester: Semester): TimetableData {
+        val body = jsonObject(
+            "filter" to jsonObject(
+                "hoc_ky" to semester.requestValue,
+                "ten_hoc_ky" to ""
+            ),
+            "additional" to jsonObject(
+                "paging" to jsonObject("limit" to 1000, "page" to 1),
+                "ordering" to JsonArray().apply {
+                    add(jsonObject("name" to null, "order_type" to null))
+                }
+            )
+        )
+        return FeatureJson.parseTimetable(
+            authorizedRawCall { api.getTimetableSemester(body) },
+            semester.tenHocKy
+        )
+    }
+
+    /** Điểm danh sinh viên theo học kỳ kèm danh mục tên trạng thái (nếu có). */
+    suspend fun getAttendance(semester: Semester): AttendanceData {
+        val statuses = runCatching {
+            FeatureJson.parseAttendanceStatuses(
+                authorizedRawCall(allowNon200 = true) {
+                    api.getAttendanceStatuses(JsonPrimitive(""))
+                }
+            )
+        }.getOrDefault(emptyMap())
+        val body = jsonObject("nhhk" to semester.requestValue)
+        return FeatureJson.parseAttendance(
+            authorizedRawCall { api.getAttendance(semester.hocKy, body) },
+            statuses
+        )
+    }
+
+    suspend fun getTrainingSemesters(): List<Semester> =
+        FeatureJson.parseTrainingSemesters(
+            authorizedRawCall { api.getTrainingSemesters(semesterFilterBody("hoc_ky")) }
+        )
+
+    suspend fun getTrainingEvaluation(semester: Semester, maSv: String): TrainingEvaluation? {
+        val body = jsonObject(
+            "nhhk" to semester.requestValue,
+            "ma_sinh_vien" to maSv,
+            "is_sinh_vien" to true,
+            "is_cvht" to false,
+            "is_can_bo_khoa" to false
+        )
+        return FeatureJson.parseTrainingEvaluation(
+            authorizedRawCall { api.getTrainingEvaluation(body) }
+        )
+    }
+
+    suspend fun saveTrainingEvaluation(body: JsonObject): JsonElement =
+        authorizedRawCall { api.saveTrainingEvaluation(body) }
+
+    suspend fun getGraduationResult(isGraduation: Boolean): GraduationResult =
+        FeatureJson.parseGraduationResult(
+            authorizedRawCall(allowNon200 = true) {
+                api.getGraduationResult(jsonObject("is_tot_nghiep" to isGraduation))
+            },
+            isGraduation
+        )
+
     suspend fun getExamSemesters(): List<Semester> =
         FeatureJson.parseSemesters(
             authorizedRawCall {

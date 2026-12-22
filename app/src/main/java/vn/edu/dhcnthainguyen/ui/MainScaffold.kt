@@ -41,6 +41,9 @@ fun MainScaffold(
     val registrationState by featuresViewModel.registration.collectAsStateWithLifecycle()
     val certificatesState by featuresViewModel.certificates.collectAsStateWithLifecycle()
     val ktxState by featuresViewModel.ktx.collectAsStateWithLifecycle()
+    val attendanceState by featuresViewModel.attendance.collectAsStateWithLifecycle()
+    val trainingState by featuresViewModel.training.collectAsStateWithLifecycle()
+    val graduationState by featuresViewModel.graduation.collectAsStateWithLifecycle()
 
     when (screen) {
         null -> HomeScreen(
@@ -79,6 +82,8 @@ fun MainScaffold(
             onRefresh = featuresViewModel::refreshTimetable,
             onSelectSemester = featuresViewModel::selectTimetableSemester,
             onSelectWeek = featuresViewModel::selectTimetableWeek,
+            onSelectMode = featuresViewModel::selectTimetableMode,
+            onReloadSemester = featuresViewModel::reloadTimetableSemester,
             onBack = { screen = null }
         )
 
@@ -180,6 +185,37 @@ fun MainScaffold(
             onSelectRoom = featuresViewModel::selectKtxRoom,
             onSubmitRegistration = featuresViewModel::submitKtxRegistration,
             onRefreshRegisteredList = featuresViewModel::refreshKtxRegisteredList,
+            onBack = { screen = null }
+        )
+
+        HomeTarget.ATTENDANCE -> AttendanceScreen(
+            state = attendanceState,
+            displayName = displayName,
+            onLoad = featuresViewModel::loadAttendanceIfNeeded,
+            onRefresh = featuresViewModel::refreshAttendance,
+            onSelectSemester = featuresViewModel::selectAttendanceSemester,
+            onBack = { screen = null }
+        )
+
+        HomeTarget.TRAINING -> TrainingScreen(
+            state = trainingState,
+            displayName = displayName,
+            onLoad = featuresViewModel::loadTrainingIfNeeded,
+            onRefresh = featuresViewModel::refreshTraining,
+            onSelectSemester = featuresViewModel::selectTrainingSemester,
+            onScoreChange = featuresViewModel::updateTrainingScore,
+            onNoteChange = featuresViewModel::updateTrainingNote,
+            onSave = featuresViewModel::saveTraining,
+            onDismissMessage = featuresViewModel::dismissTrainingMessage,
+            onBack = { screen = null }
+        )
+
+        HomeTarget.GRADUATION -> GraduationScreen(
+            state = graduationState,
+            displayName = displayName,
+            onLoad = featuresViewModel::loadGraduationIfNeeded,
+            onRefresh = featuresViewModel::refreshGraduation,
+            onSelectTab = featuresViewModel::selectGraduationTab,
             onBack = { screen = null }
         )
     }

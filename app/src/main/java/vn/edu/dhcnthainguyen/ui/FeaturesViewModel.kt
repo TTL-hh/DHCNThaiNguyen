@@ -8,6 +8,7 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.JsonElement
+import com.google.gson.JsonObject
 import com.google.gson.JsonPrimitive
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -19,6 +20,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import vn.edu.dhcnthainguyen.BuildConfig
 import vn.edu.dhcnthainguyen.DhcnApp
+import vn.edu.dhcnthainguyen.data.AttendanceData
 import vn.edu.dhcnthainguyen.data.BankOption
 import vn.edu.dhcnthainguyen.data.CertificateGuide
 import vn.edu.dhcnthainguyen.data.CertificateRegistration
@@ -30,7 +32,9 @@ import vn.edu.dhcnthainguyen.data.jsonObject
 import vn.edu.dhcnthainguyen.data.CertificateSubmission
 import vn.edu.dhcnthainguyen.data.CertificateType
 import vn.edu.dhcnthainguyen.data.ExamSchedule
+import vn.edu.dhcnthainguyen.data.FeatureJson
 import vn.edu.dhcnthainguyen.data.GradesResult
+import vn.edu.dhcnthainguyen.data.GraduationResult
 import vn.edu.dhcnthainguyen.data.InvoiceDownload
 import vn.edu.dhcnthainguyen.data.InvoiceItem
 import vn.edu.dhcnthainguyen.data.InvoicePage
@@ -44,6 +48,7 @@ import vn.edu.dhcnthainguyen.data.Semester
 import vn.edu.dhcnthainguyen.data.SessionExpiredException
 import vn.edu.dhcnthainguyen.data.TimetableData
 import vn.edu.dhcnthainguyen.data.TimetableWeek
+import vn.edu.dhcnthainguyen.data.TrainingEvaluation
 import vn.edu.dhcnthainguyen.data.TuitionBills
 import vn.edu.dhcnthainguyen.data.TuitionDetail
 import vn.edu.dhcnthainguyen.data.TuitionBill
@@ -61,6 +66,10 @@ data class TimetableUiState(
     val selected: Semester? = null,
     val data: TimetableData? = null,
     val selectedWeek: Int = 0,
+    val viewMode: TimetableMode = TimetableMode.WEEK,
+    val semesterData: TimetableData? = null,
+    val loadingSemester: Boolean = false,
+    val semesterError: String? = null,
     val loading: Boolean = false,
     val loadingData: Boolean = false,
     val error: String? = null,
@@ -240,6 +249,39 @@ data class KtxUiState(
     val messageIsError: Boolean = false
 )
 
+data class AttendanceUiState(
+    val semesters: List<Semester> = emptyList(),
+    val selected: Semester? = null,
+    val data: AttendanceData? = null,
+    val loading: Boolean = false,
+    val loadingData: Boolean = false,
+    val error: String? = null,
+    val loaded: Boolean = false
+)
+
+data class TrainingUiState(
+    val semesters: List<Semester> = emptyList(),
+    val selected: Semester? = null,
+    val evaluation: TrainingEvaluation? = null,
+    val scoreInputs: Map<String, String> = emptyMap(),
+    val ghiChuSv: String = "",
+    val loading: Boolean = false,
+    val loadingData: Boolean = false,
+    val saving: Boolean = false,
+    val error: String? = null,
+    val loaded: Boolean = false,
+    val message: String? = null,
+    val messageIsError: Boolean = false
+)
+
+data class GraduationUiState(
+    val tab: GraduationTab = GraduationTab.GRADUATION,
+    val results: Map<GraduationTab, GraduationResult> = emptyMap(),
+    val loading: Boolean = false,
+    val refreshing: Boolean = false,
+    val error: String? = null
+)
+
 // ---------------------------------------------------------------------------
 // ViewModel
 // ---------------------------------------------------------------------------
@@ -273,6 +315,15 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     private val _ktx = MutableStateFlow(KtxUiState())
     val ktx: StateFlow<KtxUiState> = _ktx.asStateFlow()
 
+    private val _attendance = MutableStateFlow(AttendanceUiState())
+    val attendance: StateFlow<AttendanceUiState> = _attendance.asStateFlow()
+
+    private val _training = MutableStateFlow(TrainingUiState())
+    val training: StateFlow<TrainingUiState> = _training.asStateFlow()
+
+    private val _graduation = MutableStateFlow(GraduationUiState())
+    val graduation: StateFlow<GraduationUiState> = _graduation.asStateFlow()
+
     /** Thông báo phiên hết hạn / cần OTP để MainActivity đưa người dùng về màn đăng nhập. */
     private val _sessionLost = MutableStateFlow<String?>(null)
     val sessionLost: StateFlow<String?> = _sessionLost.asStateFlow()
@@ -289,6 +340,10 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
         _grades.value = GradesUiState()
         _registration.value = RegistrationUiState()
         _certificates.value = CertificateUiState()
+        _ktx.value = KtxUiState()
+        _attendance.value = AttendanceUiState()
+        _training.value = TrainingUiState()
+        _graduation.value = GraduationUiState()
         _sessionLost.value = null
     }
 
@@ -317,16 +372,27 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
                         semesters = emptyList(),
                         selected = null,
                         data = null,
+                        semesterData = null,
                         loading = false,
                         loadingData = false,
+                        loadingSemester = false,
                         loaded = true,
-                        error = null
+                        error = null,
+                        semesterError = null
                     )
                 }
                 return@launchCatching
             }
             _timetable.update {
-                it.copy(semesters = semesters, selected = selected, loading = false, loadingData = true)
+                it.copy(
+                    semesters = semesters,
+                    selected = selected,
+                    loading = false,
+                    loadingData = true,
+                    semesterData = null,
+                    loadingSemester = false,
+                    semesterError = null
+                )
             }
             fetchTimetable(selected)
         }
@@ -337,7 +403,15 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
         if (state.selected?.hocKy == semester.hocKy && state.data != null) return
         if (state.loadingData) return
         _timetable.update {
-            it.copy(selected = semester, loadingData = true, error = null, selectedWeek = 0)
+            it.copy(
+                selected = semester,
+                loadingData = true,
+                error = null,
+                selectedWeek = 0,
+                semesterData = null,
+                loadingSemester = false,
+                semesterError = null
+            )
         }
         launchCatching("timetable", onError = { msg ->
             _timetable.update { it.copy(loadingData = false, error = msg) }
@@ -370,6 +444,46 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
                 loaded = true,
                 error = null
             )
+        }
+        if (_timetable.value.viewMode == TimetableMode.SEMESTER) {
+            loadTimetableSemester(semester)
+        }
+    }
+
+    fun selectTimetableMode(mode: TimetableMode) {
+        _timetable.update { it.copy(viewMode = mode) }
+        if (mode == TimetableMode.SEMESTER) {
+            val semester = _timetable.value.selected ?: return
+            if (_timetable.value.semesterData == null && !_timetable.value.loadingSemester) {
+                loadTimetableSemester(semester)
+            }
+        }
+    }
+
+    fun reloadTimetableSemester() {
+        val semester = _timetable.value.selected ?: return
+        if (_timetable.value.loadingSemester) return
+        loadTimetableSemester(semester)
+    }
+
+    private fun loadTimetableSemester(semester: Semester) {
+        if (_timetable.value.loadingSemester) return
+        _timetable.update { it.copy(loadingSemester = true, semesterError = null) }
+        launchCatching("timetableSemester", onError = { msg ->
+            _timetable.update {
+                if (it.selected?.hocKy != semester.hocKy) it
+                else it.copy(loadingSemester = false, semesterError = msg)
+            }
+        }) {
+            val data = repository.getTimetableSemester(semester)
+            _timetable.update { state ->
+                if (state.selected?.hocKy != semester.hocKy) state
+                else state.copy(
+                    semesterData = data,
+                    loadingSemester = false,
+                    semesterError = null
+                )
+            }
         }
     }
 
@@ -1638,6 +1752,293 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
 
     fun refreshKtxRegisteredList() {
         loadKtxRegisteredList()
+    }
+
+    // ------------------------- Điểm danh -------------------------
+
+    fun loadAttendanceIfNeeded() {
+        val state = _attendance.value
+        if (state.loaded || state.loading || state.loadingData) return
+        reloadAttendance()
+    }
+
+    fun reloadAttendance() {
+        if (_attendance.value.loading || _attendance.value.loadingData) return
+        _attendance.update { it.copy(loading = true, error = null) }
+        launchCatching("attendanceSemesters", onError = { msg ->
+            _attendance.update { it.copy(loading = false, error = msg) }
+        }) {
+            val semesters = repository.getTimetableSemesters()
+            val selected = _attendance.value.selected?.takeIf { old -> semesters.any { it.hocKy == old.hocKy } }
+                ?: semesters.firstOrNull()
+            if (selected == null) {
+                _attendance.update {
+                    it.copy(
+                        semesters = emptyList(),
+                        selected = null,
+                        data = null,
+                        loading = false,
+                        loadingData = false,
+                        loaded = true,
+                        error = null
+                    )
+                }
+                return@launchCatching
+            }
+            _attendance.update {
+                it.copy(semesters = semesters, selected = selected, loading = false, loadingData = true)
+            }
+            fetchAttendance(selected)
+        }
+    }
+
+    fun selectAttendanceSemester(semester: Semester) {
+        val state = _attendance.value
+        if (state.selected?.hocKy == semester.hocKy && state.data != null) return
+        if (state.loadingData) return
+        _attendance.update { it.copy(selected = semester, loadingData = true, error = null) }
+        launchCatching("attendance", onError = { msg ->
+            _attendance.update { it.copy(loadingData = false, error = msg) }
+        }) {
+            fetchAttendance(semester)
+        }
+    }
+
+    fun refreshAttendance() {
+        val state = _attendance.value
+        if (state.loading || state.loadingData) return
+        val semester = state.selected ?: return reloadAttendance()
+        _attendance.update { it.copy(loadingData = true, error = null) }
+        launchCatching("attendance", onError = { msg ->
+            _attendance.update { it.copy(loadingData = false, error = msg) }
+        }) {
+            fetchAttendance(semester)
+        }
+    }
+
+    private suspend fun fetchAttendance(semester: Semester) {
+        val data = repository.getAttendance(semester)
+        _attendance.update { state ->
+            if (state.selected?.hocKy != semester.hocKy) return@update state
+            state.copy(
+                data = data,
+                loading = false,
+                loadingData = false,
+                loaded = true,
+                error = null
+            )
+        }
+    }
+
+    // ------------------------- Rèn luyện sinh viên -------------------------
+
+    fun loadTrainingIfNeeded() {
+        val state = _training.value
+        if (state.loaded || state.loading || state.loadingData) return
+        reloadTraining()
+    }
+
+    fun reloadTraining() {
+        if (_training.value.loading || _training.value.loadingData) return
+        _training.update { it.copy(loading = true, error = null, message = null) }
+        launchCatching("trainingSemesters", onError = { msg ->
+            _training.update { it.copy(loading = false, error = msg) }
+        }) {
+            val semesters = repository.getTrainingSemesters()
+            val selected = _training.value.selected?.takeIf { old -> semesters.any { it.hocKy == old.hocKy } }
+                ?: semesters.firstOrNull()
+            if (selected == null) {
+                _training.update {
+                    it.copy(
+                        semesters = emptyList(),
+                        selected = null,
+                        evaluation = null,
+                        loading = false,
+                        loadingData = false,
+                        loaded = true,
+                        error = null
+                    )
+                }
+                return@launchCatching
+            }
+            _training.update {
+                it.copy(semesters = semesters, selected = selected, loading = false, loadingData = true)
+            }
+            fetchTraining(selected)
+        }
+    }
+
+    fun selectTrainingSemester(semester: Semester) {
+        val state = _training.value
+        if (state.selected?.hocKy == semester.hocKy && state.evaluation != null) return
+        if (state.loadingData || state.saving) return
+        _training.update {
+            it.copy(
+                selected = semester,
+                loadingData = true,
+                error = null,
+                message = null,
+                evaluation = null,
+                scoreInputs = emptyMap(),
+                ghiChuSv = ""
+            )
+        }
+        launchCatching("training", onError = { msg ->
+            _training.update { it.copy(loadingData = false, error = msg) }
+        }) {
+            fetchTraining(semester)
+        }
+    }
+
+    fun refreshTraining() {
+        val state = _training.value
+        if (state.loading || state.loadingData || state.saving) return
+        val semester = state.selected ?: return reloadTraining()
+        _training.update { it.copy(loadingData = true, error = null, message = null) }
+        launchCatching("training", onError = { msg ->
+            _training.update { it.copy(loadingData = false, error = msg) }
+        }) {
+            fetchTraining(semester)
+        }
+    }
+
+    private suspend fun fetchTraining(semester: Semester) {
+        val maSv = app.session.userName.orEmpty()
+        val evaluation = repository.getTrainingEvaluation(semester, maSv)
+        _training.update { state ->
+            if (state.selected?.hocKy != semester.hocKy) return@update state
+            state.copy(
+                evaluation = evaluation,
+                scoreInputs = emptyMap(),
+                ghiChuSv = evaluation?.ghiChuSv.orEmpty(),
+                loading = false,
+                loadingData = false,
+                loaded = true,
+                error = null
+            )
+        }
+    }
+
+    fun updateTrainingScore(key: String, value: String) {
+        val state = _training.value
+        if (state.evaluation?.canEditTuDanhGia != true || state.saving) return
+        _training.update { it.copy(scoreInputs = it.scoreInputs + (key to value)) }
+    }
+
+    fun updateTrainingNote(value: String) {
+        val state = _training.value
+        if (state.evaluation?.isReadOnly == true || state.saving) return
+        _training.update { it.copy(ghiChuSv = value) }
+    }
+
+    fun saveTraining() {
+        val state = _training.value
+        val evaluation = state.evaluation ?: return
+        if (evaluation.isReadOnly || state.saving) return
+        val groups = evaluation.groups
+        for ((gIndex, group) in groups.withIndex()) {
+            for ((qIndex, question) in group.questions.withIndex()) {
+                val key = "g$gIndex-q$qIndex"
+                val text = state.scoreInputs[key]?.trim().orEmpty()
+                if (text.isEmpty()) continue
+                val value = text.toDoubleOrNull()
+                if (value == null || value < 0.0) {
+                    _training.update {
+                        it.copy(
+                            message = "Điểm tự đánh giá phải là số không âm (câu ${question.soThuTu ?: (qIndex + 1)}).",
+                            messageIsError = true
+                        )
+                    }
+                    return
+                }
+                val max = question.diemToiDa
+                if (max != null && value > max) {
+                    _training.update {
+                        it.copy(
+                            message = "Điểm tự đánh giá câu ${question.soThuTu ?: (qIndex + 1)} không được vượt quá điểm tối đa ($max).",
+                            messageIsError = true
+                        )
+                    }
+                    return
+                }
+            }
+        }
+        val body = FeatureJson.buildTrainingSaveBody(evaluation, state.scoreInputs, state.ghiChuSv)
+        _training.update { it.copy(saving = true, message = null, messageIsError = false) }
+        launchCatching("saveTraining", onError = { msg ->
+            _training.update { it.copy(saving = false, message = msg, messageIsError = true) }
+        }) {
+            val response = repository.saveTrainingEvaluation(body)
+            val updated = FeatureJson.parseTrainingEvaluation(response)
+            _training.update { current ->
+                if (updated != null) {
+                    current.copy(
+                        evaluation = updated,
+                        scoreInputs = emptyMap(),
+                        ghiChuSv = updated.ghiChuSv,
+                        saving = false,
+                        message = "Đã lưu kết quả đánh giá rèn luyện.",
+                        messageIsError = false
+                    )
+                } else {
+                    current.copy(
+                        saving = false,
+                        message = "Đã lưu kết quả đánh giá rèn luyện.",
+                        messageIsError = false
+                    )
+                }
+            }
+        }
+    }
+
+    fun dismissTrainingMessage() {
+        _training.update { it.copy(message = null, messageIsError = false) }
+    }
+
+    // ------------------------- Kết quả tốt nghiệp -------------------------
+
+    fun loadGraduationIfNeeded() {
+        val state = _graduation.value
+        if (state.results.containsKey(state.tab) || state.loading || state.refreshing) return
+        fetchGraduation(state.tab, refreshing = false)
+    }
+
+    fun selectGraduationTab(tab: GraduationTab) {
+        val state = _graduation.value
+        if (state.tab == tab && state.results.containsKey(tab)) return
+        _graduation.update { it.copy(tab = tab, error = null) }
+        if (!_graduation.value.results.containsKey(tab) && !_graduation.value.loading && !_graduation.value.refreshing) {
+            fetchGraduation(tab, refreshing = false)
+        }
+    }
+
+    fun refreshGraduation() {
+        val state = _graduation.value
+        if (state.loading || state.refreshing) return
+        fetchGraduation(state.tab, refreshing = true)
+    }
+
+    private fun fetchGraduation(tab: GraduationTab, refreshing: Boolean) {
+        _graduation.update {
+            if (refreshing) it.copy(refreshing = true, error = null)
+            else it.copy(loading = true, error = null)
+        }
+        launchCatching("graduation", onError = { msg ->
+            _graduation.update {
+                if (it.tab != tab) it.copy(loading = false, refreshing = false)
+                else it.copy(loading = false, refreshing = false, error = msg)
+            }
+        }) {
+            val result = repository.getGraduationResult(tab.isGraduation)
+            _graduation.update { state ->
+                state.copy(
+                    results = state.results + (tab to result),
+                    loading = false,
+                    refreshing = false,
+                    error = if (state.tab == tab) null else state.error
+                )
+            }
+        }
     }
 }
 

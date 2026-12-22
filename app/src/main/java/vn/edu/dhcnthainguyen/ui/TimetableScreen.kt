@@ -49,6 +49,11 @@ import vn.edu.dhcnthainguyen.data.TimetableItem
 import vn.edu.dhcnthainguyen.data.TimetableWeek
 import java.time.LocalDate
 
+enum class TimetableMode(val label: String) {
+    WEEK("Theo tuần"),
+    SEMESTER("Cả học kỳ")
+}
+
 @Composable
 fun TimetableScreen(
     state: TimetableUiState,
@@ -57,6 +62,8 @@ fun TimetableScreen(
     onRefresh: () -> Unit,
     onSelectSemester: (Semester) -> Unit,
     onSelectWeek: (Int) -> Unit,
+    onSelectMode: (TimetableMode) -> Unit = {},
+    onReloadSemester: () -> Unit = {},
     onBack: (() -> Unit)? = null
 ) {
     LaunchedEffect(Unit) { onLoad() }
@@ -69,7 +76,7 @@ fun TimetableScreen(
                 subtitle = displayName ?: state.selected?.tenHocKy,
                 onBack = onBack,
                 onRefresh = onRefresh,
-                refreshing = state.loading || state.loadingData
+                refreshing = state.loading || state.loadingData || state.loadingSemester
             )
         }
     ) { innerPadding ->
@@ -86,6 +93,9 @@ fun TimetableScreen(
                 )
             )
         }
+        val isSemesterMode = state.viewMode == TimetableMode.SEMESTER
+        val semesterData = state.semesterData
+        val semesterItems = remember(semesterData) { semesterData?.allItems.orEmpty() }
 
         LazyColumn(
             modifier = Modifier
@@ -117,16 +127,93 @@ fun TimetableScreen(
                             )
                         }
                     }
+                    Spacer(Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        TimetableMode.entries.forEach { mode ->
+                            FilterChip(
+                                selected = state.viewMode == mode,
+                                onClick = { onSelectMode(mode) },
+                                label = { Text(mode.label) },
+                                enabled = !state.loading && !state.loadingData,
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            )
+                        }
+                    }
                 }
             }
 
-            if (state.error != null && state.data != null) {
+            if (isSemesterMode) {
+                if (state.semesterError != null && semesterData != null) {
+                    item(key = "semester_error_banner") {
+                        ErrorBanner(message = state.semesterError)
+                    }
+                }
+                when {
+                    (state.loadingSemester || state.loading) && semesterData == null -> {
+                        item(key = "semester_loading") { LoadingBox() }
+                    }
+
+                    state.semesterError != null && semesterData == null -> {
+                        item(key = "semester_error") {
+                            MessageBox(
+                                title = "Không tải được thời khóa biểu học kỳ",
+                                message = state.semesterError,
+                                icon = Icons.Default.Warning,
+                                onAction = onReloadSemester
+                            )
+                        }
+                    }
+
+                    semesterData == null || semesterItems.isEmpty() -> {
+                        item(key = "semester_empty") {
+                            MessageBox(
+                                title = "Chưa có thời khóa biểu",
+                                message = "Học kỳ này chưa có lịch học hoặc dữ liệu chưa được công bố.",
+                                icon = Icons.Default.DateRange,
+                                onAction = onReloadSemester
+                            )
+                        }
+                    }
+
+                    else -> {
+                        if (state.loadingSemester) {
+                            item(key = "semester_refreshing") {
+                                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                            }
+                        }
+                        item(key = "semester_title") {
+                            Text(
+                                text = "${semesterItems.size} buổi học trong học kỳ",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                            )
+                        }
+                        itemsIndexed(
+                            items = semesterItems,
+                            key = { index, item ->
+                                "sem-${item.idTkb ?: item.idToHoc ?: item.maMon}-${item.ngayHoc}-${item.tietBatDau}-${index}"
+                            }
+                        ) { _, item ->
+                            TimetableSessionCard(item)
+                        }
+                    }
+                }
+            } else if (state.error != null && state.data != null) {
                 item(key = "error") {
                     ErrorBanner(message = state.error)
                 }
             }
 
-            when {
+            if (isSemesterMode) {
+                // Đã xử lý nhánh học kỳ ở trên.
+            } else when {
                 state.loading && state.data == null -> {
                     item(key = "loading") { LoadingBox() }
                 }

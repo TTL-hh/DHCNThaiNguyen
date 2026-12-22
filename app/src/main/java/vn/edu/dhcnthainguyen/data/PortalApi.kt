@@ -82,6 +82,46 @@ interface PortalApi {
     @POST("sch/w-locdstkbtuanusertheohocky")
     suspend fun getTimetableWeeks(@Body body: JsonElement): Response<JsonElement>
 
+    /** Thời khóa biểu toàn học kỳ (dạng danh sách, không chia tuần). */
+    @POST("sch/w-locdstkbusertheohocky")
+    suspend fun getTimetableSemester(@Body body: JsonElement): Response<JsonElement>
+
+    // ---------------------------------------------------------------------
+    // Điểm danh
+    // ---------------------------------------------------------------------
+
+    /** Danh mục trạng thái điểm danh (mã → tên). */
+    @POST("sch/w-locthongtintrangthaidiemdanh")
+    suspend fun getAttendanceStatuses(@Body body: JsonElement): Response<JsonElement>
+
+    /** Lịch sử điểm danh của sinh viên theo học kỳ; query và body đều nhận `nhhk`. */
+    @POST("schPlus/w-LocDuLieuSinhVienDiemDanh")
+    suspend fun getAttendance(
+        @Query("nhhk") semesterId: String,
+        @Body body: JsonElement
+    ): Response<JsonElement>
+
+    // ---------------------------------------------------------------------
+    // Rèn luyện sinh viên
+    // ---------------------------------------------------------------------
+
+    @POST("report/w-locdanhsachhockydgrl")
+    suspend fun getTrainingSemesters(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("sms/w-locdanhsachcauhoidgrl")
+    suspend fun getTrainingEvaluation(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("sms/w-luuketquadgrl")
+    suspend fun saveTrainingEvaluation(@Body body: JsonElement): Response<JsonElement>
+
+    // ---------------------------------------------------------------------
+    // Kết quả xét tốt nghiệp
+    // ---------------------------------------------------------------------
+
+    /** `is_tot_nghiep = true` (kết quả tốt nghiệp) hoặc `false` (kết quả xét tiền tốt nghiệp). */
+    @POST("srm/w-xemkqtotnghiepsinhvien")
+    suspend fun getGraduationResult(@Body body: JsonElement): Response<JsonElement>
+
     // ---------------------------------------------------------------------
     // Lịch thi
     // ---------------------------------------------------------------------
@@ -222,7 +262,7 @@ interface PortalApi {
         @Body body: JsonElement
     ): Response<JsonElement>
 
-    /** Danh mục thông tin KTX (đ对象 lưu trú, ưu tiên, chất lượng phòng...). */
+    /** Danh mục thông tin KTX (đối tượng lưu trú, ưu tiên, chất lượng phòng...). */
     @POST("mds/w-locthongtindanhmucktx")
     suspend fun getKtxCategories(@Body body: JsonElement): Response<JsonElement>
 

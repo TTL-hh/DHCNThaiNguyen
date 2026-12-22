@@ -18,21 +18,29 @@ import vn.edu.dhcnthainguyen.data.FeatureJson
 import vn.edu.dhcnthainguyen.data.GradesResult
 import vn.edu.dhcnthainguyen.data.NotificationItem
 import vn.edu.dhcnthainguyen.data.Semester
+import vn.edu.dhcnthainguyen.ui.AttendanceScreen
+import vn.edu.dhcnthainguyen.ui.AttendanceUiState
 import vn.edu.dhcnthainguyen.ui.CertificateScreen
 import vn.edu.dhcnthainguyen.ui.CertificateUiState
 import vn.edu.dhcnthainguyen.ui.ExamUiState
+import vn.edu.dhcnthainguyen.ui.GradesScreen
 import vn.edu.dhcnthainguyen.ui.GradesUiState
+import vn.edu.dhcnthainguyen.ui.GraduationScreen
+import vn.edu.dhcnthainguyen.ui.GraduationTab
+import vn.edu.dhcnthainguyen.ui.GraduationUiState
 import vn.edu.dhcnthainguyen.ui.HomeScreen
 import vn.edu.dhcnthainguyen.ui.InvoicesUiState
 import vn.edu.dhcnthainguyen.ui.ExamsScreen
-import vn.edu.dhcnthainguyen.ui.GradesScreen
 import vn.edu.dhcnthainguyen.ui.InvoicesScreen
 import vn.edu.dhcnthainguyen.ui.MainUiState
 import vn.edu.dhcnthainguyen.ui.MoreScreen
 import vn.edu.dhcnthainguyen.ui.RegistrationScreen
 import vn.edu.dhcnthainguyen.ui.RegistrationUiState
+import vn.edu.dhcnthainguyen.ui.TimetableMode
 import vn.edu.dhcnthainguyen.ui.TimetableScreen
 import vn.edu.dhcnthainguyen.ui.TimetableUiState
+import vn.edu.dhcnthainguyen.ui.TrainingScreen
+import vn.edu.dhcnthainguyen.ui.TrainingUiState
 import vn.edu.dhcnthainguyen.ui.TuitionScreen
 import vn.edu.dhcnthainguyen.ui.TuitionUiState
 import vn.edu.dhcnthainguyen.ui.theme.DhcnTheme
@@ -172,6 +180,43 @@ class FeaturePreviewActivity : ComponentActivity() {
                             onDismissMessage = {}
                         )
 
+                        "attendance" -> AttendanceScreen(
+                            state = previewAttendance(),
+                            displayName = STUDENT,
+                            onLoad = {},
+                            onRefresh = {},
+                            onSelectSemester = {}
+                        )
+
+                        "training" -> TrainingScreen(
+                            state = previewTraining(),
+                            displayName = STUDENT,
+                            onLoad = {},
+                            onRefresh = {},
+                            onSelectSemester = {},
+                            onScoreChange = { _, _ -> },
+                            onNoteChange = {},
+                            onSave = {},
+                            onDismissMessage = {}
+                        )
+
+                        "graduation" -> GraduationScreen(
+                            state = previewGraduation(),
+                            displayName = STUDENT,
+                            onLoad = {},
+                            onRefresh = {},
+                            onSelectTab = {}
+                        )
+
+                        "timetable-semester" -> TimetableScreen(
+                            state = previewTimetable(TimetableMode.SEMESTER),
+                            displayName = STUDENT,
+                            onLoad = {},
+                            onRefresh = {},
+                            onSelectSemester = {},
+                            onSelectWeek = {}
+                        )
+
                         else -> TimetableScreen(
                             state = previewTimetable(),
                             displayName = STUDENT,
@@ -225,7 +270,7 @@ class FeaturePreviewActivity : ComponentActivity() {
         )
     )
 
-    private fun previewTimetable(): TimetableUiState {
+    private fun previewTimetable(mode: TimetableMode = TimetableMode.WEEK): TimetableUiState {
         val data = FeatureJson.parseTimetable(
             json(
                 """
@@ -262,7 +307,130 @@ class FeaturePreviewActivity : ComponentActivity() {
             selected = semesters().first(),
             data = data,
             selectedWeek = 0,
+            viewMode = mode,
+            semesterData = data,
             loaded = true
+        )
+    }
+
+    private fun previewAttendance(): AttendanceUiState {
+        val statuses = FeatureJson.parseAttendanceStatuses(
+            json(
+                """{"code":200,"data":{"ds_trang_thai_diem_danh":[
+                    {"ma_trang_thai":0,"ten_trang_thai":"Có mặt"},
+                    {"ma_trang_thai":1,"ten_trang_thai":"Vắng không phép"},
+                    {"ma_trang_thai":2,"ten_trang_thai":"Vắng có phép"},
+                    {"ma_trang_thai":3,"ten_trang_thai":"Vào trễ"},
+                    {"ma_trang_thai":4,"ten_trang_thai":"Về sớm"},
+                    {"ma_trang_thai":5,"ten_trang_thai":"Chưa điểm danh"}
+                ]}}"""
+            )
+        )
+        val data = FeatureJson.parseAttendance(
+            json(
+                """{"code":200,"is_show_ngay_diem_danh":true,
+                    "ds_field_an":[],
+                    "data":[
+                      {"ngayHoc":"2026-09-08","maHocPhan":"CT101","tenHocPhan":"Lập trình hướng đối tượng",
+                       "phong":"P202","tietBD":1,"soTiet":3,"trangThaiDiemDanh":0,
+                       "tenGiangVien":"TS. Nguyễn Văn A","thoi_gian_diem_danh":"2026-09-08 07:02"},
+                      {"ngayHoc":"2026-09-09","maHocPhan":"CT102","tenHocPhan":"Cơ sở dữ liệu",
+                       "phong":"P305","tietBD":4,"soTiet":3,"trangThaiDiemDanh":2,
+                       "tenGiangVien":"ThS. Trần Thị B","NoiDungGD":"Nghỉ có phép vì lý do cá nhân"},
+                      {"ngayHoc":"2026-09-10","maHocPhan":"CT103","tenHocPhan":"Trí tuệ nhân tạo",
+                       "phong":"P401","tietBD":7,"soTiet":3,"trangThaiDiemDanh":1,
+                       "tenGiangVien":"TS. Lê Văn C"},
+                      {"ngayHoc":"2026-09-15","maHocPhan":"CT104","tenHocPhan":"Mạng máy tính",
+                       "phong":"P202","tietBD":1,"soTiet":2,"trangThaiDiemDanh":5}
+                    ]}"""
+            ),
+            statuses
+        )
+        return AttendanceUiState(
+            semesters = semesters(),
+            selected = semesters().first(),
+            data = data,
+            loaded = true
+        )
+    }
+
+    private fun previewTraining(): TrainingUiState {
+        val evaluation = FeatureJson.parseTrainingEvaluation(
+            json(
+                """{"code":200,"data":{
+                    "ds_nhom_cau_hoi":[
+                      {"stt_group_nhom":"1","noi_dung":"Ý thức và kết quả học tập",
+                       "tong_diem_toi_da":20,"tong_diem_tu_danh_gia":18,"tong_diem_cvht":18,
+                       "ds_cau_hoi":[
+                         {"id_cau_hoi":"ch1","so_thu_tu":"1","noi_dung":"Đi học đầy đủ, đúng giờ",
+                          "diem_toi_da":10,"diem_tu_danh_gia":9,"diem_cvht":9,"diem_khoa":9,"diem_truong":9},
+                         {"id_cau_hoi":"ch2","so_thu_tu":"2","noi_dung":"Hoàn thành bài tập và bài kiểm tra",
+                          "diem_toi_da":10,"diem_tu_danh_gia":9,"diem_cvht":9,"diem_khoa":9,"diem_truong":9}
+                       ]},
+                      {"stt_group_nhom":"2","noi_dung":"Hoạt động ngoại khóa",
+                       "tong_diem_toi_da":10,"tong_diem_tu_danh_gia":8,"tong_diem_cvht":8,
+                       "ds_cau_hoi":[
+                         {"id_cau_hoi":"ch3","so_thu_tu":"1","noi_dung":"Tham gia hoạt động Đoàn - Hội",
+                          "diem_toi_da":10,"diem_tu_danh_gia":8,"diem_cvht":8,"diem_khoa":8,"diem_truong":8}
+                       ]}
+                    ],
+                    "diem_ren_luyen":86,"xep_loai_ren_luyen":"Tốt",
+                    "ghi_chu_sv":"Đã hoàn thành đầy đủ hoạt động học kỳ.",
+                    "id_ket_qua_dgrl":"DGRL-20261-01","is_up_load_file_minh_chung":false,"is_ReadOnly":false
+                  }}"""
+            )
+        )
+        return TrainingUiState(
+            semesters = semesters(),
+            selected = semesters().first(),
+            evaluation = evaluation,
+            ghiChuSv = evaluation?.ghiChuSv.orEmpty(),
+            loaded = true
+        )
+    }
+
+    private fun previewGraduation(): GraduationUiState {
+        val graduation = FeatureJson.parseGraduationResult(
+            json(
+                """{"code":200,"data":{
+                    "thong_bao":"<p>Sinh viên đủ điều kiện xét tốt nghiệp.</p>",
+                    "ds_mon_hoc_chua_dat":[],
+                    "ds_ho_so_sinh_vien_con_thieu":[],"ds_ho_so_sinh_vien_da_nop":[
+                      {"ten_ho_so":"Thẻ sinh viên"},{"ten_ho_so":"Bản sao bằng tốt nghiệp"}
+                    ],
+                    "ds_nhom_tu_chon":[],"diem_dieu_kien":"5.5","tin_chi_dieu_kien":"120",
+                    "diem_trung_binh":"7.85","ket_qua":true,"xep_loai":"Khá",
+                    "nganh":"Công nghệ thông tin","khoa_hoc":"K23","ma_he":"CQ","ten_he":"Chính quy",
+                    "ma_lop":"CNTT-K23","ten_lop":"CNTT K23","ngay_xet":"2026-12-20",
+                    "tin_chi_tong_cong":"132"
+                  }}"""
+            ),
+            isGraduation = true
+        )
+        val preGraduation = FeatureJson.parseGraduationResult(
+            json(
+                """{"code":200,"data":{
+                    "thong_bao":"<p>Kết quả xét tiền tốt nghiệp.</p>",
+                    "ds_mon_hoc_chua_dat":[
+                      {"ma_mon":"CT101","ten_mon":"Lập trình hướng đối tượng","so_tin_chi":"3",
+                       "diem_thi":"3.5","hoc_ky":"20252","group_data":"Nhóm kiến thức cơ sở"}
+                    ],
+                    "ds_ho_so_sinh_vien_con_thieu":[{"ten_ho_so":"Giấy khai sinh"}],
+                    "ds_ho_so_sinh_vien_da_nop":[{"ten_ho_so":"Thẻ sinh viên"}],
+                    "ds_nhom_tu_chon":[],"diem_dieu_kien":"5.5","tin_chi_dieu_kien":"120",
+                    "diem_trung_binh":"7.2","ket_qua":false,"xep_loai":"Trung bình",
+                    "nganh":"Công nghệ thông tin","khoa_hoc":"K23","ten_he":"Chính quy",
+                    "ten_lop":"CNTT K23","ngay_xet":"2026-12-15","tin_chi_tong_cong":"129"
+                  }}"""
+            ),
+            isGraduation = false
+        )
+        return GraduationUiState(
+            tab = GraduationTab.GRADUATION,
+            results = mapOf(
+                GraduationTab.GRADUATION to graduation,
+                GraduationTab.PRE_GRADUATION to preGraduation
+            )
         )
     }
 

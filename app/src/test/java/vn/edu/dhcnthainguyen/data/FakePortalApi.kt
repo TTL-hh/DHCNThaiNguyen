@@ -110,6 +110,22 @@ class FakePortalApi : PortalApi {
     var deleteKtxRegistrationHandler: suspend (JsonElement) -> Response<JsonElement> =
         { error("deleteKtxRegistration chưa được cấu hình") }
 
+    // --- Điểm danh, rèn luyện sinh viên, tốt nghiệp ---
+    var timetableSemesterHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getTimetableSemester chưa được cấu hình") }
+    var attendanceStatusesHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getAttendanceStatuses chưa được cấu hình") }
+    var attendanceHandler: suspend (semesterId: String, JsonElement) -> Response<JsonElement> =
+        { _, _ -> error("getAttendance chưa được cấu hình") }
+    var trainingSemestersHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getTrainingSemesters chưa được cấu hình") }
+    var trainingEvaluationHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getTrainingEvaluation chưa được cấu hình") }
+    var saveTrainingEvaluationHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("saveTrainingEvaluation chưa được cấu hình") }
+    var graduationResultHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getGraduationResult chưa được cấu hình") }
+
     val loginCalls = mutableListOf<List<Any?>>()
     val refreshCalls = mutableListOf<String>()
     val notificationRequests = mutableListOf<NotificationRequest>()
@@ -145,6 +161,13 @@ class FakePortalApi : PortalApi {
     val deleteCertificateRequests = mutableListOf<Pair<String, JsonElement>>()
     val certificateGuideRequests = mutableListOf<JsonElement>()
     val invoiceDownloadRequests = mutableListOf<String>()
+    val timetableSemesterApiRequests = mutableListOf<JsonElement>()
+    val attendanceStatusRequests = mutableListOf<JsonElement>()
+    val attendanceRequests = mutableListOf<Pair<String, JsonElement>>()
+    val trainingSemesterRequests = mutableListOf<JsonElement>()
+    val trainingEvaluationRequests = mutableListOf<JsonElement>()
+    val saveTrainingEvaluationRequests = mutableListOf<JsonElement>()
+    val graduationResultRequests = mutableListOf<JsonElement>()
 
     override suspend fun login(
         grantType: String,
@@ -364,6 +387,45 @@ class FakePortalApi : PortalApi {
 
     override suspend fun deleteKtxRegistration(body: JsonElement): Response<JsonElement> =
         deleteKtxRegistrationHandler(body)
+
+    // --- Điểm danh, rèn luyện sinh viên, tốt nghiệp ---
+    override suspend fun getTimetableSemester(body: JsonElement): Response<JsonElement> {
+        timetableSemesterApiRequests += body
+        return timetableSemesterHandler(body)
+    }
+
+    override suspend fun getAttendanceStatuses(body: JsonElement): Response<JsonElement> {
+        attendanceStatusRequests += body
+        return attendanceStatusesHandler(body)
+    }
+
+    override suspend fun getAttendance(
+        semesterId: String,
+        body: JsonElement
+    ): Response<JsonElement> {
+        attendanceRequests += semesterId to body
+        return attendanceHandler(semesterId, body)
+    }
+
+    override suspend fun getTrainingSemesters(body: JsonElement): Response<JsonElement> {
+        trainingSemesterRequests += body
+        return trainingSemestersHandler(body)
+    }
+
+    override suspend fun getTrainingEvaluation(body: JsonElement): Response<JsonElement> {
+        trainingEvaluationRequests += body
+        return trainingEvaluationHandler(body)
+    }
+
+    override suspend fun saveTrainingEvaluation(body: JsonElement): Response<JsonElement> {
+        saveTrainingEvaluationRequests += body
+        return saveTrainingEvaluationHandler(body)
+    }
+
+    override suspend fun getGraduationResult(body: JsonElement): Response<JsonElement> {
+        graduationResultRequests += body
+        return graduationResultHandler(body)
+    }
 }
 
 fun jsonBody(json: String): ResponseBody = json.toResponseBody("application/json".toMediaType())

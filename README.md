@@ -4,13 +4,13 @@
 [portal.tnut.edu.vn](https://portal.tnut.edu.vn/#/home), có màn hình **Trang chủ** tổng hợp, tải danh
 sách thông báo (tin nhắn từ nhà trường), gửi thông báo đẩy (notification) khi có thông báo mới và cung
 cấp các tiện ích sinh viên: thời khóa biểu, lịch thi, học phí, hóa đơn điện tử, xem điểm, đăng ký môn
-học và đăng ký cấp giấy chứng nhận.
+học, đăng ký cấp giấy chứng nhận, ký túc xá, điểm danh, rèn luyện sinh viên và kết quả tốt nghiệp.
 
 - **Tên ứng dụng:** DHCN Thái Nguyên
 - **Package / applicationId:** `vn.edu.dhcnthainguyen`
 - **Ngôn ngữ / UI:** Kotlin, Jetpack Compose, Material 3 (sáng + tối)
 - **minSdk:** 26 (Android 8.0) – **targetSdk:** 37 – **compileSdk:** 37.1
-- **Phiên bản:** 1.4.0 (`versionCode = 5`)
+- **Phiên bản:** 1.5.0 (`versionCode = 6`)
 
 > Tên package không thể chứa dấu gạch nối hay dấu tiếng Việt theo quy định của Java/Android, nên
 > “DHCN-Thái Nguyên” được chuẩn hoá thành `vn.edu.dhcnthainguyen`; tên hiển thị ngoài màn hình giữ
@@ -53,15 +53,16 @@ toàn màn hình từ phím tắt trên Trang chủ, quay lại Trang chủ bằ
 tác back hệ thống. Chỉ màn hình đang mở mới được compose nên dữ liệu từng tính năng chỉ tải khi người
 dùng mở màn hình đó lần đầu.
 
-- **Trang chủ**: dashboard gọn gồm lời chào + tên sinh viên + số thông báo chưa đọc, lưới **8 phím tắt**
-  (Thông báo, Thời khóa biểu, Lịch thi, Học phí, Hóa đơn, Xem điểm, Đăng ký môn học, Giấy chứng nhận)
-  nhảy thẳng tới đúng màn hình tương ứng, và danh sách **5 thông báo mới nhất** (bấm để xem chi tiết ngay
-  trên Trang chủ, nút "Xem tất cả" mở màn Thông báo). Thanh tiêu đề có nút làm mới (gọi `refresh()` danh
-  sách thông báo) và nút **đăng xuất**.
+- **Trang chủ**: dashboard gọn gồm lời chào + tên sinh viên + số thông báo chưa đọc, lưới **12 phím tắt**
+  (Thông báo, Thời khóa biểu, Lịch thi, Học phí, Hóa đơn, Xem điểm, Đăng ký môn học, Giấy chứng nhận,
+  Ký túc xá, Điểm danh, Rèn luyện, Tốt nghiệp) nhảy thẳng tới đúng màn hình tương ứng, và danh sách
+  **5 thông báo mới nhất** (bấm để xem chi tiết ngay trên Trang chủ, nút "Xem tất cả" mở màn Thông báo).
+  Thanh tiêu đề có nút làm mới (gọi `refresh()` danh sách thông báo) và nút **đăng xuất**.
 - **Thông báo**: chính là mục "Tin nhắn từ nhà trường" trên portal (cùng endpoint `web/w-locdsthongbao`);
   chi tiết về danh sách, lọc, đánh dấu đã đọc và nhắc lịch xem ở phần **Danh sách thông báo** phía trên.
 
-- **Thời khóa biểu**: chọn học kỳ, chuyển tuần bằng nút trái/phải hoặc chip tuần, tô sáng buổi học
+- **Thời khóa biểu**: chọn học kỳ, chế độ xem **Theo tuần** hoặc **Cả học kỳ** (tải lazy danh sách buổi
+  học phẳng khi chọn chế độ học kỳ), chuyển tuần bằng nút trái/phải hoặc chip tuần, tô sáng buổi học
   hôm nay, hiển thị thứ/tiết/giờ/phòng/giảng viên/ghi chú/cơ sở.
 - **Lịch thi**: chọn học kỳ, chuyển giữa **Thi cuối kỳ** và **Thi giữa kỳ**, nhóm theo ngày thi, hiển thị
   phòng, địa điểm, giờ, số phút, hình thức thi, số báo danh, ghi chú dự thi, cảnh báo cấm thi, lịch hoàn
@@ -87,10 +88,23 @@ dùng mở màn hình đó lần đầu.
   danh sách đã đăng ký kèm trạng thái/ngày/phản hồi/tiến độ xử lý và xoá đăng ký đang chờ xử lý. Nút làm mới
   tải lại điều kiện + danh mục + danh sách; đổi loại GCN sẽ nạp tài liệu hướng dẫn/mẫu đơn (`w-filehuongdangcn`)
   nếu có. Chưa hỗ trợ sửa đăng ký, in GCN, ký số và thanh toán trực tuyến EduBill.
-- **Ký túc xá** (mở từ phím tắt trên Trang chủ): xem trạng thái đăng ký lưu trú, danh sách phòng trống theo
-  dãy/tầng, chọn phòng và gửi đăng ký, xem danh sách đã đăng ký. Portal có thêm endpoint gia hạn/xóa nhưng
-  phiên bản này chưa triển khai (cần phân tích thêm). Endpoint: `mds/w-kiemtrasinhviendangluutru`,
-  `mds/w-locthongtinphongdayphong`, `mds/w-themdondangkyluutru`, `mds/w-locdsdondangkytheomadoituong`.
+- **Ký túc xá** (mở từ phím tắt trên Trang chủ): 4 tab trạng thái đăng ký lưu trú, danh sách phòng theo
+  dãy/tầng, chọn phòng và gửi đăng ký, danh sách đã đăng ký. Portal có thêm endpoint gia hạn/xóa nhưng
+  giao diện phiên bản này chưa hỗ trợ. Endpoint: `mds/w-kiemtrasinhviendangluutru`,
+  `mds/w-locthongtindanhmucktx`, `mds/w-locthongtinphongdayphong`, `mds/w-themdondangkyluutru`,
+  `mds/w-locdsdondangkytheomadoituong`.
+- **Điểm danh** (mở từ phím tắt trên Trang chủ): chọn học kỳ, xem danh sách buổi học đã điểm danh kèm
+  trạng thái (Có mặt, Vắng không phép, Vắng có phép, Vào trễ, Về sớm, Chưa điểm danh), ngày học, tiết,
+  phòng, giảng viên, ghi chú và thời gian điểm danh. Tên trạng thái lấy từ danh mục
+  `sch/w-locthongtintrangthaidiemdanh`, nếu endpoint này lỗi thì dùng bảng tên mặc định.
+- **Rèn luyện sinh viên** (mở từ phím tắt trên Trang chủ): chọn học kỳ, xem điểm rèn luyện, xếp loại,
+  nhóm câu hỏi và điểm tối đa/tự đánh giá/CVHT/khoa/trường; nhập điểm tự đánh giá (kiểm tra không âm và
+  không vượt điểm tối đa), nhập ghi chú và lưu kết quả lên portal. Tôn trọng `is_ReadOnly` và cờ ẩn cột
+  `ds_cot_diem_khong_hieu_chinh`; chưa hỗ trợ upload file minh chứng.
+- **Kết quả tốt nghiệp** (mở từ phím tắt trên Trang chủ): 2 tab **Kết quả tốt nghiệp**
+  (`is_tot_nghiep = true`) và **Xét tiền tốt nghiệp** (`false`), hiển thị thông báo, thông tin tổng hợp
+  (ngành, khoá học, hệ, lớp, ngày xét, điểm/tín chỉ điều kiện, điểm trung bình, tổng tín chỉ, kết quả,
+  xếp loại), danh sách môn chưa đạt, hồ sơ còn thiếu/đã nộp và nhóm tự chọn.
 - **Logo**: huy hiệu tròn TNUT lấy từ `https://tnut.edu.vn/img/logo.png` (PNG 1280×1280, nền trong
   suốt), lưu ở `res/drawable-nodpi/logo_tnut_badge.png` (512×512) dùng ở màn đăng nhập/OTP và Trang chủ;
   icon launcher adaptive dùng `res/drawable-nodpi/ic_launcher_foreground.png` (432×432) trên nền xanh
@@ -122,7 +136,8 @@ dùng mở màn hình đó lần đầu.
         │   │   ├── data/
         │   │   │   ├── Models.kt           # Model JSON thông báo, request/response
         │   │   │   ├── FeatureModels.kt    # Model + parser cho TKB, lịch thi, học phí, hóa đơn,
-        │   │   │   │                       # điểm, đăng ký môn học, giấy chứng nhận (đọc JSON chịu lỗi kiểu field)
+        │   │   │   │                       # điểm, ĐKMH, GCN, KTX, điểm danh, rèn luyện, tốt nghiệp
+        │   │   │   │                       # (đọc JSON chịu lỗi kiểu field)
         │   │   │   ├── PortalJson.kt       # Gson + deserializer chịu được kiểu field thay đổi
         │   │   │   ├── CalendarReminders.kt# Đọc mốc ngày trong thông báo + lập nhắc lịch (thuần JVM)
         │   │   │   ├── PortalApi.kt        # Retrofit interface các endpoint thật
@@ -130,24 +145,29 @@ dùng mở màn hình đó lần đầu.
         │   │   │   ├── SessionStore.kt     # Interface lưu phiên + logic seen/seed
         │   │   │   ├── SessionManager.kt   # Cài đặt bằng EncryptedSharedPreferences
         │   │   │   └── PortalRepository.kt # Nghiệp vụ: login, OTP, refresh, thông báo, cache,
-        │   │   │                           # TKB, lịch thi, học phí, hóa đơn, điểm, ĐKMH, GCN
+        │   │   │                           # TKB, lịch thi, học phí, hóa đơn, điểm, ĐKMH, GCN, KTX, điểm danh,
+        │   │   │                           # rèn luyện, tốt nghiệp
         │   │   ├── calendar/CalendarReminderSync.kt # Ghi/xoá sự kiện + nhắc lịch, chống trùng
         │   │   ├── notify/NotificationHelper.kt   # Kênh + dựng notification, nhóm, deep-link
         │   │   ├── work/NotificationWorker.kt     # CoroutineWorker poll 15 phút + đồng bộ lịch
         │   │   └── ui/
         │   │       ├── MainViewModel.kt
-        │   │       ├── FeaturesViewModel.kt # StateFlow + nghiệp vụ 7 tính năng sinh viên
+        │   │       ├── FeaturesViewModel.kt # StateFlow + nghiệp vụ các tính năng sinh viên
         │   │       ├── MainScaffold.kt      # Trang chủ là màn gốc; điều hướng phím tắt + nút back
         │   │       ├── HomeScreen.kt        # Trang chủ: lời chào, lưới phím tắt, thông báo mới nhất
         │   │       ├── LoginScreen.kt      # LoginScreen + OtpScreen
         │   │       ├── NotificationsScreen.kt
-        │   │       ├── TimetableScreen.kt
+        │   │       ├── TimetableScreen.kt   # TKB theo tuần / học kỳ
         │   │       ├── ExamsScreen.kt
         │   │       ├── TuitionScreen.kt
         │   │       ├── InvoicesScreen.kt
         │   │       ├── GradesScreen.kt
         │   │       ├── RegistrationScreen.kt
         │   │       ├── CertificateScreen.kt  # Đăng ký cấp giấy chứng nhận + danh sách đã đăng ký
+        │   │       ├── KtxScreen.kt         # Ký túc xá: trạng thái, phòng, đăng ký, đã đăng ký
+        │   │       ├── AttendanceScreen.kt  # Điểm danh theo học kỳ
+        │   │       ├── TrainingScreen.kt    # Đánh giá rèn luyện sinh viên
+        │   │       ├── GraduationScreen.kt  # Kết quả tốt nghiệp + xét tiền tốt nghiệp
         │   │       ├── MoreScreen.kt
         │   │       ├── Components.kt
         │   │       ├── FeatureComponents.kt # Component + formatter dùng chung cho các màn hình tính năng
@@ -230,6 +250,7 @@ Tất cả đều là `POST` JSON, trả dạng `{result, code, message, data}`.
 |---|---|---|
 | Học kỳ TKB | `sch/w-locdshockytkbuser` | `data.ds_hoc_ky[]` |
 | TKB theo tuần | `sch/w-locdstkbtuanusertheohocky` | `filter.hoc_ky`, paging 100; `data.ds_tuan_tkb[].ds_thoi_khoa_bieu[]` |
+| TKB theo học kỳ | `sch/w-locdstkbusertheohocky` | `filter.hoc_ky`, paging 1000; đọc `ds_tkb_hoc_ky`/`ds_thoi_khoa_bieu`/`ds_tkb`/`ds_to_hoc` hoặc `data` dạng mảng phẳng, fallback `ds_tuan_tkb` |
 | Học kỳ lịch thi | `report/w-locdshockylichthisinhvien` | `data.ds_hoc_ky[]` |
 | Lịch thi | `epm/w-locdslichthisvtheohocky` | `filter.hoc_ky`, `filter.is_giua_ky`; `ds_lich_thi`, `ds_lich_hoan_thi`, `thong_bao_ghi_chu`, `thong_bao_no_hoc_phi` |
 | Học kỳ học phí | `report/w-locdshockyhocphisinhvien` | `data.ds_hoc_ky[]` |
@@ -259,6 +280,12 @@ Tất cả đều là `POST` JSON, trả dạng `{result, code, message, data}`.
 | Lưu đăng ký GCN | `sms/w-savesvdkgcn` | Body như web (xem dưới); thành công khi `code 200` + `data.ds_XuLyCN` |
 | Xoá đăng ký GCN | `sms/w-xoagiaycn?IDGiayCN_SV=<id>` | Body `""`; chỉ dùng cho đăng ký trạng thái 0 (đang chờ xử lý) |
 | Tài liệu hướng dẫn GCN | `sms/w-filehuongdangcn` | Body `{ma_gcn}`; trả `isCoFile`, `URLFile`, `FileBase64` |
+| Trạng thái điểm danh | `sch/w-locthongtintrangthaidiemdanh` | Body `""`; `data.ds_trang_thai_diem_danh[]` (`ma_trang_thai`, `ten_trang_thai`, `ten_trang_thai_eg`) |
+| Điểm danh sinh viên | `schPlus/w-LocDuLieuSinhVienDiemDanh?nhhk=<hoc_ky>` | Body `{"nhhk": ...}`; `data` mảng buổi học (`ngayHoc`, `maHocPhan`, `tenHocPhan`, `phong`, `tietBD`, `soTiet`, `trangThaiDiemDanh` 0–5, `tenGiangVien`, `NoiDungGD`, `thoi_gian_diem_danh`), cờ `is_show_ngay_diem_danh`, `ds_field_an[]` |
+| Học kỳ rèn luyện | `report/w-locdanhsachhockydgrl` | `semesterFilterBody("hoc_ky")`; đọc `ds_hoc_ky`/`ds_hoc_ki`/`ds_hk`/`ds_hoc_ky_dgrl` |
+| Câu hỏi đánh giá RL | `sms/w-locdanhsachcauhoidgrl` | Body `{nhhk, ma_sinh_vien, is_sinh_vien:true, is_cvht:false, is_can_bo_khoa:false}`; `data.ds_nhom_cau_hoi[].ds_cau_hoi[]`, `diem_ren_luyen`, `xep_loai_ren_luyen`, `ghi_chu_sv`, `id_ket_qua_dgrl`, `is_ReadOnly`, `is_up_load_file_minh_chung` |
+| Lưu kết quả rèn luyện | `sms/w-luuketquadgrl` | Gửi nguyên object `data` gốc đã cập nhật `diem_tu_danh_gia` từng câu và `ghi_chu_sv`; `code 200` + `data` là kết quả mới |
+| Kết quả tốt nghiệp | `srm/w-xemkqtotnghiepsinhvien` | Body `{"is_tot_nghiep": true/false}` (`true`: kết quả tốt nghiệp, `false`: xét tiền tốt nghiệp); `data.thong_bao`, `ds_mon_hoc_chua_dat[]`, `ds_ho_so_sinh_vien_con_thieu/da_nop[]`, `ds_nhom_tu_chon[]`, `diem_dieu_kien`, `tin_chi_dieu_kien`, `diem_trung_binh`, `ket_qua`, `xep_loai`, `nganh`, `khoa_hoc`, `ten_he`, `ten_lop`, `ngay_xet`, `tin_chi_tong_cong` |
 
 **Cấu hình ẩn điểm** (`loai_setting`): `0` xem bình thường; `1` chưa hoàn thành đánh giá → chỉ báo lỗi,
 không tải điểm; `2` tải điểm nhưng che điểm các môn của học kỳ đang đánh giá (không che điểm trung bình
@@ -308,6 +335,23 @@ và tải lại danh sách khi thành công.
   Chỉ hiện nút xoá khi `trangthai == 0` và `id_GiayCN_SV` khác rỗng/`"0"`; xoá xong tải lại danh sách + danh mục.
 - Tài liệu hướng dẫn: `URLFile` mở bằng trình duyệt, `FileBase64` được nạp làm `filename_thong_tin`/
   `file_thong_tin` khi gửi đăng ký (tên tệp lấy từ phần cuối `URLFile`).
+
+**Điểm danh, rèn luyện sinh viên, kết quả tốt nghiệp**:
+
+- **Điểm danh:** trạng thái `trangThaiDiemDanh` 0 Có mặt, 1 Vắng không phép, 2 Vắng có phép, 3 Vào trễ,
+  4 Về sớm, 5 Chưa điểm danh; nếu `sch/w-locthongtintrangthaidiemdanh` trả tên khác thì ưu tiên tên từ
+  danh mục. `thoi_gian_diem_danh` chỉ hiển thị khi `is_show_ngay_diem_danh = true` và field không nằm
+  trong `ds_field_an` với `enable = false`.
+- **Rèn luyện sinh viên:** chỉ cho sửa điểm tự đánh giá khi `is_ReadOnly = false` và cột
+  `diem_tu_danh_gia` trong `ds_cot_diem_khong_hieu_chinh` không bị tắt (`enable` khác false); nếu danh
+  sách cột rỗng thì mặc định cho sửa. Điểm nhập phải là số không âm và không vượt `diem_toi_da` của câu
+  (bỏ trống được hiểu là 0 khi lưu). Ghi chú bị khoá khi `is_ReadOnly = true`. Body lưu giữ nguyên toàn bộ
+  object `data` gốc (gồm `id_ket_qua_dgrl`, nhóm/câu hỏi, điểm CVHT/khoa/trường…) chỉ thay
+  `diem_tu_danh_gia` và `ghi_chu_sv`. Chưa hỗ trợ upload file minh chứng (`is_up_load_file_minh_chung`).
+- **Kết quả tốt nghiệp:** gọi endpoint với `is_tot_nghiep` tương ứng tab; `ds_mon_hoc_chua_dat`,
+  `ds_ho_so_sinh_vien_con_thieu`, `ds_ho_so_sinh_vien_da_nop`, `ds_nhom_tu_chon` có thể là mảng chuỗi
+  hoặc object; nếu `data` null (ví dụ `code 500`) thì hiển thị `thong_bao`/`message` thay vì ném lỗi.
+  `ket_qua`, `xep_loai`, `diem_dieu_kien` có thể là chuỗi/số/boolean đều được chuyển thành văn bản.
 
 ### Luồng đăng nhập + OTP
 
@@ -446,9 +490,9 @@ T:\gradlew.bat assembleDebug
 
 | Task | Kết quả | Đầu ra |
 |---|---|---|
-| `:app:assembleDebug` | BUILD SUCCESSFUL | `app/build/outputs/apk/debug/app-debug.apk` (~16.3 MB) |
-| `:app:testDebugUnitTest` | BUILD SUCCESSFUL – **103/103 test pass** | `app/build/reports/tests/testDebugUnitTest/index.html` |
-| `:app:assembleRelease` | BUILD SUCCESSFUL (R8 + shrink resources + lint vital) | `app/build/outputs/apk/release/app-release-unsigned.apk` (~2.2 MB) |
+| `:app:assembleDebug` | BUILD SUCCESSFUL | `app/build/outputs/apk/debug/app-debug.apk` (~22.2 MB) |
+| `:app:testDebugUnitTest` | BUILD SUCCESSFUL – **107/107 test pass** | `app/build/reports/tests/testDebugUnitTest/index.html` |
+| `:app:assembleRelease` | BUILD SUCCESSFUL (R8 + shrink resources + lint vital) | `app/build/outputs/apk/release/app-release-unsigned.apk` (~2.3 MB) |
 
 APK release đang **chưa ký** (dùng để kiểm tra R8). Muốn phát hành, tạo keystore và thêm `signingConfigs`
 release trong `app/build.gradle.kts` hoặc dùng `Build > Generate Signed App Bundle / APK…` của Android Studio.
@@ -457,7 +501,7 @@ release trong `app/build.gradle.kts` hoặc dùng `Build > Generate Signed App B
 
 ## 7. Kiểm thử
 
-103 unit test JUnit 4 (chạy trên JVM, không cần thiết bị) nằm trong `app/src/test/...`:
+107 unit test JUnit 4 (chạy trên JVM, không cần thiết bị) nằm trong `app/src/test/...`:
 
 - **`ModelsTest` (13 test):** parse payload `ds_thong_bao`, thiếu danh sách → rỗng, serialize body lấy
   thông báo / đánh dấu đã đọc với `null`, chọn `displayName` với các fallback `FullName`/`name`/`userName`,
@@ -475,14 +519,18 @@ release trong `app/build.gradle.kts` hoặc dùng `Build > Generate Signed App B
 - **`CalendarReminderTest` (7 test):** đọc khoảng ngày “từ … đến …” (kể cả `từ ngày`), ngày đơn chỉ khi có
   từ khoá hạn chót, bỏ nội dung không có hạn hoặc khoảng ngày bị đảo ngược, bỏ thông báo đã hết hạn, kéo
   ngày bắt đầu về hôm nay, bỏ id đã đồng bộ, và tiêu đề mặc định “Thông báo TNUT”.
-- **`FeatureRepositoryTest` (50 test):** parse học kỳ (số/chuỗi), TKB tuần + buổi học, lịch thi + hoàn thi
+- **`FeatureRepositoryTest` (54 test):** parse học kỳ (số/chuỗi), TKB tuần + buổi học, TKB học kỳ dạng
+  danh sách phẳng/bọc object, lịch thi + hoàn thi
   + ghi chú, tổng hợp/chi tiết học phí + phiếu báo + ngân hàng, hóa đơn (Viettel/VNPT/DreamSoft/Wintech/MISA)
   và phân trang/tìm kiếm, điểm ở cả 5 chế độ ẩn điểm 0–4, nhóm tổ + môn đã đăng ký, kết quả đăng ký
   (`is_choose`, `thong_bao_tien_quyet`, `id_to_hoc_xoa`), tạo thanh toán kèm số tiền tuỳ chọn, refresh token
   khi HTTP 401 hoặc `code: 401` trong body, và 412 → yêu cầu OTP; điều kiện đăng ký GCN (cho phép,
   `str_hoan_thanh_dgrl`, `code 500`), danh mục GCN + cờ + câu hỏi bổ sung sắp xếp, danh sách GCN sắp xếp +
   nhãn trạng thái + quyền xoá, payload lưu GCN (ngân hàng, học kỳ, tệp, câu trả lời bổ sung), lưu GCN lỗi
-  `code 500`/thiếu `ds_XuLyCN`, xoá GCN, và tài liệu hướng dẫn GCN.
+  `code 500`/thiếu `ds_XuLyCN`, xoá GCN, tài liệu hướng dẫn GCN; điểm danh (trạng thái, mảng trực tiếp,
+  field ẩn, fallback khi API trạng thái lỗi), rèn luyện (nhóm/câu hỏi, quyền sửa theo `is_ReadOnly`/cột ẩn,
+  giữ nguyên payload gốc khi lưu + `ghi_chu_sv`), học kỳ rèn luyện linh hoạt và kết quả tốt nghiệp cả hai
+  tab + `code 500`.
 
 Ngoài ra đã kiểm tra trên emulator API 37 với tài khoản TNUT thật: `auth/login` trả HTTP 200 (`access_token`,
 `refresh_token`, `userName: "K235480106039"`, `name: "Trần Tùng Lâm"`, `roles: "SINHVIEN"`, `code: "200"`,

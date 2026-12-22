@@ -1505,6 +1505,278 @@ class FeatureRepositoryTest {
         assertNull(empty.url)
         assertNull(empty.base64)
     }
+
+    @Test
+    fun `getTimetableSemester parses flat semester list and keeps weekly compatibility`() = runTest {
+        seedLoggedIn()
+        api.timetableSemesterHandler = { body ->
+            val filter = body.asJsonObject.getAsJsonObject("filter")
+            assertEquals("20261", filter.get("hoc_ky").asString)
+            assertEquals(1000, body.asJsonObject.getAsJsonObject("additional")
+                .getAsJsonObject("paging").get("limit").asInt)
+            ok(
+                """[
+                    {"id_tkb":"s3","ma_mon":"CT103","ten_mon":"Trí tuệ nhân tạo","thu_kieu_so":4,
+                     "tiet_bat_dau":7,"so_tiet":3,"ngay_hoc":"2026-09-17","ma_phong":"P401"},
+                    {"id_tkb":"s1","ma_mon":"CT101","ten_mon":"Lập trình hướng đối tượng","thu_kieu_so":2,
+                     "tiet_bat_dau":1,"so_tiet":3,"ngay_hoc":"2026-09-08","ma_phong":"P202"}
+                ]"""
+            )
+        }
+        val semester = Semester("20261", "Học kỳ 1 2026-2027", JsonPrimitive(20261))
+        val data = repository.getTimetableSemester(semester)
+
+        assertEquals(2, data.semesterItems.size)
+        assertEquals(listOf("CT101", "CT103"), data.allItems.map { it.maMon })
+        assertEquals("Lập trình hướng đối tượng", data.allItems.first().subjectName)
+        assertEquals(1, api.timetableSemesterApiRequests.size)
+
+        // Endpoint thật có thể bọc danh sách phẳng trong object khác tên khóa.
+        api.timetableSemesterHandler = {
+            ok("""{"ds_tkb_hoc_ky":[{"ma_mon":"CT104","ten_mon":"Mạng máy tính",
+                "thu_kieu_so":3,"tiet_bat_dau":1,"so_tiet":2,"ngay_hoc":"2026-09-09"}]}""")
+        }
+        val wrapped = repository.getTimetableSemester(semester)
+        assertEquals(listOf("Mạng máy tính"), wrapped.allItems.map { it.subjectName })
+
+        // TKB dạng tuần vẫn đọc được weeks và allItems như trước.
+        val weekly = FeatureJson.parseTimetable(json(timetableJson), "Học kỳ 1")
+        assertEquals(1, weekly.weeks.size)
+        assertEquals(listOf("CT101"), weekly.allItems.map { it.maMon })
+    }
+
+    @Test
+    fun `getAttendance parses statuses, items, hidden fields and sends nhhk`() = runTest {
+        seedLoggedIn()
+        api.attendanceStatusesHandler = {
+            ok(
+                """{"ds_trang_thai_diem_danh":[
+                    {"ma_trang_thai":0,"ten_trang_thai":"Có mặt"},
+                    {"ma_trang_thai":2,"ten_trang_thai":"Vắng có phép"}
+                ]}"""
+            )
+        }
+        api.attendanceHandler = { nhhk, body ->
+            assertEquals("20261", nhhk)
+            assertEquals("20261", body.asJsonObject.get("nhhk").asString)
+            jsonSuccess(
+                """{"result":true,"code":200,"is_show_ngay_diem_danh":true,
+                    "ds_field_an":[{"ten_field":"thoi_gian_diem_danh","enable":false}],
+                    "data":[
+                      {"ngayHoc":"2026-09-08","maHocPhan":"CT101","tenHocPhan":"Lập trình hướng đối tượng",
+                       "phong":"P202","tietBD":1,"soTiet":3,"trangThaiDiemDanh":2,"tenGiangVien":"GV A",
+                       "NoiDungGD":"Học online","thoi_gian_diem_danh":"2026-09-08 07:05"},
+                      {"ngayHoc":"2026-09-09","maHocPhan":"CT102","tenHocPhan":"Cơ sở dữ liệu",
+                       "tietBD":4,"soTiet":2,"trangThaiDiemDanh":5}
+                    ]}"""
+            )
+        }
+        val semester = Semester("20261", "Học kỳ 1 2026-2027", JsonPrimitive(20261))
+        val data = repository.getAttendance(semester)
+
+        assertEquals(2, data.items.size)
+        assertTrue(data.isShowNgayDiemDanh)
+        assertTrue("thoi_gian_diem_danh" in data.hiddenFields)
+        val first = data.items.first()
+        assertEquals("Vắng có phép", first.statusLabel)
+        assertEquals("Tiết 1-3", first.periodText)
+        assertEquals("P202", first.phong)
+        assertEquals("Học online", first.noiDungGd)
+        assertEquals("Chưa điểm danh", data.items.last().statusLabel)
+        assertEquals("Tiết 4-5", data.items.last().periodText)
+        assertEquals(1, api.attendanceStatusRequests.size)
+        assertEquals("", api.attendanceStatusRequests.single().asString)
+        assertEquals("20261", api.attendanceRequests.single().first)
+
+        // Nếu API trạng thái lỗi, điểm danh vẫn tải với tên mặc định.
+        api.attendanceStatusesHandler = { error("statuses unavailable") }
+        api.attendanceHandler = { _, _ ->
+            ok(
+                """{"ds_diem_danh":[{"ngayHoc":"2026-09-10","maHocPhan":"CT103",
+                    "tenHocPhan":"Trí tuệ nhân tạo","tietBD":7,"soTiet":1,"trangThaiDiemDanh":1}]}"""
+            )
+        }
+        val fallback = repository.getAttendance(semester)
+        assertEquals("Vắng không phép", fallback.items.single().statusLabel)
+        assertEquals("Tiết 7", fallback.items.single().periodText)
+    }
+
+    @Test
+    fun `training evaluation parses groups and save keeps raw payload with updated values`() = runTest {
+        seedLoggedIn()
+        val evaluationJson = """{
+            "ds_nhom_cau_hoi":[
+              {"stt_group_nhom":"1","noi_dung":"Ý thức học tập","tong_diem_toi_da":20,
+               "tong_diem_tu_danh_gia":18,"ds_cau_hoi":[
+                 {"id_cau_hoi":"ch1","so_thu_tu":"1","noi_dung":"Đi học đầy đủ",
+                  "diem_toi_da":10,"diem_tu_danh_gia":9,"diem_cvht":9,"diem_khoa":8,"diem_truong":8,
+                  "ds_diem_cong":["1"],"ds_diem_tru":[]},
+                 {"id_cau_hoi":"ch2","so_thu_tu":"2","noi_dung":"Tham gia hoạt động",
+                  "diem_toi_da":10,"diem_tu_danh_gia":9}
+               ]},
+              {"stt_group_nhom":"2","tong_diem_toi_da":10,"ds_cau_hoi":[
+                 {"id_cau_hoi":"ch3","so_thu_tu":"1","noi_dung":"Kỹ năng mềm",
+                  "diem_toi_da":10,"diem_tu_danh_gia":8}
+              ]}
+            ],
+            "diem_ren_luyen":85,
+            "xep_loai_ren_luyen":"Tốt",
+            "ghi_chu_sv":"Ghi chú cũ",
+            "id_ket_qua_dgrl":"KQ-77",
+            "is_up_load_file_minh_chung":true,
+            "is_ReadOnly":false
+        }"""
+        api.trainingEvaluationHandler = { body ->
+            val req = body.asJsonObject
+            assertEquals("20252", req.get("nhhk").asString)
+            assertEquals("sv01", req.get("ma_sinh_vien").asString)
+            assertTrue(req.get("is_sinh_vien").asBoolean)
+            assertFalse(req.get("is_cvht").asBoolean)
+            assertFalse(req.get("is_can_bo_khoa").asBoolean)
+            ok(evaluationJson)
+        }
+        val semester = Semester("20252", "Học kỳ 2 2025-2026", JsonPrimitive(20252))
+        val evaluation = repository.getTrainingEvaluation(semester, "sv01")!!
+
+        assertEquals(2, evaluation.groups.size)
+        assertEquals("Ý thức học tập", evaluation.groups.first().title)
+        assertEquals("Nhóm 2", evaluation.groups.last().title)
+        assertEquals(85.0, evaluation.diemRenLuyen!!, 0.0)
+        assertEquals("Tốt", evaluation.xepLoaiRenLuyen)
+        assertEquals("Ghi chú cũ", evaluation.ghiChuSv)
+        assertEquals("KQ-77", evaluation.idKetQuaDgrl)
+        assertTrue(evaluation.isUploadFileMinhChung)
+        assertTrue(evaluation.canEditTuDanhGia)
+        assertEquals(9.0, evaluation.groups[0].questions[0].diemTuDanhGia!!, 0.0)
+        assertEquals(listOf("1"), evaluation.groups[0].questions[0].dsDiemCong)
+
+        val saveBody = FeatureJson.buildTrainingSaveBody(
+            evaluation,
+            mapOf("g0-q0" to "7.5", "g0-q1" to "10", "g1-q0" to ""),
+            "Ghi chú mới"
+        )
+        assertEquals("Ghi chú mới", saveBody.get("ghi_chu_sv").asString)
+        assertEquals(85.0, saveBody.get("diem_ren_luyen").asDouble, 0.0)
+        assertEquals("KQ-77", saveBody.get("id_ket_qua_dgrl").asString)
+        val groups = saveBody.getAsJsonArray("ds_nhom_cau_hoi")
+        assertEquals(7.5, groups[0].asJsonObject.getAsJsonArray("ds_cau_hoi")[0]
+            .asJsonObject.get("diem_tu_danh_gia").asDouble, 0.0)
+        assertEquals(10.0, groups[0].asJsonObject.getAsJsonArray("ds_cau_hoi")[1]
+            .asJsonObject.get("diem_tu_danh_gia").asDouble, 0.0)
+        assertEquals(0.0, groups[1].asJsonObject.getAsJsonArray("ds_cau_hoi")[0]
+            .asJsonObject.get("diem_tu_danh_gia").asDouble, 0.0)
+        // Không làm mất các field gốc khác của phiếu.
+        assertEquals("Đi học đầy đủ", groups[0].asJsonObject.getAsJsonArray("ds_cau_hoi")[0]
+            .asJsonObject.get("noi_dung").asString)
+        // Dữ liệu gốc không bị đột biến khi dựng body.
+        assertEquals("Ghi chú cũ", evaluation.ghiChuSv)
+        assertEquals(9.0, evaluation.groups[0].questions[0].diemTuDanhGia!!, 0.0)
+
+        api.saveTrainingEvaluationHandler = { body ->
+            val req = body.asJsonObject
+            assertEquals("Ghi chú mới", req.get("ghi_chu_sv").asString)
+            val updated = JsonParser.parseString(evaluationJson).asJsonObject
+            updated.add("ghi_chu_sv", JsonPrimitive("Ghi chú mới"))
+            jsonSuccess("""{"code":200,"message":"ok","data":$updated}""")
+        }
+        val response = repository.saveTrainingEvaluation(saveBody)
+        assertEquals(200, response.asJsonObject.get("code").asInt)
+        val updated = FeatureJson.parseTrainingEvaluation(response)!!
+        assertEquals("Ghi chú mới", updated.ghiChuSv)
+        assertEquals(1, api.saveTrainingEvaluationRequests.size)
+
+        // Phiếu chỉ xem hoặc ẩn cột điểm tự đánh giá thì không cho sửa.
+        api.trainingEvaluationHandler = {
+            ok("""{"ds_nhom_cau_hoi":[],"is_ReadOnly":true}""")
+        }
+        assertFalse(repository.getTrainingEvaluation(semester, "sv01")!!.canEditTuDanhGia)
+        api.trainingEvaluationHandler = {
+            ok("""{"ds_nhom_cau_hoi":[],"is_ReadOnly":false,
+                "ds_cot_diem_khong_hieu_chinh":[
+                  {"ten_field":"diem_tu_danh_gia","visible":true,"enable":false}
+                ]}""")
+        }
+        assertFalse(repository.getTrainingEvaluation(semester, "sv01")!!.canEditTuDanhGia)
+    }
+
+    @Test
+    fun `getTrainingSemesters accepts flexible list keys and graduation parses both kinds`() = runTest {
+        seedLoggedIn()
+        api.trainingSemestersHandler = { body ->
+            assertEquals("hoc_ky", body.asJsonObject.getAsJsonObject("additional")
+                .getAsJsonArray("ordering")[0].asJsonObject.get("name").asString)
+            ok("""{"ds_hoc_ky":[{"hoc_ky":"20252","ten_hoc_ky":"Học kỳ 2 2025-2026"}]}""")
+        }
+        val trainingSemesters = repository.getTrainingSemesters()
+        assertEquals(listOf("20252"), trainingSemesters.map { it.hocKy })
+        assertEquals("Học kỳ 2 2025-2026", trainingSemesters.single().tenHocKy)
+
+        api.trainingSemestersHandler = {
+            ok("""{"ds_hoc_ky_dgrl":[{"hoc_ky":20261,"ten_hk":"Học kỳ 1 2026-2027"}]}""")
+        }
+        assertEquals(listOf("20261"), repository.getTrainingSemesters().map { it.hocKy })
+
+        api.graduationResultHandler = { body ->
+            val req = body.asJsonObject
+            if (req.get("is_tot_nghiep").asBoolean) {
+                ok(
+                    """{"thong_bao":"<p>Đủ điều kiện</p>","ds_mon_hoc_chua_dat":[
+                         {"ma_mon":"CT101","ten_mon":"Lập trình","so_tin_chi":"3","diem_thi":"3.5",
+                          "hoc_ky":"20252","group_data":"Nhóm A"}],
+                        "ds_ho_so_sinh_vien_con_thieu":[{"ten_ho_so":"Bản sao bằng"},"Giấy khai sinh"],
+                        "ds_ho_so_sinh_vien_da_nop":[{"ten_ho_so":"Thẻ sinh viên"}],
+                        "ds_nhom_tu_chon":[{"ten_nhom":"Tự chọn 1"}],
+                        "diem_dieu_kien":5.5,"tin_chi_dieu_kien":"120","diem_trung_binh":"7.85",
+                        "ket_qua":true,"xep_loai":"Khá","nganh":"Công nghệ thông tin",
+                        "khoa_hoc":"K23","ma_he":"CQ","ten_he":"Chính quy",
+                        "ma_lop":"CNTT-K23","ten_lop":"CNTT K23","ngay_xet":"2026-12-20",
+                        "tin_chi_tong_cong":"132"}"""
+                )
+            } else {
+                ok("""{"thong_bao":"<p>Chưa xét</p>","ds_mon_hoc_chua_dat":[]}""")
+            }
+        }
+        val semester = Semester("20261", "Học kỳ 1 2026-2027", JsonPrimitive(20261))
+        val graduation = repository.getGraduationResult(true)
+        assertTrue(graduation.hasSummary)
+        assertEquals("<p>Đủ điều kiện</p>", graduation.thongBao)
+        assertEquals(1, graduation.monChuaDat.size)
+        val subject = graduation.monChuaDat.single()
+        assertEquals("Lập trình", subject.subjectName)
+        assertEquals("CT101", subject.maMon)
+        assertEquals("3", subject.soTinChi)
+        assertEquals("3.5", subject.diemThi)
+        assertEquals("Nhóm A", subject.groupData)
+        assertEquals(listOf("Bản sao bằng", "Giấy khai sinh"), graduation.hoSoConThieu)
+        assertEquals(listOf("Thẻ sinh viên"), graduation.hoSoDaNop)
+        assertEquals(listOf("Tự chọn 1"), graduation.nhomTuChon)
+        assertEquals(5.5, graduation.diemDieuKien?.toDouble()!!, 0.0)
+        assertEquals(120.0, graduation.tinChiDieuKien!!, 0.0)
+        assertEquals(7.85, graduation.diemTrungBinh!!, 0.0)
+        assertEquals("true", graduation.ketQua)
+        assertEquals("Khá", graduation.xepLoai)
+        assertEquals("Công nghệ thông tin", graduation.nganh)
+        assertEquals("K23", graduation.khoaHoc)
+        assertEquals("Chính quy", graduation.tenHe)
+        assertEquals("CNTT K23", graduation.tenLop)
+        assertEquals("2026-12-20", graduation.ngayXet)
+        assertEquals(132.0, graduation.tinChiTongCong!!, 0.0)
+
+        val pre = repository.getGraduationResult(false)
+        assertFalse(pre.isGraduation)
+        assertFalse(pre.hasSummary)
+        assertEquals("<p>Chưa xét</p>", pre.thongBao)
+        assertEquals(2, api.graduationResultRequests.size)
+        assertFalse(api.graduationResultRequests.last().asJsonObject.get("is_tot_nghiep").asBoolean)
+
+        // code 500 kèm message vẫn đọc được thông báo thay vì ném lỗi.
+        api.graduationResultHandler = {
+            jsonSuccess("""{"code":500,"message":"Chưa có đợt xét tốt nghiệp"}""")
+        }
+        val error = repository.getGraduationResult(true)
+        assertEquals("Chưa có đợt xét tốt nghiệp", error.thongBao)
+        assertFalse(error.hasSummary)
+    }
 }
 
 private suspend inline fun <reified T : Throwable> expectThrowsFeature(block: suspend () -> Unit): T {

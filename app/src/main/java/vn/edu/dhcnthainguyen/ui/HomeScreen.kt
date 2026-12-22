@@ -26,12 +26,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.ExitToApp
+import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.MeetingRoom
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.WorkspacePremium
@@ -66,7 +69,10 @@ enum class HomeTarget {
     GRADES,
     REGISTRATION,
     CERTIFICATES,
-    KTX
+    KTX,
+    ATTENDANCE,
+    TRAINING,
+    GRADUATION
 }
 
 private data class HomeTile(
@@ -84,7 +90,10 @@ private val HOME_SHORTCUTS = listOf(
     HomeTile(HomeTarget.GRADES, "Xem điểm", Icons.Default.Star),
     HomeTile(HomeTarget.REGISTRATION, "Đăng ký môn học", Icons.Default.Assignment),
     HomeTile(HomeTarget.CERTIFICATES, "Giấy chứng nhận", Icons.Default.WorkspacePremium),
-    HomeTile(HomeTarget.KTX, "Ký túc xá", Icons.Default.MeetingRoom)
+    HomeTile(HomeTarget.KTX, "Ký túc xá", Icons.Default.MeetingRoom),
+    HomeTile(HomeTarget.ATTENDANCE, "Điểm danh", Icons.Default.FactCheck),
+    HomeTile(HomeTarget.TRAINING, "Rèn luyện", Icons.Default.EmojiEvents),
+    HomeTile(HomeTarget.GRADUATION, "Tốt nghiệp", Icons.Default.School)
 )
 
 private const val HOME_RECENT_LIMIT = 5
