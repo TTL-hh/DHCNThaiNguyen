@@ -274,9 +274,12 @@ interface PortalApi {
     @POST("mds/w-themdondangkyluutru")
     suspend fun submitKtxRegistration(@Body body: JsonElement): Response<JsonElement>
 
-    /** Danh sách đơn đã đăng ký theo mã đối tượng. */
+    /** Danh sách đơn đã đăng ký theo mã đối tượng (sinh viên): query `MaDTKTX`, body rỗng `""` giống web. */
     @POST("mds/w-locdsdondangkytheomadoituong")
-    suspend fun getKtxRegisteredList(@Body body: JsonElement): Response<JsonElement>
+    suspend fun getKtxRegisteredList(
+        @Query("MaDTKTX") maDtKtx: String,
+        @Body body: JsonElement
+    ): Response<JsonElement>
 
     /** Gia hạn KTX. */
     @POST("mds/w-giahanktx")

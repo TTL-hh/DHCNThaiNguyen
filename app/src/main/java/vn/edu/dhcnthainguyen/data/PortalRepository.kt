@@ -820,7 +820,7 @@ class PortalRepository(
     suspend fun checkKtxRegistration(maSv: String): KtxCheckRegistration =
         FeatureJson.parseKtxCheckRegistration(
             authorizedRawCall(allowNon200 = true) {
-                api.checkKtxRegistration(maSv, emptyJsonObject())
+                api.checkKtxRegistration(maSv, JsonPrimitive(""))
             }
         )
 
@@ -861,7 +861,8 @@ class PortalRepository(
     suspend fun getKtxRegisteredList(maSv: String): List<KtxRegistration> =
         FeatureJson.parseKtxRegisteredList(
             authorizedRawCall(allowNon200 = true) {
-                api.getKtxRegisteredList(jsonObject("ma_sv" to maSv))
+                // Portal nhận mã sinh viên qua query `MaDTKTX` và body là chuỗi rỗng `""`.
+                api.getKtxRegisteredList(maSv, JsonPrimitive(""))
             }
         )
 

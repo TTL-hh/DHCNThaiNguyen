@@ -364,28 +364,49 @@ private fun KtxRegistrationCard(reg: KtxRegistration) {
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Text(
-                text = reg.maDon?.takeIf { it.isNotBlank() } ?: "Đơn đăng ký",
+                text = reg.maDon?.takeIf { it.isNotBlank() }?.let { "Đơn $it" } ?: "Đơn đăng ký",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = colors.onSurface
             )
             Spacer(Modifier.height(8.dp))
-            KeyValueRow(label = "Sinh viên", value = reg.hoTen ?: "--")
-            KeyValueRow(label = "Dãy phòng", value = reg.maDay ?: "--")
-            KeyValueRow(label = "Phòng", value = reg.maPhong ?: "--")
-            if (!reg.tuNgay.isNullOrBlank() || !reg.denNgay.isNullOrBlank()) {
-                KeyValueRow(
-                    label = "Thời gian",
-                    value = "${reg.tuNgay ?: "?"} → ${reg.denNgay ?: "?"}"
-                )
+            reg.hoTen?.takeIf { it.isNotBlank() }?.let {
+                KeyValueRow(label = "Sinh viên", value = it)
             }
-            val statusLabel = when (reg.trangThai) {
+            reg.maSv?.takeIf { it.isNotBlank() }?.let {
+                KeyValueRow(label = "Mã sinh viên", value = it)
+            }
+            KeyValueRow(
+                label = "Dãy phòng",
+                value = reg.maDay?.takeIf { it.isNotBlank() } ?: "--"
+            )
+            KeyValueRow(
+                label = "Phòng",
+                value = reg.maPhong?.takeIf { it.isNotBlank() } ?: "--"
+            )
+            reg.tangPhong?.takeIf { it.isNotBlank() }?.let {
+                KeyValueRow(label = "Tầng", value = it)
+            }
+            if (!reg.tuNgay.isNullOrBlank() || !reg.denNgay.isNullOrBlank()) {
+                val tuNgay = formatIsoDate(reg.tuNgay).ifBlank { "?" }
+                val denNgay = formatIsoDate(reg.denNgay).ifBlank { "?" }
+                KeyValueRow(label = "Thời gian ở", value = "$tuNgay → $denNgay")
+            }
+            reg.ngayDangKy?.takeIf { it.isNotBlank() }?.let {
+                KeyValueRow(label = "Ngày đăng ký", value = formatIsoDate(it))
+            }
+            val statusLabel = reg.trangThaiDon?.takeIf { it.isNotBlank() } ?: when (reg.trangThai) {
                 0 -> "Chờ duyệt"
                 1 -> "Đã duyệt"
                 2 -> "Từ chối"
-                else -> "Không rõ"
+                else -> null
             }
-            KeyValueRow(label = "Trạng thái", value = statusLabel)
+            if (statusLabel != null) {
+                KeyValueRow(label = "Trạng thái", value = statusLabel)
+            }
+            reg.ghiChuHuyDon?.takeIf { it.isNotBlank() }?.let {
+                KeyValueRow(label = "Lý do hủy", value = it)
+            }
         }
     }
 }

@@ -1777,6 +1777,42 @@ class FeatureRepositoryTest {
         assertEquals("Chưa có đợt xét tốt nghiệp", error.thongBao)
         assertFalse(error.hasSummary)
     }
+
+    @Test
+    fun `ktx registered list sends MaDTKTX query with empty body and maps portal fields`() = runTest {
+        seedLoggedIn()
+        api.getKtxRegisteredListHandler = { maSv, body ->
+            assertEquals("K235480106039", maSv)
+            assertTrue(body.isJsonPrimitive && body.asJsonPrimitive.isString && body.asString.isEmpty())
+            ok(
+                """{"ds_don_dang_ky":[{
+                    "id_don_ktx":"15","ma_sv":"K235480106039","ho_ten_dt":"Trần Tùng Lâm",
+                    "ngay_don_ktx":"2026-12-20T09:15:00","tu_ngay_lt":"2026-12-25T00:00:00",
+                    "den_ngay_lt":"2027-06-30T00:00:00","ma_day_ktx":"A","ma_phong_ktx":"A-101",
+                    "tang_phong_ktx":"1","trang_thai_don":"Đã duyệt","ghi_chu_huy_don":null,
+                    "is_hieu_chinh":true}],
+                    "ds_phieu_thu_ktx":[]}"""
+            )
+        }
+        val list = repository.getKtxRegisteredList("K235480106039")
+        val call = api.ktxRegisteredListRequests.single()
+        assertEquals("K235480106039", call.first)
+        assertTrue(call.second.isJsonPrimitive && call.second.asJsonPrimitive.isString)
+        assertEquals("", call.second.asString)
+        val single = list.single()
+        assertEquals("15", single.maDon)
+        assertEquals("K235480106039", single.maSv)
+        assertEquals("Trần Tùng Lâm", single.hoTen)
+        assertEquals("A", single.maDay)
+        assertEquals("A-101", single.maPhong)
+        assertEquals("1", single.tangPhong)
+        assertEquals("2026-12-25T00:00:00", single.tuNgay)
+        assertEquals("2027-06-30T00:00:00", single.denNgay)
+        assertEquals("2026-12-20T09:15:00", single.ngayDangKy)
+        assertEquals("Đã duyệt", single.trangThaiDon)
+        assertNull(single.trangThai)
+        assertTrue(single.isHieuChinh)
+    }
 }
 
 private suspend inline fun <reified T : Throwable> expectThrowsFeature(block: suspend () -> Unit): T {

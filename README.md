@@ -89,10 +89,11 @@ dùng mở màn hình đó lần đầu.
   tải lại điều kiện + danh mục + danh sách; đổi loại GCN sẽ nạp tài liệu hướng dẫn/mẫu đơn (`w-filehuongdangcn`)
   nếu có. Chưa hỗ trợ sửa đăng ký, in GCN, ký số và thanh toán trực tuyến EduBill.
 - **Ký túc xá** (mở từ phím tắt trên Trang chủ): 4 tab trạng thái đăng ký lưu trú, danh sách phòng theo
-  dãy/tầng, chọn phòng và gửi đăng ký, danh sách đã đăng ký. Portal có thêm endpoint gia hạn/xóa nhưng
-  giao diện phiên bản này chưa hỗ trợ. Endpoint: `mds/w-kiemtrasinhviendangluutru`,
-  `mds/w-locthongtindanhmucktx`, `mds/w-locthongtinphongdayphong`, `mds/w-themdondangkyluutru`,
-  `mds/w-locdsdondangkytheomadoituong`.
+  dãy/tầng, chọn phòng và gửi đăng ký, danh sách đã đăng ký (hiển thị mã đơn, sinh viên, dãy/phòng/tầng,
+  thời gian ở, ngày đăng ký, trạng thái đơn, lý do hủy). Portal có thêm endpoint gia hạn/xóa nhưng
+  giao diện phiên bản này chưa hỗ trợ. Endpoint: `mds/w-kiemtrasinhviendangluutru` (query `MaSV`, body
+  `""`), `mds/w-locthongtindanhmucktx`, `mds/w-locthongtinphongdayphong`, `mds/w-themdondangkyluutru`,
+  `mds/w-locdsdondangkytheomadoituong` (query `MaDTKTX=<mã sinh viên>`, body `""`, đọc `ds_don_dang_ky[]`).
 - **Điểm danh** (mở từ phím tắt trên Trang chủ): chọn học kỳ, xem danh sách buổi học đã điểm danh kèm
   trạng thái (Có mặt, Vắng không phép, Vắng có phép, Vào trễ, Về sớm, Chưa điểm danh), ngày học, tiết,
   phòng, giảng viên, ghi chú và thời gian điểm danh. Tên trạng thái lấy từ danh mục
@@ -491,7 +492,7 @@ T:\gradlew.bat assembleDebug
 | Task | Kết quả | Đầu ra |
 |---|---|---|
 | `:app:assembleDebug` | BUILD SUCCESSFUL | `app/build/outputs/apk/debug/app-debug.apk` (~22.2 MB) |
-| `:app:testDebugUnitTest` | BUILD SUCCESSFUL – **107/107 test pass** | `app/build/reports/tests/testDebugUnitTest/index.html` |
+| `:app:testDebugUnitTest` | BUILD SUCCESSFUL – **108/108 test pass** | `app/build/reports/tests/testDebugUnitTest/index.html` |
 | `:app:assembleRelease` | BUILD SUCCESSFUL (R8 + shrink resources + lint vital) | `app/build/outputs/apk/release/app-release-unsigned.apk` (~2.3 MB) |
 
 APK release đang **chưa ký** (dùng để kiểm tra R8). Muốn phát hành, tạo keystore và thêm `signingConfigs`
@@ -501,7 +502,7 @@ release trong `app/build.gradle.kts` hoặc dùng `Build > Generate Signed App B
 
 ## 7. Kiểm thử
 
-107 unit test JUnit 4 (chạy trên JVM, không cần thiết bị) nằm trong `app/src/test/...`:
+108 unit test JUnit 4 (chạy trên JVM, không cần thiết bị) nằm trong `app/src/test/...`:
 
 - **`ModelsTest` (13 test):** parse payload `ds_thong_bao`, thiếu danh sách → rỗng, serialize body lấy
   thông báo / đánh dấu đã đọc với `null`, chọn `displayName` với các fallback `FullName`/`name`/`userName`,
@@ -519,7 +520,7 @@ release trong `app/build.gradle.kts` hoặc dùng `Build > Generate Signed App B
 - **`CalendarReminderTest` (7 test):** đọc khoảng ngày “từ … đến …” (kể cả `từ ngày`), ngày đơn chỉ khi có
   từ khoá hạn chót, bỏ nội dung không có hạn hoặc khoảng ngày bị đảo ngược, bỏ thông báo đã hết hạn, kéo
   ngày bắt đầu về hôm nay, bỏ id đã đồng bộ, và tiêu đề mặc định “Thông báo TNUT”.
-- **`FeatureRepositoryTest` (54 test):** parse học kỳ (số/chuỗi), TKB tuần + buổi học, TKB học kỳ dạng
+- **`FeatureRepositoryTest` (55 test):** parse học kỳ (số/chuỗi), TKB tuần + buổi học, TKB học kỳ dạng
   danh sách phẳng/bọc object, lịch thi + hoàn thi
   + ghi chú, tổng hợp/chi tiết học phí + phiếu báo + ngân hàng, hóa đơn (Viettel/VNPT/DreamSoft/Wintech/MISA)
   và phân trang/tìm kiếm, điểm ở cả 5 chế độ ẩn điểm 0–4, nhóm tổ + môn đã đăng ký, kết quả đăng ký
@@ -529,8 +530,9 @@ release trong `app/build.gradle.kts` hoặc dùng `Build > Generate Signed App B
   nhãn trạng thái + quyền xoá, payload lưu GCN (ngân hàng, học kỳ, tệp, câu trả lời bổ sung), lưu GCN lỗi
   `code 500`/thiếu `ds_XuLyCN`, xoá GCN, tài liệu hướng dẫn GCN; điểm danh (trạng thái, mảng trực tiếp,
   field ẩn, fallback khi API trạng thái lỗi), rèn luyện (nhóm/câu hỏi, quyền sửa theo `is_ReadOnly`/cột ẩn,
-  giữ nguyên payload gốc khi lưu + `ghi_chu_sv`), học kỳ rèn luyện linh hoạt và kết quả tốt nghiệp cả hai
-  tab + `code 500`.
+  giữ nguyên payload gốc khi lưu + `ghi_chu_sv`), học kỳ rèn luyện linh hoạt, kết quả tốt nghiệp cả hai
+  tab + `code 500`, và danh sách KTX đã đăng ký (query `MaDTKTX`, body rỗng `""`, field `id_don_ktx`/
+  `trang_thai_don`/`tu_ngay_lt`…).
 
 Ngoài ra đã kiểm tra trên emulator API 37 với tài khoản TNUT thật: `auth/login` trả HTTP 200 (`access_token`,
 `refresh_token`, `userName: "K235480106039"`, `name: "Trần Tùng Lâm"`, `roles: "SINHVIEN"`, `code: "200"`,

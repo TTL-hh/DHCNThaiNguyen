@@ -774,9 +774,14 @@ data class KtxRegistration(
     val hoTen: String? = null,
     val maDay: String? = null,
     val maPhong: String? = null,
+    val tangPhong: String? = null,
     val tuNgay: String? = null,
     val denNgay: String? = null,
-    val trangThai: Int = 0,
+    val ngayDangKy: String? = null,
+    val trangThai: Int? = null,
+    val trangThaiDon: String? = null,
+    val ghiChuHuyDon: String? = null,
+    val isHieuChinh: Boolean = false,
     val raw: JsonObject = JsonObject()
 )
 
@@ -1684,14 +1689,19 @@ object FeatureJson {
         val data = body.asObjectOrNull()?.obj("data") ?: return emptyList()
         return data.arr("ds_don_dang_ky").map { item ->
             KtxRegistration(
-                maDon = item.firstStr("ma_don", "id"),
-                maSv = item.str("ma_sv"),
-                hoTen = item.firstStr("ho_ten", "ho_ten_dt"),
-                maDay = item.firstStr("ma_day_ktx"),
-                maPhong = item.firstStr("ma_phong_ktx"),
-                tuNgay = item.str("tu_ngay"),
-                denNgay = item.str("den_ngay"),
-                trangThai = item.firstInt("trang_thai") ?: 0,
+                maDon = item.firstStr("id_don_ktx", "ma_don", "id"),
+                maSv = item.firstStr("ma_sv", "ma_sv_dt"),
+                hoTen = item.firstStr("ho_ten_dt", "ho_ten", "ten_sinh_vien"),
+                maDay = item.firstStr("ma_day_ktx", "ma_day"),
+                maPhong = item.firstStr("ma_phong_ktx", "ma_phong"),
+                tangPhong = item.firstStr("tang_phong_ktx", "tang_phong"),
+                tuNgay = item.firstStr("tu_ngay_lt", "tu_ngay"),
+                denNgay = item.firstStr("den_ngay_lt", "den_ngay"),
+                ngayDangKy = item.firstStr("ngay_don_ktx", "ngay_dang_ky"),
+                trangThai = item.firstInt("trang_thai"),
+                trangThaiDon = item.firstStr("trang_thai_don", "trang_thai_text"),
+                ghiChuHuyDon = item.firstStr("ghi_chu_huy_don", "ly_do_huy"),
+                isHieuChinh = item.flag("is_hieu_chinh"),
                 raw = item
             )
         }

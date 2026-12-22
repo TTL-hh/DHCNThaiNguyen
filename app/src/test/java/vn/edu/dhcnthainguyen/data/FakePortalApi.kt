@@ -103,8 +103,8 @@ class FakePortalApi : PortalApi {
         { error("getKtxRooms chưa được cấu hình") }
     var submitKtxRegistrationHandler: suspend (JsonElement) -> Response<JsonElement> =
         { error("submitKtxRegistration chưa được cấu hình") }
-    var getKtxRegisteredListHandler: suspend (JsonElement) -> Response<JsonElement> =
-        { error("getKtxRegisteredList chưa được cấu hình") }
+    var getKtxRegisteredListHandler: suspend (maSv: String, JsonElement) -> Response<JsonElement> =
+        { _, _ -> error("getKtxRegisteredList chưa được cấu hình") }
     var extendKtxHandler: suspend (JsonElement) -> Response<JsonElement> =
         { error("extendKtx chưa được cấu hình") }
     var deleteKtxRegistrationHandler: suspend (JsonElement) -> Response<JsonElement> =
@@ -168,6 +168,7 @@ class FakePortalApi : PortalApi {
     val trainingEvaluationRequests = mutableListOf<JsonElement>()
     val saveTrainingEvaluationRequests = mutableListOf<JsonElement>()
     val graduationResultRequests = mutableListOf<JsonElement>()
+    val ktxRegisteredListRequests = mutableListOf<Pair<String, JsonElement>>()
 
     override suspend fun login(
         grantType: String,
@@ -379,8 +380,13 @@ class FakePortalApi : PortalApi {
     override suspend fun submitKtxRegistration(body: JsonElement): Response<JsonElement> =
         submitKtxRegistrationHandler(body)
 
-    override suspend fun getKtxRegisteredList(body: JsonElement): Response<JsonElement> =
-        getKtxRegisteredListHandler(body)
+    override suspend fun getKtxRegisteredList(
+        maDtKtx: String,
+        body: JsonElement
+    ): Response<JsonElement> {
+        ktxRegisteredListRequests += maDtKtx to body
+        return getKtxRegisteredListHandler(maDtKtx, body)
+    }
 
     override suspend fun extendKtx(body: JsonElement): Response<JsonElement> =
         extendKtxHandler(body)
