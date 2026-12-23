@@ -2512,6 +2512,7 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
         val chuDe = state.chuDe.trim()
         val noiDung = state.noiDung.trim()
         val error = when {
+            state.selectedCategoryId.isNullOrBlank() -> "Hãy chọn phân loại ý kiến."
             chuDe.isEmpty() -> "Hãy nhập chủ đề ý kiến."
             noiDung.isEmpty() -> "Hãy nhập nội dung ý kiến."
             else -> null

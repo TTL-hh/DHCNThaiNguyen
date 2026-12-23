@@ -151,7 +151,8 @@ fun FeedbackScreen(
                         Spacer(Modifier.height(10.dp))
                         Button(
                             onClick = onSubmit,
-                            enabled = !state.submitting && state.chuDe.isNotBlank() && state.noiDung.isNotBlank(),
+                            enabled = !state.submitting && !state.selectedCategoryId.isNullOrBlank() &&
+                                state.chuDe.isNotBlank() && state.noiDung.isNotBlank(),
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(14.dp)
                         ) {
@@ -169,6 +170,11 @@ fun FeedbackScreen(
                             Text(if (state.submitting) "Đang gửi..." else "Gửi ý kiến")
                         }
                     }
+                }
+            }
+            if (state.loaded && state.error != null) {
+                item(key = "refresh_error") {
+                    ErrorBanner(message = state.error)
                 }
             }
 
@@ -337,6 +343,11 @@ fun HealthInsuranceScreen(
                         isError = state.messageIsError,
                         onDismiss = onDismissMessage
                     )
+                }
+            }
+            if (state.loaded && state.error != null) {
+                item(key = "refresh_error") {
+                    ErrorBanner(message = state.error)
                 }
             }
 
@@ -669,6 +680,11 @@ fun StudentProfileScreen(
                     )
                 }
             }
+            if (profile != null && state.error != null) {
+                item(key = "refresh_error") {
+                    ErrorBanner(message = state.error)
+                }
+            }
 
             when {
                 state.loading && profile == null -> {
@@ -912,6 +928,11 @@ private fun SurveyFormsContent(
                 )
             }
         }
+        if (state.loaded && state.error != null) {
+            item(key = "refresh_error") {
+                ErrorBanner(message = state.error)
+            }
+        }
         when {
             state.loading && !state.loaded -> {
                 item(key = "loading") { LoadingBox() }
@@ -1094,6 +1115,11 @@ private fun SurveyDetailContent(
                     isError = state.messageIsError,
                     onDismiss = onDismissMessage
                 )
+            }
+        }
+        if (detail != null && state.error != null) {
+            item(key = "refresh_error") {
+                ErrorBanner(message = state.error)
             }
         }
         when {

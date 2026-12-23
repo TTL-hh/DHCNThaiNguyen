@@ -70441,7 +70441,7 @@ vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$$InternalSyntheticLambda$5$c20a11e1
     public final synthetic int f$7
 vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$CurriculumScreen$1$1:
     public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
-vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$CurriculumScreen$3$1$1$7$1:
+vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$CurriculumScreen$3$1$1$8$1:
     public final void invoke$15()
 vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$CurriculumScreen$lambda$2$0$0$$inlined$itemsIndexed$default$1:
     public final java.lang.Object invoke$32()
@@ -70451,7 +70451,7 @@ vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$CurriculumScreen$lambda$2$0$0$$inli
     public final void invoke$14()
 vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$PrerequisiteScreen$1$1:
     public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
-vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$PrerequisiteScreen$3$1$1$7$1:
+vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$PrerequisiteScreen$3$1$1$8$1:
     public final void invoke$15()
 vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$PrerequisiteScreen$lambda$2$0$0$$inlined$itemsIndexed$default$1:
     public final java.lang.Object invoke$32()
@@ -71329,11 +71329,11 @@ vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$FeedbackScreen$lambda$2$0$0$$inli
     public final void invoke$14()
 vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$HealthInsuranceScreen$1$1:
     public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
-vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$HealthInsuranceScreen$3$1$1$6$1$1$1:
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$HealthInsuranceScreen$3$1$1$7$1$1$1:
     public static vn.edu.dhcnthainguyen.data.HealthInsuranceForm invoke()
-vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$HealthInsuranceScreen$3$1$1$6$1$1:
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$HealthInsuranceScreen$3$1$1$7$1$1:
     public static void invoke$37()
-vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$HealthInsuranceScreen$3$1$1$6$2$1:
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$HealthInsuranceScreen$3$1$1$7$2$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$HealthInsuranceScreen$lambda$2$0$0$$inlined$itemsIndexed$default$1:
     public final java.lang.Object invoke$32()
@@ -71441,7 +71441,7 @@ vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$$InternalSyntheticLambda$5$90b80e7
     public final synthetic int f$8
 vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$PaymentReceiptsScreen$1$1:
     public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
-vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$PaymentReceiptsScreen$3$1$1$5$1$1:
+vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$PaymentReceiptsScreen$3$1$1$6$1$1:
     public static void invoke$38()
 vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$PaymentReceiptsScreen$lambda$2$0$0$$inlined$itemsIndexed$default$1:
     public final java.lang.Object invoke$32()
@@ -71451,7 +71451,7 @@ vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$PaymentReceiptsScreen$lambda$2$0$0
     public final void invoke$14()
 vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$WishRegistrationScreen$1$1:
     public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
-vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$WishRegistrationScreen$3$1$1$7$1$1:
+vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$WishRegistrationScreen$3$1$1$8$1$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$WishRegistrationScreen$lambda$2$0$0$$inlined$itemsIndexed$default$1:
     public final java.lang.Object invoke$32()

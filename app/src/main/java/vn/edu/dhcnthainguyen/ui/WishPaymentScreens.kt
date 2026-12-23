@@ -90,6 +90,11 @@ fun WishRegistrationScreen(
                     )
                 }
             }
+            if (state.loaded && state.error != null) {
+                item(key = "refresh_error") {
+                    ErrorBanner(message = state.error)
+                }
+            }
 
             when {
                 state.loading && !state.loaded -> {
@@ -408,6 +413,11 @@ fun PaymentReceiptsScreen(
                         isError = state.messageIsError,
                         onDismiss = onDismissMessage
                     )
+                }
+            }
+            if (state.loaded && state.error != null) {
+                item(key = "refresh_error") {
+                    ErrorBanner(message = state.error)
                 }
             }
 

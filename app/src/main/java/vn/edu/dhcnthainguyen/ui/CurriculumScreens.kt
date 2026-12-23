@@ -155,6 +155,11 @@ fun CurriculumScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            if (state.data != null && state.error != null) {
+                item(key = "refresh_error") {
+                    ErrorBanner(message = state.error)
+                }
+            }
             item(key = "selector") {
                 CurriculumOptionSelector(
                     label = "Chương trình",
@@ -364,6 +369,11 @@ fun PrerequisiteScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            if (data != null && state.error != null) {
+                item(key = "refresh_error") {
+                    ErrorBanner(message = state.error)
+                }
+            }
             item(key = "selector") {
                 CurriculumOptionSelector(
                     label = "Loại điều kiện",

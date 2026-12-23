@@ -1,70 +1,70 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" tests="64" skipped="0" failures="0" errors="0" timestamp="2026-12-23T09:11:55.988Z" hostname="DESKTOP-VMVPQP8" time="0.353">
+<testsuite name="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" tests="64" skipped="0" failures="0" errors="0" timestamp="2026-12-23T09:21:43.565Z" hostname="DESKTOP-VMVPQP8" time="1.627">
   <properties/>
-  <testcase name="parseSemesters keeps numeric and string hoc_ky types" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.054"/>
-  <testcase name="getGrades setting 2 masks all subjects when evaluating semester is unknown" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.11"/>
-  <testcase name="checkCertificateCondition accepts empty message and reports blocked code 500" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.004"/>
-  <testcase name="parseTuitionSummary prefers semester name and keeps fee label" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.001"/>
-  <testcase name="getCertificateTypes sends filter and parses flags, fee and sorted extra questions" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.005"/>
-  <testcase name="getTrainingSemesters accepts flexible list keys and graduation parses both kinds" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.005"/>
-  <testcase name="feedback categories list sorted by sent date and submit payload" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.004"/>
-  <testcase name="businessError reads code and success flag and normalizeDdMmYyyy validates dates" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.008"/>
-  <testcase name="ktx registered list sends MaDTKTX query with empty body and maps portal fields" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.003"/>
-  <testcase name="getExamSchedule sends midterm flag and parses response" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.003"/>
-  <testcase name="downloadInvoice misa opens meinvoice lookup url without api call" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.002"/>
-  <testcase name="saveCertificateRegistration builds web payload and parses success list" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.005"/>
-  <testcase name="getTuitionSummary and detail call correct endpoints" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.006"/>
-  <testcase name="wish catalog registered save and delete map portal fields and requests" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.006"/>
-  <testcase name="prerequisite types and subjects parse and send selected type" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.003"/>
-  <testcase name="parseInvoices maps items, total and provider flags" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.001"/>
-  <testcase name="getRegistrationData and registered courses parse lists" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.004"/>
-  <testcase name="downloadInvoice viettel raises server description on error code" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.011"/>
-  <testcase name="downloadInvoice wintech opens link or reports error code" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.004"/>
-  <testcase name="getCertificateRegistrations sends filter and parses sorted list with status labels" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.003"/>
-  <testcase name="getAttendance parses statuses, items, hidden fields and sends nhhk" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.005"/>
-  <testcase name="curriculum options and detail parse terms subjects majors and keep raw request value" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.003"/>
-  <testcase name="parseTimetable maps weeks and sessions" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.002"/>
-  <testcase name="training evaluation parses groups and save keeps raw payload with updated values" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.007"/>
-  <testcase name="downloadInvoice dreamsoft decodes Data Html and checks Status" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.004"/>
-  <testcase name="createTuitionPayment overrides phai_thu when custom amount is given" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.003"/>
-  <testcase name="payment receipts parse list and decode base64 pdf for detail and bank print" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.004"/>
-  <testcase name="createTuitionPayment sends single bill with bank and returns url" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.002"/>
-  <testcase name="getBanks parses bank options from data array" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.002"/>
-  <testcase name="getInvoiceSemesters body code 401 returns empty list without refreshing session" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.001"/>
-  <testcase name="parseTuitionDetail maps lines and totals" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.0"/>
-  <testcase name="parseTuitionSummary aggregates totals and flags" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.0"/>
-  <testcase name="getGrades setting 1 unrestricted loads normal grades" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.003"/>
-  <testcase name="parseExams maps main, make-up items and notes" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.001"/>
-  <testcase name="student profile parses rules and save body strips excluded fields and keeps raw types" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.004"/>
-  <testcase name="getTimetableSemester parses flat semester list and keeps weekly compatibility" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.005"/>
-  <testcase name="getCertificateGuide sends ma_gcn and parses file info" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.003"/>
-  <testcase name="createTuitionPayment surfaces http business error message" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.001"/>
-  <testcase name="parseTuitionBills maps bills, ktx bills and edubill flags" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.0"/>
-  <testcase name="survey forms merge targets questions use pagin key and save body starts with empty object" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.005"/>
-  <testcase name="deleteCertificateRegistration sends id and empty body and parses result" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.002"/>
-  <testcase name="feature call with http 412 requests OTP and keeps token" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.002"/>
-  <testcase name="saveCertificateRegistration reports code 500 and missing list without throwing" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.001"/>
-  <testcase name="submitRegistration business failure exposes server message" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.002"/>
-  <testcase name="createTuitionPayment with result false and no url reports server message" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.002"/>
-  <testcase name="feature call refreshes token on http 401 and retries once" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.002"/>
-  <testcase name="parseRegistrationResult handles success, warning and removed ids" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.001"/>
-  <testcase name="getGrades setting 0 loads grades without evaluation checks" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.002"/>
-  <testcase name="delete conditions allow only pending registration with positive id" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.0"/>
-  <testcase name="submitRegistration sends is_checked flag and parses confirm result" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.002"/>
-  <testcase name="feature call with body code 401 refreshes and retries" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.002"/>
-  <testcase name="parseRegisteredCourses maps to_hoc and cancellation flags" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.0"/>
-  <testcase name="downloadInvoice vnpt decodes raw base64 and reports ERR text" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.004"/>
-  <testcase name="parseRegistrationData maps groups, fallbacks and flags" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.001"/>
-  <testcase name="downloadInvoice viettel returns pdf bytes with sanitized file name" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.003"/>
-  <testcase name="health insurance parses form catalog and builds save body" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.006"/>
-  <testcase name="getTimetable sends numeric semester filter and parses weeks" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.003"/>
-  <testcase name="getGrades setting 3 masks only incomplete evaluation subjects by semester and code" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.004"/>
-  <testcase name="getGrades setting 1 restricted blocks without loading grades" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.002"/>
-  <testcase name="parseRegistrationResult handles failure and missing data" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.0"/>
-  <testcase name="feature call business error code surfaces message" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.002"/>
-  <testcase name="getInvoices sends filter, paging and ordering and parses provider" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.003"/>
-  <testcase name="getGrades setting 2 masks only subjects of evaluating semester" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.003"/>
-  <testcase name="getGrades setting 4 masks all subjects and all term summary fields" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.003"/>
+  <testcase name="parseSemesters keeps numeric and string hoc_ky types" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.249"/>
+  <testcase name="getGrades setting 2 masks all subjects when evaluating semester is unknown" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.358"/>
+  <testcase name="checkCertificateCondition accepts empty message and reports blocked code 500" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.013"/>
+  <testcase name="parseTuitionSummary prefers semester name and keeps fee label" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.005"/>
+  <testcase name="getCertificateTypes sends filter and parses flags, fee and sorted extra questions" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.025"/>
+  <testcase name="getTrainingSemesters accepts flexible list keys and graduation parses both kinds" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.026"/>
+  <testcase name="feedback categories list sorted by sent date and submit payload" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.021"/>
+  <testcase name="businessError reads code and success flag and normalizeDdMmYyyy validates dates" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.029"/>
+  <testcase name="ktx registered list sends MaDTKTX query with empty body and maps portal fields" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.012"/>
+  <testcase name="getExamSchedule sends midterm flag and parses response" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.019"/>
+  <testcase name="downloadInvoice misa opens meinvoice lookup url without api call" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.014"/>
+  <testcase name="saveCertificateRegistration builds web payload and parses success list" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.043"/>
+  <testcase name="getTuitionSummary and detail call correct endpoints" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.048"/>
+  <testcase name="wish catalog registered save and delete map portal fields and requests" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.034"/>
+  <testcase name="prerequisite types and subjects parse and send selected type" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.029"/>
+  <testcase name="parseInvoices maps items, total and provider flags" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.003"/>
+  <testcase name="getRegistrationData and registered courses parse lists" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.024"/>
+  <testcase name="downloadInvoice viettel raises server description on error code" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.1"/>
+  <testcase name="downloadInvoice wintech opens link or reports error code" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.016"/>
+  <testcase name="getCertificateRegistrations sends filter and parses sorted list with status labels" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.011"/>
+  <testcase name="getAttendance parses statuses, items, hidden fields and sends nhhk" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.03"/>
+  <testcase name="curriculum options and detail parse terms subjects majors and keep raw request value" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.024"/>
+  <testcase name="parseTimetable maps weeks and sessions" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.007"/>
+  <testcase name="training evaluation parses groups and save keeps raw payload with updated values" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.033"/>
+  <testcase name="downloadInvoice dreamsoft decodes Data Html and checks Status" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.02"/>
+  <testcase name="createTuitionPayment overrides phai_thu when custom amount is given" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.011"/>
+  <testcase name="payment receipts parse list and decode base64 pdf for detail and bank print" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.02"/>
+  <testcase name="createTuitionPayment sends single bill with bank and returns url" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.01"/>
+  <testcase name="getBanks parses bank options from data array" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.01"/>
+  <testcase name="getInvoiceSemesters body code 401 returns empty list without refreshing session" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.008"/>
+  <testcase name="parseTuitionDetail maps lines and totals" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.003"/>
+  <testcase name="parseTuitionSummary aggregates totals and flags" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.001"/>
+  <testcase name="getGrades setting 1 unrestricted loads normal grades" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.009"/>
+  <testcase name="parseExams maps main, make-up items and notes" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.004"/>
+  <testcase name="student profile parses rules and save body strips excluded fields and keeps raw types" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.016"/>
+  <testcase name="getTimetableSemester parses flat semester list and keeps weekly compatibility" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.019"/>
+  <testcase name="getCertificateGuide sends ma_gcn and parses file info" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.008"/>
+  <testcase name="createTuitionPayment surfaces http business error message" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.01"/>
+  <testcase name="parseTuitionBills maps bills, ktx bills and edubill flags" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.001"/>
+  <testcase name="survey forms merge targets questions use pagin key and save body starts with empty object" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.019"/>
+  <testcase name="deleteCertificateRegistration sends id and empty body and parses result" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.009"/>
+  <testcase name="feature call with http 412 requests OTP and keeps token" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.007"/>
+  <testcase name="saveCertificateRegistration reports code 500 and missing list without throwing" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.017"/>
+  <testcase name="submitRegistration business failure exposes server message" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.012"/>
+  <testcase name="createTuitionPayment with result false and no url reports server message" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.008"/>
+  <testcase name="feature call refreshes token on http 401 and retries once" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.011"/>
+  <testcase name="parseRegistrationResult handles success, warning and removed ids" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.003"/>
+  <testcase name="getGrades setting 0 loads grades without evaluation checks" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.013"/>
+  <testcase name="delete conditions allow only pending registration with positive id" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.001"/>
+  <testcase name="submitRegistration sends is_checked flag and parses confirm result" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.017"/>
+  <testcase name="feature call with body code 401 refreshes and retries" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.02"/>
+  <testcase name="parseRegisteredCourses maps to_hoc and cancellation flags" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.003"/>
+  <testcase name="downloadInvoice vnpt decodes raw base64 and reports ERR text" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.023"/>
+  <testcase name="parseRegistrationData maps groups, fallbacks and flags" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.002"/>
+  <testcase name="downloadInvoice viettel returns pdf bytes with sanitized file name" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.009"/>
+  <testcase name="health insurance parses form catalog and builds save body" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.022"/>
+  <testcase name="getTimetable sends numeric semester filter and parses weeks" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.009"/>
+  <testcase name="getGrades setting 3 masks only incomplete evaluation subjects by semester and code" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.01"/>
+  <testcase name="getGrades setting 1 restricted blocks without loading grades" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.012"/>
+  <testcase name="parseRegistrationResult handles failure and missing data" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.001"/>
+  <testcase name="feature call business error code surfaces message" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.008"/>
+  <testcase name="getInvoices sends filter, paging and ordering and parses provider" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.01"/>
+  <testcase name="getGrades setting 2 masks only subjects of evaluating semester" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.009"/>
+  <testcase name="getGrades setting 4 masks all subjects and all term summary fields" classname="vn.edu.dhcnthainguyen.data.FeatureRepositoryTest" time="0.015"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
