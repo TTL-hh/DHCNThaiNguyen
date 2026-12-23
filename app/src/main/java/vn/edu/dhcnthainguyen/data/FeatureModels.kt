@@ -3,6 +3,7 @@
  */
 package vn.edu.dhcnthainguyen.data
 
+import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonPrimitive
@@ -548,6 +549,474 @@ data class RegistrationResult(
 // ---------------------------------------------------------------------------
 // Đăng ký cấp giấy chứng nhận
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Chương trình đào tạo & môn học tiên quyết
+// ---------------------------------------------------------------------------
+
+data class CurriculumOption(
+    val value: String,
+    val label: String,
+    val isDefault: Boolean = false,
+    val rawValue: JsonElement? = null
+) {
+    val requestValue: JsonElement
+        get() = rawValue ?: JsonPrimitive(value)
+}
+
+data class CurriculumSubject(
+    val maMon: String? = null,
+    val tenMon: String? = null,
+    val tenMonEg: String? = null,
+    val maChuyenNganh: String? = null,
+    val monCotLoi: String? = null,
+    val soTinChi: String? = null,
+    val soTinChiHp: String? = null,
+    val monBatBuoc: String? = null,
+    val monDaHoc: String? = null,
+    val raw: JsonObject? = null
+) {
+    val displayName: String
+        get() = tenMon?.takeIf { it.isNotBlank() } ?: maMon?.takeIf { it.isNotBlank() } ?: "Môn học"
+
+    val isRequired: Boolean
+        get() = monBatBuoc?.isNotBlank() == true && monBatBuoc != "0"
+
+    val isStudied: Boolean
+        get() = monDaHoc?.isNotBlank() == true && monDaHoc != "0"
+}
+
+data class CurriculumTerm(
+    val tenHocKy: String? = null,
+    val subjects: List<CurriculumSubject> = emptyList()
+) {
+    val totalCredits: Double
+        get() = subjects.sumOf { it.soTinChi?.toDoubleOrNull() ?: 0.0 }
+}
+
+data class CurriculumData(
+    val title: String? = null,
+    val terms: List<CurriculumTerm> = emptyList(),
+    val majors: List<CurriculumOption> = emptyList()
+) {
+    val totalSubjects: Int get() = terms.sumOf { it.subjects.size }
+    val totalCredits: Double get() = terms.sumOf { it.totalCredits }
+}
+
+data class PrerequisiteSubject(
+    val maMonDangKy: String? = null,
+    val tenMonDangKy: String? = null,
+    val tenMonDangKyEg: String? = null,
+    val maMonYeuCau: String? = null,
+    val tenMonYeuCau: String? = null,
+    val tenMonYeuCauEg: String? = null,
+    val heDaoTao: String? = null,
+    val nganh: String? = null,
+    val khoi: String? = null
+) {
+    val registeredSubject: String
+        get() = tenMonDangKy?.takeIf { it.isNotBlank() }
+            ?: maMonDangKy?.takeIf { it.isNotBlank() }
+            ?: "Môn đăng ký"
+
+    val requiredSubject: String
+        get() = tenMonYeuCau?.takeIf { it.isNotBlank() }
+            ?: maMonYeuCau?.takeIf { it.isNotBlank() }
+            ?: "Môn yêu cầu"
+}
+
+data class PrerequisiteData(
+    val types: List<CurriculumOption> = emptyList(),
+    val selectedType: CurriculumOption? = null,
+    val subjects: List<PrerequisiteSubject> = emptyList(),
+    val total: Int = 0
+)
+
+// ---------------------------------------------------------------------------
+// Đăng ký môn nguyện vọng
+// ---------------------------------------------------------------------------
+
+data class WishSubject(
+    val maMon: String? = null,
+    val tenMon: String? = null,
+    val tenMonEg: String? = null
+) {
+    val displayName: String
+        get() = tenMon?.takeIf { it.isNotBlank() }
+            ?: maMon?.takeIf { it.isNotBlank() }
+            ?: "Môn học"
+
+    val optionLabel: String
+        get() = maMon?.takeIf { it.isNotBlank() }?.let { "$it - $displayName" } ?: displayName
+}
+
+data class WishGroup(
+    val idToHoc: JsonElement? = null,
+    val idToHocText: String = "",
+    val nhomTo: String? = null,
+    val maMon: String? = null,
+    val isCtdt: Boolean = true
+) {
+    val key: String get() = "$idToHocText|${maMon.orEmpty()}|${nhomTo.orEmpty()}"
+
+    val label: String
+        get() = buildList {
+            if (nhomTo?.isNotBlank() == true) add("Nhóm $nhomTo")
+            if (idToHocText.isNotBlank()) add("Tổ $idToHocText")
+            if (!isCtdt) add("Ngoài CTĐT")
+        }.joinToString(" • ").ifBlank { "Nhóm tổ ${idToHocText.ifBlank { "?" }}" }
+}
+
+data class WishCatalog(
+    val isShowTime: Boolean = false,
+    val isBbChonNhomTo: Boolean = false,
+    val timeSlots: List<String> = emptyList(),
+    val subjects: List<WishSubject> = emptyList(),
+    val groups: List<WishGroup> = emptyList()
+) {
+    fun groupsOf(maMon: String?): List<WishGroup> =
+        if (maMon.isNullOrBlank()) emptyList() else groups.filter { it.maMon == maMon }
+}
+
+data class WishRegisteredItem(
+    val idMonNguyenVong: String? = null,
+    val maMon: String? = null,
+    val tenMon: String? = null,
+    val maNhom: String? = null,
+    val toTh: String? = null,
+    val lyDo: String? = null,
+    val ngayYeuCau: String? = null,
+    val trangThaiXl: Int? = null,
+    val tenTrangThaiXl: String? = null,
+    val thu: Int? = null,
+    val tietBd: Int? = null,
+    val hocKy: String? = null,
+    val isChoPhepXoa: Boolean = true
+) {
+    val subjectName: String
+        get() = tenMon?.takeIf { it.isNotBlank() } ?: maMon?.takeIf { it.isNotBlank() } ?: "Môn học"
+
+    val statusLabel: String
+        get() = tenTrangThaiXl?.takeIf { it.isNotBlank() } ?: when (trangThaiXl) {
+            2 -> "Đã duyệt"
+            3 -> "Bị từ chối"
+            else -> "Đang xử lý"
+        }
+}
+
+data class WishRegisteredData(
+    val isTrongThoiGianDangKy: Boolean = false,
+    val isChiDkMh: Boolean = false,
+    val isKiemTraCtdt: Boolean = false,
+    val items: List<WishRegisteredItem> = emptyList()
+)
+
+// ---------------------------------------------------------------------------
+// Các khoản đóng nộp (phiếu nộp tiền)
+// ---------------------------------------------------------------------------
+
+data class PaymentReceipt(
+    val idPhieuBao: String? = null,
+    val hocKy: String? = null,
+    val soChungTu: String? = null,
+    val ngayThuChi: String? = null,
+    val tienPhieuThu: Double? = null,
+    val soPhieuBao: String? = null,
+    val phaiThu: Double? = null
+) {
+    val title: String
+        get() = soPhieuBao?.takeIf { it.isNotBlank() }?.let { "Phiếu báo số $it" }
+            ?: soChungTu?.takeIf { it.isNotBlank() }?.let { "Chứng từ $it" }
+            ?: "Phiếu nộp tiền"
+}
+
+// ---------------------------------------------------------------------------
+// Gửi ý kiến
+// ---------------------------------------------------------------------------
+
+data class FeedbackCategory(
+    val id: String,
+    val name: String
+)
+
+data class FeedbackItem(
+    val id: String? = null,
+    val chuDe: String? = null,
+    val noiDung: String? = null,
+    val noiDungTraLoi: String? = null,
+    val ngayGui: String? = null,
+    val ngayTraLoi: String? = null,
+    val tenNguoiGui: String? = null,
+    val isDaDocUser: Boolean = false
+) {
+    val title: String get() = chuDe?.takeIf { it.isNotBlank() } ?: "Ý kiến"
+}
+
+// ---------------------------------------------------------------------------
+// Bảo hiểm y tế sinh viên
+// ---------------------------------------------------------------------------
+
+data class InsuranceOption(
+    val id: String,
+    val name: String
+)
+
+data class InsuranceMember(
+    val idThongTinGd: String? = null,
+    val idRaw: JsonElement? = null,
+    val soCmnd: String = "",
+    val hoTen: String = "",
+    val ngaySinh: String = "",
+    val phai: Int? = null,
+    val moiQuanHe: String = "",
+    val soBhxh: String = ""
+)
+
+data class HealthInsuranceForm(
+    val maBhyt: String = "",
+    val idBenhVien: String = "",
+    val maHoGd: String = "",
+    val soHoKhau: String = "",
+    val idMucBh: String = "",
+    val members: List<InsuranceMember> = emptyList()
+)
+
+data class HealthInsuranceData(
+    val hospitals: List<InsuranceOption> = emptyList(),
+    val levels: List<InsuranceOption> = emptyList()
+)
+
+data class HealthInsurancePage(
+    val form: HealthInsuranceForm = HealthInsuranceForm(),
+    val hospitals: List<InsuranceOption> = emptyList(),
+    val levels: List<InsuranceOption> = emptyList()
+)
+
+// ---------------------------------------------------------------------------
+// Cập nhật lý lịch sinh viên
+// ---------------------------------------------------------------------------
+
+data class ProfileFieldSpec(
+    val key: String,
+    val label: String,
+    val section: String,
+    val multiline: Boolean = false
+)
+
+val PROFILE_SECTIONS: List<String> = listOf(
+    "Thông tin cá nhân",
+    "Liên lạc",
+    "Gia đình",
+    "Tuyển sinh"
+)
+
+val PROFILE_FIELDS: List<ProfileFieldSpec> = listOf(
+    // Thông tin cá nhân
+    ProfileFieldSpec("dienthoai", "Điện thoại", "Thông tin cá nhân"),
+    ProfileFieldSpec("email_1", "Email 1", "Thông tin cá nhân"),
+    ProfileFieldSpec("email_2", "Email 2", "Thông tin cá nhân"),
+    ProfileFieldSpec("so_cmnd", "Số CMND", "Thông tin cá nhân"),
+    ProfileFieldSpec("ngay_cap", "Ngày cấp CMND", "Thông tin cá nhân"),
+    ProfileFieldSpec("noi_cap", "Nơi cấp CMND", "Thông tin cá nhân"),
+    ProfileFieldSpec("so_cccd", "Số CCCD", "Thông tin cá nhân"),
+    ProfileFieldSpec("ngay_cap_cccd", "Ngày cấp CCCD", "Thông tin cá nhân"),
+    ProfileFieldSpec("noi_cap_cccd", "Nơi cấp CCCD", "Thông tin cá nhân"),
+    ProfileFieldSpec("so_ho_chieu", "Số hộ chiếu", "Thông tin cá nhân"),
+    ProfileFieldSpec("ngay_cap_hc", "Ngày cấp hộ chiếu", "Thông tin cá nhân"),
+    ProfileFieldSpec("ngay_het_han_hc", "Ngày hết hạn hộ chiếu", "Thông tin cá nhân"),
+    ProfileFieldSpec("noi_sinh", "Nơi sinh", "Thông tin cá nhân"),
+    ProfileFieldSpec("que_quan", "Quê quán", "Thông tin cá nhân"),
+    ProfileFieldSpec("id_quoc_tich", "Quốc tịch (mã)", "Thông tin cá nhân"),
+    ProfileFieldSpec("id_dan_toc", "Dân tộc (mã)", "Thông tin cá nhân"),
+    ProfileFieldSpec("id_ton_giao", "Tôn giáo (mã)", "Thông tin cá nhân"),
+    ProfileFieldSpec("loai_khuyet_tat", "Loại khuyết tật", "Thông tin cá nhân"),
+    ProfileFieldSpec("is_doan_vien", "Đoàn viên", "Thông tin cá nhân"),
+    ProfileFieldSpec("ngay_vao_doan", "Ngày vào Đoàn", "Thông tin cá nhân"),
+    ProfileFieldSpec("is_dang_vien", "Đảng viên", "Thông tin cá nhân"),
+    ProfileFieldSpec("ngay_vao_dang", "Ngày vào Đảng", "Thông tin cá nhân"),
+    ProfileFieldSpec("is_khac", "Thông tin khác", "Thông tin cá nhân"),
+    ProfileFieldSpec("is_dt_dv_da_hoc", "Đã học đối tượng/dự vụ", "Thông tin cá nhân"),
+    ProfileFieldSpec("id_ngan_hang", "Ngân hàng (mã)", "Thông tin cá nhân"),
+    ProfileFieldSpec("so_tk", "Số tài khoản", "Thông tin cá nhân"),
+    ProfileFieldSpec("chi_nhanh_nh", "Chi nhánh ngân hàng", "Thông tin cá nhân"),
+    ProfileFieldSpec("so_bhyt", "Số BHYT", "Thông tin cá nhân"),
+    ProfileFieldSpec("noi_dk_kcb", "Nơi đăng ký KCB", "Thông tin cá nhân"),
+    ProfileFieldSpec("id_thanh_pho_kcb", "Tỉnh/thành KCB (mã)", "Thông tin cá nhân"),
+    ProfileFieldSpec("id_quan_huyen_kcb", "Quận/huyện KCB (mã)", "Thông tin cá nhân"),
+    ProfileFieldSpec("id_phuong_xa_kcb", "Phường/xã KCB (mã)", "Thông tin cá nhân"),
+    ProfileFieldSpec("doi_tuong_dcs", "Đối tượng chính sách", "Thông tin cá nhân"),
+    // Liên lạc
+    ProfileFieldSpec("nguoi_lien_lac", "Người liên lạc", "Liên lạc"),
+    ProfileFieldSpec("email_nguoi_ll", "Email người liên lạc", "Liên lạc"),
+    ProfileFieldSpec("dia_chi_lien_lac", "Địa chỉ liên lạc", "Liên lạc", multiline = true),
+    ProfileFieldSpec("id_thanh_pho_ll", "Tỉnh/thành liên lạc (mã)", "Liên lạc"),
+    ProfileFieldSpec("id_quan_huyen_ll", "Quận/huyện liên lạc (mã)", "Liên lạc"),
+    ProfileFieldSpec("id_phuong_xa_ll", "Phường/xã liên lạc (mã)", "Liên lạc"),
+    ProfileFieldSpec("mobile_ll", "Điện thoại người liên lạc", "Liên lạc"),
+    ProfileFieldSpec("loai_cu_tru", "Loại cư trú", "Liên lạc"),
+    ProfileFieldSpec("ten_chu_ho", "Tên chủ hộ", "Liên lạc"),
+    ProfileFieldSpec("dien_thoai_chu_ho", "Điện thoại chủ hộ", "Liên lạc"),
+    ProfileFieldSpec("dia_chi_tam_tru", "Địa chỉ tạm trú", "Liên lạc", multiline = true),
+    ProfileFieldSpec("id_thanh_pho_tt", "Tỉnh/thành tạm trú (mã)", "Liên lạc"),
+    ProfileFieldSpec("id_quan_huyen_tt", "Quận/huyện tạm trú (mã)", "Liên lạc"),
+    ProfileFieldSpec("id_phuong_xa_tt", "Phường/xã tạm trú (mã)", "Liên lạc"),
+    ProfileFieldSpec("phong_ktx", "Phòng KTX", "Liên lạc"),
+    ProfileFieldSpec("ngay_ngoai_tru", "Ngày ngoại trú", "Liên lạc"),
+    // Gia đình
+    ProfileFieldSpec("ho_khau_thuong_tru_gd", "Hộ khẩu thường trú gia đình", "Gia đình", multiline = true),
+    ProfileFieldSpec("dien_thoai_gd", "Điện thoại gia đình", "Gia đình"),
+    ProfileFieldSpec("id_thanh_pho_gd", "Tỉnh/thành gia đình (mã)", "Gia đình"),
+    ProfileFieldSpec("id_quan_huyen_gd", "Quận/huyện gia đình (mã)", "Gia đình"),
+    ProfileFieldSpec("id_phuong_xa_gd", "Phường/xã gia đình (mã)", "Gia đình"),
+    ProfileFieldSpec("ten_giam_ho_gd", "Tên giám hộ", "Gia đình"),
+    ProfileFieldSpec("nam_sinh_giam_ho_gd", "Năm sinh giám hộ", "Gia đình"),
+    ProfileFieldSpec("nghe_giam_ho_gd", "Nghề nghiệp giám hộ", "Gia đình"),
+    ProfileFieldSpec("quan_he_voi_sinh_vien", "Quan hệ với sinh viên", "Gia đình"),
+    ProfileFieldSpec("sdt_lien_he", "Số điện thoại liên hệ", "Gia đình"),
+    ProfileFieldSpec("email_lien_he", "Email liên hệ", "Gia đình"),
+    ProfileFieldSpec("ten_cha", "Họ tên cha", "Gia đình"),
+    ProfileFieldSpec("nam_sinh_cha", "Năm sinh cha", "Gia đình"),
+    ProfileFieldSpec("is_mat_cha", "Cha đã mất", "Gia đình"),
+    ProfileFieldSpec("dien_thoai_cha", "Điện thoại cha", "Gia đình"),
+    ProfileFieldSpec("nghe_cha", "Nghề nghiệp cha", "Gia đình"),
+    ProfileFieldSpec("ten_me", "Họ tên mẹ", "Gia đình"),
+    ProfileFieldSpec("nam_sinh_me", "Năm sinh mẹ", "Gia đình"),
+    ProfileFieldSpec("is_mat_me", "Mẹ đã mất", "Gia đình"),
+    ProfileFieldSpec("dien_thoai_me", "Điện thoại mẹ", "Gia đình"),
+    ProfileFieldSpec("nghe_me", "Nghề nghiệp mẹ", "Gia đình"),
+    ProfileFieldSpec("so_anh_em", "Số anh chị em", "Gia đình"),
+    ProfileFieldSpec("da_co_nghe", "Đã có nghề", "Gia đình"),
+    ProfileFieldSpec("dang_hoc", "Đang học", "Gia đình"),
+    ProfileFieldSpec("thanh_phan_gd", "Thành phần gia đình", "Gia đình"),
+    ProfileFieldSpec("mo_ta_thanh_phan_gd", "Mô tả thành phần gia đình", "Gia đình", multiline = true),
+    ProfileFieldSpec("ds_anh_chi_em", "Danh sách anh chị em", "Gia đình", multiline = true),
+    ProfileFieldSpec("dieu_kien_kinh_te", "Điều kiện kinh tế", "Gia đình"),
+    ProfileFieldSpec("dia_chi_cha", "Địa chỉ cha", "Gia đình", multiline = true),
+    ProfileFieldSpec("email_cha", "Email cha", "Gia đình"),
+    ProfileFieldSpec("dia_chi_me", "Địa chỉ mẹ", "Gia đình", multiline = true),
+    ProfileFieldSpec("email_me", "Email mẹ", "Gia đình"),
+    ProfileFieldSpec("ten_chu_ho_hk", "Tên chủ hộ hộ khẩu", "Gia đình"),
+    // Tuyển sinh
+    ProfileFieldSpec("nam_tot_nghiep", "Năm tốt nghiệp THPT", "Tuyển sinh"),
+    ProfileFieldSpec("so_bao_danh", "Số báo danh", "Tuyển sinh"),
+    ProfileFieldSpec("nganh_thi", "Ngành thi", "Tuyển sinh"),
+    ProfileFieldSpec("ten_truong_12", "Trường THPT", "Tuyển sinh"),
+    ProfileFieldSpec("ten_tinh_truong_12", "Tỉnh trường THPT", "Tuyển sinh"),
+    ProfileFieldSpec("khoi_thi", "Khối thi", "Tuyển sinh"),
+    ProfileFieldSpec("khu_vuc", "Khu vực", "Tuyển sinh"),
+    ProfileFieldSpec("doi_tuong", "Đối tượng", "Tuyển sinh"),
+    ProfileFieldSpec("gc_kt_kl", "Ghi chú kiểm tra/kết luận", "Tuyển sinh"),
+    ProfileFieldSpec("TEN_PHUONG_THUC", "Tên phương thức", "Tuyển sinh"),
+    ProfileFieldSpec("DOT_TS", "Đợt tuyển sinh", "Tuyển sinh"),
+    ProfileFieldSpec("diem1", "Điểm 1", "Tuyển sinh"),
+    ProfileFieldSpec("diem2", "Điểm 2", "Tuyển sinh"),
+    ProfileFieldSpec("diem3", "Điểm 3", "Tuyển sinh"),
+    ProfileFieldSpec("diem_tc", "Điểm trung bình chung", "Tuyển sinh"),
+    ProfileFieldSpec("ngay_nhap_hoc", "Ngày nhập học", "Tuyển sinh")
+)
+
+data class StudentProfile(
+    val maSinhVien: String? = null,
+    val fields: Map<String, String> = emptyMap(),
+    val rawFields: Map<String, JsonElement> = emptyMap(),
+    val isInPeriod: Boolean = true,
+    val notice: String? = null,
+    val isNhapHoc: Boolean = false,
+    val thongTinNhapHoc: JsonElement? = null,
+    val image: String? = null,
+    val imageCCCD: String? = null,
+    val soTienChuyenKhoan: Double? = null,
+    val readOnlyFields: Set<String> = emptySet(),
+    val requiredFields: Set<String> = emptySet(),
+    val hiddenFields: Set<String> = emptySet(),
+    val lockedWhenFilledFields: Set<String> = emptySet(),
+    val notes: Map<String, String> = emptyMap()
+)
+
+// ---------------------------------------------------------------------------
+// Khảo sát đánh giá
+// ---------------------------------------------------------------------------
+
+data class SurveyTarget(
+    val idDsDoiTuong: String? = null,
+    val maDoiTuong: String? = null,
+    val tenDoiTuong: String? = null,
+    val tenBoSung: String? = null,
+    val ngayBatDau: String? = null,
+    val ngayKetThuc: String? = null,
+    val isTraLoi: Boolean = false,
+    val isTuChon: Boolean = false,
+    val ghiChu: String? = null,
+    val hocKy: String? = null
+) {
+    val displayName: String
+        get() = listOfNotNull(
+            tenDoiTuong?.takeIf { it.isNotBlank() },
+            tenBoSung?.takeIf { it.isNotBlank() }
+        ).joinToString(" - ").ifBlank { maDoiTuong?.takeIf { it.isNotBlank() } ?: "Đối tượng đánh giá" }
+}
+
+data class SurveyForm(
+    val idFormDanhGia: String? = null,
+    val maFormDanhGia: String? = null,
+    val tenFormDanhGia: String? = null,
+    val targets: List<SurveyTarget> = emptyList()
+) {
+    val title: String
+        get() = tenFormDanhGia?.takeIf { it.isNotBlank() } ?: maFormDanhGia?.takeIf { it.isNotBlank() } ?: "Phiếu khảo sát"
+}
+
+data class SurveyChoice(
+    val value: String,
+    val label: String
+)
+
+data class SurveyQuestion(
+    val thuTuCauHoi: String? = null,
+    val thuTuForm: String? = null,
+    val noiDung: String? = null,
+    val noiDungEg: String? = null,
+    val ghiChu: String? = null,
+    val isHienThi: Boolean = true,
+    val isBatBuoc: Boolean = false,
+    val isYKienKhac: Boolean = false,
+    val kieuTraLoi: Int? = null,
+    val choices: List<SurveyChoice> = emptyList(),
+    val answer: String = "",
+    val answerOther: String = "",
+    val hasTraLoi: Boolean = false,
+    val rawIndex: Int = 0
+) {
+    val questionText: String
+        get() = noiDung?.takeIf { it.isNotBlank() } ?: "Câu hỏi ${rawIndex + 1}"
+}
+
+data class SurveyGroup(
+    val key: String = "",
+    val tenNhom: String? = null,
+    val noiDungNhom: String? = null,
+    val ghiChu: String? = null,
+    val kieuKiemTra: Int? = null,
+    val allowOther: Boolean = false,
+    val choices: List<SurveyChoice> = emptyList(),
+    val questions: List<SurveyQuestion> = emptyList()
+) {
+    val title: String
+        get() = tenNhom?.takeIf { it.isNotBlank() }
+            ?: noiDungNhom?.takeIf { it.isNotBlank() }
+            ?: "Nhóm câu hỏi"
+}
+
+data class SurveyDetail(
+    val groups: List<SurveyGroup> = emptyList(),
+    val isTraLoiHet: Boolean = false,
+    val isDiemDanhGia: Boolean = false,
+    val dapVienId: String? = null,
+    val dapVienName: String? = null,
+    val doiTuongName: String? = null
+) {
+    val questionCount: Int get() = groups.sumOf { it.questions.count { q -> q.isHienThi } }
+}
 
 data class CertificateCondition(
     val allowed: Boolean,
@@ -1640,6 +2109,102 @@ object FeatureJson {
         )
     }
 
+    // ------------------------- Chương trình đào tạo -------------------------
+
+    fun parseCurriculumOptions(body: JsonElement?): List<CurriculumOption> {
+        val items = when {
+            body?.isJsonArray == true -> body.asJsonArray.mapNotNull { it.asObjectOrNull() }
+            else -> {
+                val root = body.asObjectOrNull()
+                root?.arr("data").orEmpty().ifEmpty { root?.arr("ds_chuong_trinh_dao_tao").orEmpty() }
+            }
+        }
+        return items.mapNotNull { item ->
+            val value = item.firstStr("gia_tri", "ma_chuong_trinh", "ma_ctdt", "id")
+                ?: return@mapNotNull null
+            CurriculumOption(
+                value = value,
+                label = item.firstStr("mieu_ta", "ten_chuong_trinh", "ten_ctdt", "ten")
+                    ?: "Chương trình $value",
+                isDefault = item.flag("is_mac_dinh"),
+                rawValue = item.get("gia_tri")?.takeUnless { it.isJsonNull }
+            )
+        }
+    }
+
+    fun parseCurriculum(body: JsonElement?): CurriculumData {
+        val data = body.asObjectOrNull()?.obj("data") ?: return CurriculumData()
+        val termsRaw = data.arr("ds_CTDT_hocky").ifEmpty { data.arr("ds_CTDT_hocky_n2") }
+        val terms = termsRaw.map { term ->
+            CurriculumTerm(
+                tenHocKy = term.firstStr("ten_hoc_ky", "ten_hk", "hoc_ky"),
+                subjects = term.arr("ds_CTDT_mon_hoc").map { subject ->
+                    CurriculumSubject(
+                        maMon = subject.firstStr("ma_mon", "ma_mon_hoc"),
+                        tenMon = subject.firstStr("ten_mon", "ten_mon_hoc"),
+                        tenMonEg = subject.firstStr("ten_mon_eg", "ten_mon_hoc_eg"),
+                        maChuyenNganh = subject.firstStr("ma_chnganh", "ma_chuyen_nganh"),
+                        monCotLoi = subject.firstStr("mon_cot_loi"),
+                        soTinChi = subject.firstStr("so_tin_chi", "so_tc"),
+                        soTinChiHp = subject.firstStr("so_tin_chi_hp"),
+                        monBatBuoc = subject.firstStr("mon_bat_buoc"),
+                        monDaHoc = subject.firstStr("mon_da_hoc"),
+                        raw = subject
+                    )
+                }
+            )
+        }
+        val majors = data.arr("ds_nganh_sinh_vien").mapNotNull { item ->
+            val value = item.firstStr("ma_nganh", "ma_chuyen_nganh") ?: return@mapNotNull null
+            CurriculumOption(
+                value = value,
+                label = item.firstStr("ten_nganh", "ten_chuyen_nganh") ?: value
+            )
+        }
+        return CurriculumData(
+            title = data.firstStr("ten_chuong_trinh", "ten_ctdt", "ten_nganh"),
+            terms = terms,
+            majors = majors
+        )
+    }
+
+    fun parsePrerequisiteTypes(body: JsonElement?): List<CurriculumOption> {
+        val items = when {
+            body?.isJsonArray == true -> body.asJsonArray.mapNotNull { it.asObjectOrNull() }
+            else -> body.asObjectOrNull()?.arr("data").orEmpty()
+        }
+        return items.mapNotNull { item ->
+            val value = item.firstStr("gia_tri", "ma_loai", "id") ?: return@mapNotNull null
+            CurriculumOption(
+                value = value,
+                label = item.firstStr("mieu_ta", "ten_loai", "ten") ?: "Loại $value",
+                isDefault = item.flag("is_mac_dinh"),
+                rawValue = item.get("gia_tri")?.takeUnless { it.isJsonNull }
+            )
+        }
+    }
+
+    fun parsePrerequisites(body: JsonElement?): PrerequisiteData {
+        val data = body.asObjectOrNull()?.obj("data") ?: return PrerequisiteData()
+        val subjects = data.arr("ds_mon_tien_quyet").map { item ->
+            PrerequisiteSubject(
+                maMonDangKy = item.firstStr("ma_mon_dang_ky"),
+                tenMonDangKy = item.firstStr("ten_mon_dang_ky"),
+                tenMonDangKyEg = item.firstStr("ten_mon_dang_ky_eg"),
+                maMonYeuCau = item.firstStr("ma_mon_yeu_cau"),
+                tenMonYeuCau = item.firstStr("ten_mon_yeu_cau"),
+                tenMonYeuCauEg = item.firstStr("ten_mon_yeu_cau_eg"),
+                heDaoTao = item.firstStr("he_dao_tao"),
+                nganh = item.firstStr("nganh"),
+                khoi = item.firstStr("khoi")
+            )
+        }
+        return PrerequisiteData(
+            subjects = subjects,
+            total = data.firstInt("total_items") ?: subjects.size
+        )
+    }
+
     // ------------------------- Ký túc xá -------------------------
 
     fun parseKtxCheckRegistration(body: JsonElement?): KtxCheckRegistration {
@@ -1977,6 +2542,503 @@ object FeatureJson {
             ngayXet = data.firstStr("ngay_xet"),
             tinChiTongCong = data.firstDouble("tin_chi_tong_cong")
         )
+    }
+
+    // ------------------------- Đăng ký môn nguyện vọng -------------------------
+
+    fun parseWishCatalog(body: JsonElement?): WishCatalog {
+        val root = body.asObjectOrNull() ?: return WishCatalog()
+        val data = root.obj("data")
+        val subjects = data?.arr("ds_mon_hoc").orEmpty().mapNotNull { item ->
+            val maMon = item.firstStr("ma_mon", "ma_mon_hoc", "ma") ?: return@mapNotNull null
+            WishSubject(
+                maMon = maMon,
+                tenMon = item.firstStr("ten", "ten_mon", "ten_mon_hoc"),
+                tenMonEg = item.firstStr("ten_eg", "ten_mon_eg")
+            )
+        }.sortedBy { it.tenMon.orEmpty().lowercase() }
+        val groups = data?.arr("ds_nhom_to").orEmpty().mapNotNull { item ->
+            val idEl = item.get("id_to_hoc")?.takeUnless { it.isJsonNull }
+            val idText = idEl?.primitiveText()?.trim().orEmpty()
+            val maMon = item.firstStr("ma_mon", "ma_mon_hoc")
+            if (idText.isEmpty() && maMon == null) return@mapNotNull null
+            WishGroup(
+                idToHoc = idEl,
+                idToHocText = idText,
+                nhomTo = item.firstStr("nhom_to"),
+                maMon = maMon,
+                isCtdt = item.flag("is_ctdt", true)
+            )
+        }
+        val timeSlots = root.rawArr("danh_sach_tiet_hoc").mapNotNull { el ->
+            when {
+                el.isJsonPrimitive -> el.asJsonPrimitive.asString.trim().takeIf { it.isNotEmpty() }
+                el.isJsonObject -> {
+                    val obj = el.asJsonObject
+                    obj.firstStr("ten", "mo_ta", "ten_ca", "ca")
+                        ?: listOfNotNull(
+                            obj.firstStr("thu")?.let { "Thứ $it" },
+                            obj.firstStr("tiet_bd", "tiet_bat_dau")?.let { "Tiết $it" }
+                        ).takeIf { it.isNotEmpty() }?.joinToString(" - ")
+                }
+                else -> null
+            }
+        }
+        return WishCatalog(
+            isShowTime = root.flag("is_show_thoi_gian"),
+            isBbChonNhomTo = root.flag("is_bb_chon_nhomto"),
+            timeSlots = timeSlots,
+            subjects = subjects,
+            groups = groups
+        )
+    }
+
+    fun parseWishRegistered(body: JsonElement?): WishRegisteredData {
+        val root = body.asObjectOrNull() ?: return WishRegisteredData()
+        val data = root.obj("data")
+        val items = data?.arr("ds_mon_nguyen_vong_dk").orEmpty().map { item ->
+            val hasDeleteFlag = item.has("is_cho_phep_xoa") && !item.get("is_cho_phep_xoa").isJsonNull
+            WishRegisteredItem(
+                idMonNguyenVong = item.firstStr("id_mon_nguyen_vong"),
+                maMon = item.firstStr("ma_mon_hoc", "ma_mon"),
+                tenMon = item.firstStr("ten_mon_hoc", "ten_mon"),
+                maNhom = item.firstStr("ma_nhom"),
+                toTh = item.firstStr("to_th"),
+                lyDo = item.firstStr("ly_do"),
+                ngayYeuCau = item.firstStr("ngay_yeu_cau"),
+                trangThaiXl = item.firstInt("trang_thai_xl"),
+                tenTrangThaiXl = item.firstStr("ten_trang_thai_xl"),
+                thu = item.firstInt("thu"),
+                tietBd = item.firstInt("tiet_bd"),
+                hocKy = item.firstStr("hoc_ky"),
+                isChoPhepXoa = if (hasDeleteFlag) item.flag("is_cho_phep_xoa") else true
+            )
+        }
+        return WishRegisteredData(
+            isTrongThoiGianDangKy = data?.flag("is_trong_thoi_gian_dang_ky") ?: false,
+            isChiDkMh = data?.flag("is_chi_dk_mh") ?: false,
+            isKiemTraCtdt = data?.flag("is_kiem_tra_ctdt") ?: false,
+            items = items
+        )
+    }
+
+    // ------------------------- Phiếu nộp tiền -------------------------
+
+    fun parsePaymentReceipts(body: JsonElement?): List<PaymentReceipt> {
+        val root = body.asObjectOrNull() ?: return emptyList()
+        val items = root.obj("data")?.arr("ds_phieu_nop_tien")
+            ?: root.arr("ds_phieu_nop_tien")
+        return items.map { item ->
+            PaymentReceipt(
+                idPhieuBao = item.firstStr("id_phieu_bao", "id"),
+                hocKy = item.firstStr("hoc_ky"),
+                soChungTu = item.firstStr("so_chung_tu"),
+                ngayThuChi = item.firstStr("ngay_thu_chi"),
+                tienPhieuThu = item.firstDouble("tien_phieu_thu"),
+                soPhieuBao = item.firstStr("so_phieu_bao"),
+                phaiThu = item.firstDouble("phai_thu")
+            )
+        }
+    }
+
+    /** Lấy PDF base64 từ response in phiếu nộp tiền. */
+    fun parsePdfBase64(body: JsonElement?): ByteArray? {
+        val root = body.asObjectOrNull() ?: return null
+        val data = root.get("data") ?: return null
+        val text = when {
+            data.isJsonPrimitive -> data.asJsonPrimitive.asString
+            data.isJsonObject -> data.asJsonObject.firstStr("file", "base64", "data", "content")
+            else -> null
+        }?.trim().orEmpty()
+        if (text.isEmpty()) return null
+        return decodeBase64Pdf(stripBase64Prefix(text).orEmpty())
+    }
+
+    // ------------------------- Gửi ý kiến -------------------------
+
+    fun parseFeedbackCategories(body: JsonElement?): List<FeedbackCategory> {
+        val root = body.asObjectOrNull() ?: return emptyList()
+        val items = root.obj("data")?.arr("ds_phan_loai") ?: root.arr("ds_phan_loai")
+        return items.mapNotNull { item ->
+            val id = item.firstStr("id") ?: return@mapNotNull null
+            FeedbackCategory(
+                id = id,
+                name = item.firstStr("ten_phan_loai", "ten") ?: "Phân loại $id"
+            )
+        }
+    }
+
+    fun parseFeedbackList(body: JsonElement?): List<FeedbackItem> {
+        val root = body.asObjectOrNull() ?: return emptyList()
+        val items = root.obj("data")?.arr("ds_y_kien") ?: root.arr("ds_y_kien")
+        return items.map { item ->
+            FeedbackItem(
+                id = item.firstStr("id"),
+                chuDe = item.firstStr("chu_de"),
+                noiDung = item.firstStr("noi_dung"),
+                noiDungTraLoi = item.firstStr("noi_dung_tra_loi"),
+                ngayGui = item.firstStr("ngay_gui"),
+                ngayTraLoi = item.firstStr("ngay_tra_loi"),
+                tenNguoiGui = item.firstStr("ten_nguoi_gui"),
+                isDaDocUser = item.flag("is_da_doc_user")
+            )
+        }.sortedByDescending { it.ngayGui.orEmpty() }
+    }
+
+    // ------------------------- BHYT sinh viên -------------------------
+
+    fun parseHealthInsurance(body: JsonElement?, categoriesBody: JsonElement?): HealthInsurancePage {
+        val root = body.asObjectOrNull()
+        val dataEl = root?.get("data")
+        val data = when {
+            dataEl == null || dataEl.isJsonNull -> null
+            dataEl.isJsonObject -> dataEl.asJsonObject
+            dataEl.isJsonArray -> dataEl.asJsonArray.firstOrNull { it.isJsonObject }?.asJsonObject
+            else -> null
+        }
+        val form = if (data == null) {
+            HealthInsuranceForm()
+        } else {
+            val members = data.arr("ds_thong_tin_gd").map { item ->
+                InsuranceMember(
+                    idThongTinGd = item.firstStr("id_thong_tin_gd"),
+                    idRaw = item.get("id_thong_tin_gd")?.takeUnless { it.isJsonNull },
+                    soCmnd = item.firstStr("so_cmnd").orEmpty(),
+                    hoTen = item.firstStr("ho_ten").orEmpty(),
+                    ngaySinh = item.firstStr("ngay_sinh").orEmpty(),
+                    phai = item.firstInt("phai"),
+                    moiQuanHe = item.firstStr("moi_quan_he").orEmpty(),
+                    soBhxh = item.firstStr("so_bhxh").orEmpty()
+                )
+            }
+            HealthInsuranceForm(
+                maBhyt = data.firstStr("ma_bhyt").orEmpty(),
+                idBenhVien = data.firstStr("id_benh_vien").orEmpty().let { if (it == "0") "" else it },
+                maHoGd = data.firstStr("ma_ho_gd").orEmpty(),
+                soHoKhau = data.firstStr("so_ho_khau").orEmpty(),
+                idMucBh = data.firstStr("id_muc_bh").orEmpty().let { if (it == "0") "" else it },
+                members = members
+            )
+        }
+        val catRoot = categoriesBody.asObjectOrNull()
+        val catData = catRoot?.obj("data")
+        val hospitals = catData?.arr("ds_benh_vien").orEmpty().mapNotNull { item ->
+            val id = item.firstStr("id_benh_vien", "id") ?: return@mapNotNull null
+            InsuranceOption(id, item.firstStr("ten_benh_vien", "ten") ?: id)
+        }
+        val levels = catData?.arr("ds_muc_bh").orEmpty().mapNotNull { item ->
+            val id = item.firstStr("id_muc_bh", "id") ?: return@mapNotNull null
+            InsuranceOption(id, item.firstStr("ten_muc_bh", "ten") ?: id)
+        }
+        return HealthInsurancePage(form = form, hospitals = hospitals, levels = levels)
+    }
+
+    fun buildHealthInsuranceSaveBody(form: HealthInsuranceForm): JsonObject {
+        val members = JsonArray()
+        form.members.forEach { member ->
+            val cmnd = member.soCmnd.trim()
+            val hoTen = member.hoTen.trim()
+            if (cmnd.isEmpty() || hoTen.isEmpty()) return@forEach
+            val obj = JsonObject()
+            val idEl = member.idRaw?.takeUnless { it.isJsonNull }
+                ?: JsonPrimitive(member.idThongTinGd.orEmpty())
+            obj.add("id_thong_tin_gd", idEl)
+            obj.addProperty("so_cmnd", cmnd)
+            obj.addProperty("ho_ten", hoTen)
+            obj.addProperty("ngay_sinh", member.ngaySinh.trim())
+            if (member.phai != null) obj.addProperty("phai", member.phai) else obj.add("phai", com.google.gson.JsonNull.INSTANCE)
+            obj.addProperty("moi_quan_he", member.moiQuanHe.trim())
+            obj.addProperty("so_bhxh", member.soBhxh.trim())
+            members.add(obj)
+        }
+        return jsonObject(
+            "ma_bhyt" to form.maBhyt.trim(),
+            "id_benh_vien" to form.idBenhVien.trim(),
+            "ma_ho_gd" to form.maHoGd.trim(),
+            "so_ho_khau" to form.soHoKhau.trim(),
+            "id_muc_bh" to form.idMucBh.trim(),
+            "ds_thong_tin_gd" to members
+        )
+    }
+
+    // ------------------------- Lý lịch sinh viên -------------------------
+
+    fun parseStudentProfile(body: JsonElement?): StudentProfile {
+        val root = body.asObjectOrNull()
+        val data = root?.obj("data") ?: return StudentProfile()
+        val sv = data.obj("thong_tin_sinh_vien") ?: return StudentProfile()
+
+        val fields = LinkedHashMap<String, String>()
+        val rawFields = LinkedHashMap<String, JsonElement>()
+        for (spec in PROFILE_FIELDS) {
+            val el = sv.get(spec.key)
+            if (el != null && !el.isJsonNull) {
+                rawFields[spec.key] = el.deepCopy()
+                fields[spec.key] = jsonText(el).orEmpty()
+            }
+        }
+
+        fun ruleSet(name: String): Set<String> {
+            val result = LinkedHashSet<String>()
+            data.arr(name).forEach { rule ->
+                if (!rule.flag("enable")) {
+                    rule.firstStr("ten_field")?.let { result += it }
+                }
+            }
+            return result
+        }
+
+        val notes = LinkedHashMap<String, String>()
+        data.arr("ds_field_ghi_chu").forEach { rule ->
+            val field = rule.firstStr("ten_field") ?: return@forEach
+            val note = rule.firstStr("GhiChu", "ghi_chu")
+            if (!note.isNullOrBlank()) notes[field] = note
+        }
+
+        val outOfTime = data.flag("is_trong_thoi_gian_nhap_ly_lich", true).not()
+        val notice = data.firstStr("thong_bao_ngoai_thoi_gian")
+        return StudentProfile(
+            maSinhVien = sv.firstStr("ma_sinh_vien", "ma_sv"),
+            fields = fields,
+            rawFields = rawFields,
+            isInPeriod = !outOfTime && notice.isNullOrBlank(),
+            notice = notice,
+            isNhapHoc = data.flag("is_nhap_hoc"),
+            thongTinNhapHoc = data.get("thong_tin_nhap_hoc")?.takeUnless { it.isJsonNull }?.deepCopy(),
+            image = sv.firstStr("image"),
+            imageCCCD = sv.firstStr("imageCCCD"),
+            soTienChuyenKhoan = data.firstDouble("so_tien_da_thanh_toan", "so_tien_chuyen_khoan")
+                ?: sv.firstDouble("so_tien_da_thanh_toan", "so_tien_chuyen_khoan"),
+            readOnlyFields = ruleSet("ds_field_khong_hieu_chinh"),
+            requiredFields = ruleSet("ds_field_bat_buoc"),
+            hiddenFields = ruleSet("ds_field_khong_hien_thi"),
+            lockedWhenFilledFields = ruleSet("ds_field_khong_hieu_chinh_khi_da_luu"),
+            notes = notes
+        )
+    }
+
+    fun buildProfileSaveBody(
+        profile: StudentProfile,
+        values: Map<String, String>,
+        maSinhVien: String?
+    ): JsonObject {
+        val obj = JsonObject()
+        obj.addProperty("is_save_all", true)
+        obj.addProperty("ma_sinh_vien", maSinhVien?.takeIf { it.isNotBlank() } ?: profile.maSinhVien.orEmpty())
+        obj.addProperty("image", stripBase64Prefix(profile.image).orEmpty())
+        obj.addProperty("imageCCCD", stripBase64Prefix(profile.imageCCCD).orEmpty())
+        obj.addProperty("so_tien_chuyen_khoan", profile.soTienChuyenKhoan ?: 0)
+        if (profile.isNhapHoc && profile.thongTinNhapHoc != null) {
+            obj.add("thong_tin_nhap_hoc", profile.thongTinNhapHoc.deepCopy())
+        } else {
+            obj.add("thong_tin_nhap_hoc", com.google.gson.JsonNull.INSTANCE)
+        }
+
+        val booleanKeys = setOf(
+            "is_doan_vien", "is_dang_vien", "is_khac", "is_dt_dv_da_hoc",
+            "is_mat_cha", "is_mat_me", "da_co_nghe", "dang_hoc"
+        )
+        val zeroAsNullKeys = setOf("id_quoc_tich", "id_dan_toc", "id_ton_giao")
+        for (spec in PROFILE_FIELDS) {
+            val key = spec.key
+            // Không gửi mã tỉnh/thành, quận/huyện (chỉ gửi id_phuong_xa_*).
+            if (key.startsWith("id_thanh_pho_") || key.startsWith("id_quan_huyen_")) continue
+            val original = profile.fields[key].orEmpty()
+            val current = values[key] ?: original
+            val raw = profile.rawFields[key]
+            if (key in zeroAsNullKeys && current.trim() in setOf("", "0")) {
+                obj.add(key, com.google.gson.JsonNull.INSTANCE)
+                continue
+            }
+            if (current == original && raw != null) {
+                obj.add(key, raw.deepCopy())
+                continue
+            }
+            var value = current
+            if (key == "ngay_nhap_hoc") {
+                value = formatProfileSubmitDate(value)
+            }
+            val rawPrimitive = raw?.takeIf { it.isJsonPrimitive }?.asJsonPrimitive
+            val lowered = value.trim().lowercase()
+            when {
+                rawPrimitive?.isNumber == true -> {
+                    val number = value.trim().toDoubleOrNull()
+                    if (number != null) obj.addProperty(key, number) else obj.addProperty(key, value)
+                }
+                key in booleanKeys && (rawPrimitive?.isBoolean == true || lowered in setOf("", "true", "false")) -> {
+                    val b = lowered in setOf("true", "1", "có", "co", "yes")
+                    obj.addProperty(key, b)
+                }
+                else -> obj.addProperty(key, value)
+            }
+        }
+        return obj
+    }
+
+    // ------------------------- Khảo sát đánh giá -------------------------
+
+    fun parseSurveyForms(body: JsonElement?): List<SurveyForm> {
+        val root = body.asObjectOrNull() ?: return emptyList()
+        val data = root.obj("data") ?: return emptyList()
+        val rawForms = data.arr("ds_form_danh_gia") + data.arr("ds_form_chon_doi_tuong")
+        val forms = LinkedHashMap<String, SurveyForm>()
+        for (formObj in rawForms) {
+            val idForm = formObj.firstStr("id_form_danh_gia") ?: continue
+            val targets = formObj.arr("ds_doi_tuong").mapNotNull { item ->
+                val idTarget = item.firstStr("id_ds_doi_tuong") ?: return@mapNotNull null
+                SurveyTarget(
+                    idDsDoiTuong = idTarget,
+                    maDoiTuong = item.firstStr("ma_doi_tuong"),
+                    tenDoiTuong = item.firstStr("ten_doi_tuong"),
+                    tenBoSung = item.firstStr("ten_bo_sung"),
+                    ngayBatDau = item.firstStr("ngay_bat_dau"),
+                    ngayKetThuc = item.firstStr("ngay_ket_thuc"),
+                    isTraLoi = item.flag("is_tra_loi"),
+                    isTuChon = item.flag("is_tu_chon"),
+                    ghiChu = item.firstStr("ghi_chu"),
+                    hocKy = item.firstStr("hoc_ky")
+                )
+            }
+            val form = SurveyForm(
+                idFormDanhGia = idForm,
+                maFormDanhGia = formObj.firstStr("ma_form_danh_gia"),
+                tenFormDanhGia = formObj.firstStr("ten_form_danh_gia"),
+                targets = targets
+            )
+            val existing = forms[idForm]
+            forms[idForm] = if (existing == null) {
+                form
+            } else {
+                existing.copy(
+                    targets = (existing.targets + targets).distinctBy { it.idDsDoiTuong to it.isTuChon }
+                )
+            }
+        }
+        return forms.values.toList()
+    }
+
+    fun parseSurveyDetail(body: JsonElement?): SurveyDetail? {
+        val root = body.asObjectOrNull() ?: return null
+        val data = root.obj("data") ?: return null
+        val groups = data.arr("ds_nhom_cau_hoi").mapIndexed { gIndex, groupEl ->
+            val nhom = groupEl.obj("nhom")
+            val thangDo = groupEl.obj("thang_do")
+            val allowOther = thangDo?.flag("is_y_kien_khac") ?: false
+            val scaleChoices = thangDo?.arr("ds_thang_diem").orEmpty().mapNotNull { item ->
+                val value = item.firstStr("gia_tri_thang_diem", "gia_tri") ?: return@mapNotNull null
+                SurveyChoice(
+                    value = value,
+                    label = item.firstStr("mo_ta_thang_diem", "mo_ta_thang_diem_eg") ?: value
+                )
+            }
+            val questions = groupEl.arr("ds_cau_hoi").mapIndexed { qIndex, q ->
+                val mainChoices = q.arr("ds_nhanh_chinh").mapNotNull { item ->
+                    val value = item.firstStr("gia_tri", "ky_hieu") ?: return@mapNotNull null
+                    SurveyChoice(
+                        value = value,
+                        label = item.firstStr("ky_hieu", "gia_tri", "mo_ta") ?: value
+                    )
+                }
+                val traLoi = q.obj("tra_loi")
+                SurveyQuestion(
+                    thuTuCauHoi = q.firstStr("thu_tu_cau_hoi", "thu_tu_cau_hoi_form") ?: (qIndex + 1).toString(),
+                    thuTuForm = q.firstStr("thu_tu_cau_hoi_form"),
+                    noiDung = q.firstStr("noi_dung_cau_hoi"),
+                    noiDungEg = q.firstStr("noi_dung_cau_hoi_eg"),
+                    ghiChu = q.firstStr("ghi_chu_cau_hoi"),
+                    isHienThi = q.flag("is_hien_thi", true),
+                    isBatBuoc = q.flag("is_bat_buoc_tra_loi"),
+                    isYKienKhac = q.flag("is_y_kien_khac") || allowOther,
+                    kieuTraLoi = q.firstInt("kieu_tra_loi"),
+                    choices = mainChoices.ifEmpty { scaleChoices },
+                    answer = traLoi?.str("tra_loi_danh_gia").orEmpty(),
+                    answerOther = traLoi?.str("tra_loi_khac").orEmpty(),
+                    hasTraLoi = traLoi != null,
+                    rawIndex = qIndex
+                )
+            }
+            SurveyGroup(
+                key = "g$gIndex",
+                tenNhom = nhom?.firstStr("ten_nhom"),
+                noiDungNhom = nhom?.firstStr("noi_dung_nhom"),
+                ghiChu = nhom?.firstStr("ghi_chu"),
+                kieuKiemTra = nhom?.firstInt("kieu_kiem_tra"),
+                allowOther = allowOther,
+                choices = scaleChoices,
+                questions = questions
+            )
+        }
+        val ky = data.obj("ky_danh_gia")
+        val dapVien = data.obj("thong_tin_dap_vien")
+        val doiTuong = data.obj("thong_tin_doi_tuong")
+        val dapVienId = dapVien?.firstStr("id_ds_dap_vien", "id_dap_vien")
+            ?: data.firstStr("id_ds_dap_vien", "id_dap_vien")
+        return SurveyDetail(
+            groups = groups,
+            isTraLoiHet = ky?.flag("is_tra_loi_het") ?: false,
+            isDiemDanhGia = ky?.flag("is_diem_danh_gia") ?: false,
+            dapVienId = dapVienId,
+            dapVienName = dapVien?.firstStr("ten_dap_vien", "ma_dap_vien"),
+            doiTuongName = doiTuong?.firstStr("ten_doi_tuong", "ma_doi_tuong")
+        )
+    }
+
+    fun buildSurveySaveBody(
+        formId: String?,
+        targetId: String?,
+        dapVienId: String?,
+        answers: List<Triple<String, String, String>>
+    ): JsonObject {
+        val ds = JsonArray()
+        ds.add(JsonObject())
+        answers.forEach { (thuTu, traLoi, traLoiKhac) ->
+            val item = JsonObject()
+            val number = thuTu.toIntOrNull()
+            if (number != null) item.addProperty("thu_tu_cau_hoi", number)
+            else item.addProperty("thu_tu_cau_hoi", thuTu)
+            item.addProperty("tra_loi_danh_gia", traLoi)
+            item.addProperty("tra_loi_khac", traLoiKhac)
+            ds.add(item)
+        }
+        return jsonObject(
+            "filter" to jsonObject(
+                "is_tieng_anh" to true,
+                "id_form_danh_gia" to formId,
+                "id_ds_doi_tuong" to targetId,
+                "id_ds_dap_vien" to (dapVienId ?: "")
+            ),
+            "ds_tra_loi" to ds
+        )
+    }
+
+    /** Trả về thông báo lỗi nếu response nghiệp vụ báo code khác 200 hoặc success=false. */
+    fun businessError(body: JsonElement?, fallback: String): String? {
+        val root = body.asObjectOrNull() ?: return null
+        val code = root.firstInt("code")
+        if (code != null && code != 200) {
+            return root.firstStr("message", "msg", "error", "errors", "detail") ?: fallback
+        }
+        val success = root.get("success")
+        if (success != null && success.isJsonPrimitive &&
+            success.asJsonPrimitive.isBoolean && !success.asJsonPrimitive.asBoolean
+        ) {
+            return root.firstStr("message", "msg", "error", "errors", "detail") ?: fallback
+        }
+        return null
+    }
+
+    private fun stripBase64Prefix(text: String?): String? =
+        text?.trim()?.takeIf { it.isNotEmpty() }?.let { value ->
+            val index = value.indexOf(";base64,")
+            if (index >= 0) value.substring(index + ";base64,".length) else value
+        }
+
+    private fun formatProfileSubmitDate(raw: String): String {
+        val value = raw.trim()
+        if (value.isEmpty()) return ""
+        val parts = value.split("/")
+        if (parts.size == 3) return "${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}"
+        return value.take(10)
     }
 
     private fun jsonText(el: JsonElement?): String? {

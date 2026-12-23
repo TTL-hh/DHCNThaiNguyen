@@ -2025,8 +2025,6 @@ androidx.compose.animation.core.AnimationSpecKt:
     public static synthetic androidx.compose.animation.core.RepeatableSpec repeatable$default(int,androidx.compose.animation.core.DurationBasedAnimationSpec,androidx.compose.animation.core.RepeatMode,int,java.lang.Object)
     public static final androidx.compose.animation.core.RepeatableSpec repeatable-91I0pcU(int,androidx.compose.animation.core.DurationBasedAnimationSpec,androidx.compose.animation.core.RepeatMode,long)
     public static synthetic androidx.compose.animation.core.RepeatableSpec repeatable-91I0pcU$default(int,androidx.compose.animation.core.DurationBasedAnimationSpec,androidx.compose.animation.core.RepeatMode,long,int,java.lang.Object)
-    public static final androidx.compose.animation.core.SnapSpec snap(int)
-    public static synthetic androidx.compose.animation.core.SnapSpec snap$default(int,int,java.lang.Object)
 androidx.compose.animation.core.AnimationState:
     public static final int $stable
 androidx.compose.animation.core.AnimationStateKt:
@@ -2608,7 +2606,6 @@ androidx.compose.foundation.AbstractClickableNode:
     public static final int $stable
     private androidx.compose.ui.geometry.Offset indirectPointerEventPressPosition
     private final boolean shouldAutoInvalidate
-    protected final kotlin.jvm.functions.Function0 getOnClick()
 androidx.compose.foundation.ActualJvm_jvmAndAndroidKt
 androidx.compose.foundation.AndroidComposeFoundationFlags:
     public static final int $stable
@@ -2925,9 +2922,7 @@ androidx.compose.foundation.RectListNode
 androidx.compose.foundation.ScrollIndicatorState
 androidx.compose.foundation.ScrollKt:
     public static final androidx.compose.ui.Modifier horizontalScroll(androidx.compose.ui.Modifier,androidx.compose.foundation.ScrollState,androidx.compose.foundation.OverscrollEffect,boolean,androidx.compose.foundation.gestures.FlingBehavior,boolean)
-    public static final androidx.compose.ui.Modifier horizontalScroll(androidx.compose.ui.Modifier,androidx.compose.foundation.ScrollState,boolean,androidx.compose.foundation.gestures.FlingBehavior,boolean)
     public static synthetic androidx.compose.ui.Modifier horizontalScroll$default(androidx.compose.ui.Modifier,androidx.compose.foundation.ScrollState,androidx.compose.foundation.OverscrollEffect,boolean,androidx.compose.foundation.gestures.FlingBehavior,boolean,int,java.lang.Object)
-    public static synthetic androidx.compose.ui.Modifier horizontalScroll$default(androidx.compose.ui.Modifier,androidx.compose.foundation.ScrollState,boolean,androidx.compose.foundation.gestures.FlingBehavior,boolean,int,java.lang.Object)
     public static final androidx.compose.ui.Modifier verticalScroll(androidx.compose.ui.Modifier,androidx.compose.foundation.ScrollState,androidx.compose.foundation.OverscrollEffect,boolean,androidx.compose.foundation.gestures.FlingBehavior,boolean)
     public static synthetic androidx.compose.ui.Modifier verticalScroll$default(androidx.compose.ui.Modifier,androidx.compose.foundation.ScrollState,androidx.compose.foundation.OverscrollEffect,boolean,androidx.compose.foundation.gestures.FlingBehavior,boolean,int,java.lang.Object)
 androidx.compose.foundation.ScrollNode:
@@ -5156,7 +5151,6 @@ androidx.compose.foundation.selection.SelectableKt:
 androidx.compose.foundation.selection.ToggleableElement:
     public void inspectableProperties(androidx.compose.ui.platform.InspectorInfo)
 androidx.compose.foundation.selection.ToggleableKt$toggleable-XHw0xAI$$inlined$debugInspectorInfo$1
-androidx.compose.foundation.selection.ToggleableKt$triStateToggleable-O2vRcR0$$inlined$clickableWithIndicationIfNeeded$1
 androidx.compose.foundation.selection.ToggleableKt$triStateToggleable-XHw0xAI$$inlined$debugInspectorInfo$1
 androidx.compose.foundation.selection.ToggleableKt:
     public static synthetic androidx.compose.ui.Modifier toggleable-O2vRcR0$default(androidx.compose.ui.Modifier,boolean,androidx.compose.foundation.interaction.MutableInteractionSource,androidx.compose.foundation.Indication,boolean,androidx.compose.ui.semantics.Role,kotlin.jvm.functions.Function1,int,java.lang.Object)
@@ -5165,7 +5159,6 @@ androidx.compose.foundation.selection.ToggleableKt:
     public static final androidx.compose.ui.Modifier toggleable-oSLSa3U(androidx.compose.ui.Modifier,boolean,boolean,androidx.compose.ui.semantics.Role,androidx.compose.foundation.interaction.MutableInteractionSource,kotlin.jvm.functions.Function1)
     public static synthetic androidx.compose.ui.Modifier toggleable-oSLSa3U$default(androidx.compose.ui.Modifier,boolean,boolean,androidx.compose.ui.semantics.Role,androidx.compose.foundation.interaction.MutableInteractionSource,kotlin.jvm.functions.Function1,int,java.lang.Object)
     private static final androidx.compose.ui.Modifier toggleable_XHw0xAI$lambda$1(boolean,boolean,androidx.compose.ui.semantics.Role,kotlin.jvm.functions.Function1,androidx.compose.ui.Modifier,androidx.compose.runtime.Composer,int)
-    public static final androidx.compose.ui.Modifier triStateToggleable-O2vRcR0(androidx.compose.ui.Modifier,androidx.compose.ui.state.ToggleableState,androidx.compose.foundation.interaction.MutableInteractionSource,androidx.compose.foundation.Indication,boolean,androidx.compose.ui.semantics.Role,kotlin.jvm.functions.Function0)
     public static synthetic androidx.compose.ui.Modifier triStateToggleable-O2vRcR0$default(androidx.compose.ui.Modifier,androidx.compose.ui.state.ToggleableState,androidx.compose.foundation.interaction.MutableInteractionSource,androidx.compose.foundation.Indication,boolean,androidx.compose.ui.semantics.Role,kotlin.jvm.functions.Function0,int,java.lang.Object)
     public static final synthetic androidx.compose.ui.Modifier triStateToggleable-XHw0xAI(androidx.compose.ui.Modifier,androidx.compose.ui.state.ToggleableState,boolean,androidx.compose.ui.semantics.Role,kotlin.jvm.functions.Function0)
     public static synthetic androidx.compose.ui.Modifier triStateToggleable-XHw0xAI$default(androidx.compose.ui.Modifier,androidx.compose.ui.state.ToggleableState,boolean,androidx.compose.ui.semantics.Role,kotlin.jvm.functions.Function0,int,java.lang.Object)
@@ -5174,8 +5167,8 @@ androidx.compose.foundation.selection.ToggleableKt:
     private static final androidx.compose.ui.Modifier triStateToggleable_XHw0xAI$lambda$1(androidx.compose.ui.state.ToggleableState,boolean,androidx.compose.ui.semantics.Role,kotlin.jvm.functions.Function0,androidx.compose.ui.Modifier,androidx.compose.runtime.Composer,int)
 androidx.compose.foundation.selection.ToggleableNode:
     public final kotlin.jvm.functions.Function0 get_onClick()
-androidx.compose.foundation.selection.TriStateToggleableElement
-androidx.compose.foundation.selection.TriStateToggleableNode
+androidx.compose.foundation.selection.TriStateToggleableElement:
+    public void inspectableProperties(androidx.compose.ui.platform.InspectorInfo)
 androidx.compose.foundation.shape.AbsoluteCutCornerShape
 androidx.compose.foundation.shape.AbsoluteCutCornerShapeKt
 androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
@@ -7559,7 +7552,6 @@ androidx.compose.material.icons.filled.AccountBalanceKt
 androidx.compose.material.icons.filled.AccountBalanceWalletKt
 androidx.compose.material.icons.filled.AccountBoxKt
 androidx.compose.material.icons.filled.AccountCircleKt
-androidx.compose.material.icons.filled.AccountTreeKt
 androidx.compose.material.icons.filled.AdUnitsKt
 androidx.compose.material.icons.filled.AdbKt
 androidx.compose.material.icons.filled.AddAPhotoKt
@@ -7707,7 +7699,6 @@ androidx.compose.material.icons.filled.BackpackKt
 androidx.compose.material.icons.filled.BackspaceKt
 androidx.compose.material.icons.filled.BackupKt
 androidx.compose.material.icons.filled.BackupTableKt
-androidx.compose.material.icons.filled.BadgeKt
 androidx.compose.material.icons.filled.BakeryDiningKt
 androidx.compose.material.icons.filled.BalanceKt
 androidx.compose.material.icons.filled.BalconyKt
@@ -8000,7 +7991,6 @@ androidx.compose.material.icons.filled.DeblurKt
 androidx.compose.material.icons.filled.DeckKt
 androidx.compose.material.icons.filled.DehazeKt
 androidx.compose.material.icons.filled.DeleteForeverKt
-androidx.compose.material.icons.filled.DeleteKt
 androidx.compose.material.icons.filled.DeleteOutlineKt
 androidx.compose.material.icons.filled.DeleteSweepKt
 androidx.compose.material.icons.filled.DeliveryDiningKt
@@ -8395,7 +8385,6 @@ androidx.compose.material.icons.filled.HeadsetKt
 androidx.compose.material.icons.filled.HeadsetMicKt
 androidx.compose.material.icons.filled.HeadsetOffKt
 androidx.compose.material.icons.filled.HealingKt
-androidx.compose.material.icons.filled.HealthAndSafetyKt
 androidx.compose.material.icons.filled.HearingDisabledKt
 androidx.compose.material.icons.filled.HearingKt
 androidx.compose.material.icons.filled.HeartBrokenKt
@@ -8647,7 +8636,8 @@ androidx.compose.material.icons.filled.MedicalInformationKt
 androidx.compose.material.icons.filled.MedicalServicesKt
 androidx.compose.material.icons.filled.MedicationKt
 androidx.compose.material.icons.filled.MemoryKt
-androidx.compose.material.icons.filled.MenuBookKt
+androidx.compose.material.icons.filled.MenuBookKt:
+    public static synthetic void getMenuBook$annotations(androidx.compose.material.icons.Icons$Filled)
 androidx.compose.material.icons.filled.MenuKt
 androidx.compose.material.icons.filled.MenuOpenKt
 androidx.compose.material.icons.filled.MergeKt
@@ -8833,7 +8823,6 @@ androidx.compose.material.icons.filled.PauseCircleOutlineKt
 androidx.compose.material.icons.filled.PauseKt
 androidx.compose.material.icons.filled.PausePresentationKt
 androidx.compose.material.icons.filled.PaymentKt
-androidx.compose.material.icons.filled.PaymentsKt
 androidx.compose.material.icons.filled.PedalBikeKt
 androidx.compose.material.icons.filled.PendingActionsKt
 androidx.compose.material.icons.filled.PendingKt
@@ -8925,7 +8914,8 @@ androidx.compose.material.icons.filled.PlayLessonKt
 androidx.compose.material.icons.filled.PlaylistAddCheckCircleKt
 androidx.compose.material.icons.filled.PlaylistAddCheckKt
 androidx.compose.material.icons.filled.PlaylistAddCircleKt
-androidx.compose.material.icons.filled.PlaylistAddKt
+androidx.compose.material.icons.filled.PlaylistAddKt:
+    public static synthetic void getPlaylistAdd$annotations(androidx.compose.material.icons.Icons$Filled)
 androidx.compose.material.icons.filled.PlaylistPlayKt
 androidx.compose.material.icons.filled.PlaylistRemoveKt
 androidx.compose.material.icons.filled.PlumbingKt
@@ -8977,7 +8967,6 @@ androidx.compose.material.icons.filled.QueueKt
 androidx.compose.material.icons.filled.QueueMusicKt
 androidx.compose.material.icons.filled.QueuePlayNextKt
 androidx.compose.material.icons.filled.QuickreplyKt
-androidx.compose.material.icons.filled.QuizKt
 androidx.compose.material.icons.filled.RMobiledataKt
 androidx.compose.material.icons.filled.RadarKt
 androidx.compose.material.icons.filled.RadioButtonCheckedKt
@@ -8987,7 +8976,6 @@ androidx.compose.material.icons.filled.RailwayAlertKt
 androidx.compose.material.icons.filled.RamenDiningKt
 androidx.compose.material.icons.filled.RampLeftKt
 androidx.compose.material.icons.filled.RampRightKt
-androidx.compose.material.icons.filled.RateReviewKt
 androidx.compose.material.icons.filled.RawOffKt
 androidx.compose.material.icons.filled.RawOnKt
 androidx.compose.material.icons.filled.ReadMoreKt
@@ -9113,7 +9101,8 @@ androidx.compose.material.icons.filled.SelectAllKt
 androidx.compose.material.icons.filled.SelfImprovementKt
 androidx.compose.material.icons.filled.SellKt
 androidx.compose.material.icons.filled.SendAndArchiveKt
-androidx.compose.material.icons.filled.SendKt
+androidx.compose.material.icons.filled.SendKt:
+    public static synthetic void getSend$annotations(androidx.compose.material.icons.Icons$Filled)
 androidx.compose.material.icons.filled.SendTimeExtensionKt
 androidx.compose.material.icons.filled.SendToMobileKt
 androidx.compose.material.icons.filled.SensorDoorKt
@@ -18560,16 +18549,41 @@ androidx.compose.material3.CardKt:
     private static final kotlin.Unit OutlinedCard$lambda$0(androidx.compose.ui.Modifier,androidx.compose.ui.graphics.Shape,androidx.compose.material3.CardColors,androidx.compose.material3.CardElevation,androidx.compose.foundation.BorderStroke,kotlin.jvm.functions.Function3,int,int,androidx.compose.runtime.Composer,int)
     private static final kotlin.Unit OutlinedCard$lambda$1(kotlin.jvm.functions.Function0,androidx.compose.ui.Modifier,boolean,androidx.compose.ui.graphics.Shape,androidx.compose.material3.CardColors,androidx.compose.material3.CardElevation,androidx.compose.foundation.BorderStroke,androidx.compose.foundation.interaction.MutableInteractionSource,kotlin.jvm.functions.Function3,int,int,androidx.compose.runtime.Composer,int)
 androidx.compose.material3.CenteredContentMeasurePolicy
-androidx.compose.material3.CheckDrawingCache
-androidx.compose.material3.CheckboxColors$WhenMappings
-androidx.compose.material3.CheckboxColors
-androidx.compose.material3.CheckboxDefaults
-androidx.compose.material3.CheckboxKt$CheckboxImpl-a4ZdDOE$$inlined$animateFloat$1
-androidx.compose.material3.CheckboxKt$CheckboxImpl-a4ZdDOE$$inlined$animateFloat$2
-androidx.compose.material3.CheckboxKt$CheckboxImpl-a4ZdDOE$$inlined$animateFloat$3
-androidx.compose.material3.CheckboxKt$CheckboxImpl-a4ZdDOE$$inlined$animateFloat$4
-androidx.compose.material3.CheckboxKt$WhenMappings
-androidx.compose.material3.CheckboxKt
+androidx.compose.material3.CheckDrawingCache:
+    public void <init>()
+androidx.compose.material3.CheckboxColors:
+    public static final int $stable
+    private void <init>(long,long,long,long,long,long,long,long,long,long,long,long)
+    public synthetic void <init>(long,long,long,long,long,long,long,long,long,long,long,long,kotlin.jvm.internal.DefaultConstructorMarker)
+    public final synthetic androidx.compose.material3.CheckboxColors copy-2qZNXz8(long,long,long,long,long,long,long,long,long,long,long,long)
+    public static synthetic androidx.compose.material3.CheckboxColors copy-2qZNXz8$default(androidx.compose.material3.CheckboxColors,long,long,long,long,long,long,long,long,long,long,long,long,int,java.lang.Object)
+    public final androidx.compose.material3.CheckboxColors copy-daRQuJA(long,long,long,long,long,long,long,long,long,long,long,long,long)
+    public static synthetic androidx.compose.material3.CheckboxColors copy-daRQuJA$default(androidx.compose.material3.CheckboxColors,long,long,long,long,long,long,long,long,long,long,long,long,long,int,java.lang.Object)
+    public final long getCheckedBorderColor-0d7_KjU()
+    public final long getCheckedBoxColor-0d7_KjU()
+    public final long getCheckedCheckmarkColor-0d7_KjU()
+    public final long getDisabledBorderColor-0d7_KjU()
+    public final long getDisabledCheckedBoxColor-0d7_KjU()
+    public final long getDisabledCheckmarkColor-0d7_KjU()
+    public final long getDisabledIndeterminateBorderColor-0d7_KjU()
+    public final long getDisabledIndeterminateBoxColor-0d7_KjU()
+    public final long getDisabledUncheckedBorderColor-0d7_KjU()
+    public final long getDisabledUncheckedBoxColor-0d7_KjU()
+    public final long getUncheckedBorderColor-0d7_KjU()
+    public final long getUncheckedBoxColor-0d7_KjU()
+    public final long getUncheckedCheckmarkColor-0d7_KjU()
+androidx.compose.material3.CheckboxDefaults:
+    public static final int $stable
+    public final androidx.compose.material3.CheckboxColors colors-5tl4gsc(long,long,long,long,long,long,androidx.compose.runtime.Composer,int,int)
+    public final androidx.compose.material3.CheckboxColors colors-kwJvTHA(long,long,long,long,long,long,long,long,long,long,long,long,long,androidx.compose.runtime.Composer,int,int,int)
+androidx.compose.material3.CheckboxKt:
+    private static final int SnapAnimationDelay
+    public static final void Checkbox(boolean,kotlin.jvm.functions.Function1,androidx.compose.ui.graphics.drawscope.Stroke,androidx.compose.ui.graphics.drawscope.Stroke,androidx.compose.ui.Modifier,boolean,androidx.compose.material3.CheckboxColors,androidx.compose.foundation.interaction.MutableInteractionSource,androidx.compose.runtime.Composer,int,int)
+    private static final kotlin.Unit Checkbox$lambda$1(boolean,kotlin.jvm.functions.Function1,androidx.compose.ui.graphics.drawscope.Stroke,androidx.compose.ui.graphics.drawscope.Stroke,androidx.compose.ui.Modifier,boolean,androidx.compose.material3.CheckboxColors,androidx.compose.foundation.interaction.MutableInteractionSource,int,int,androidx.compose.runtime.Composer,int)
+    public static final void TriStateCheckbox(androidx.compose.ui.state.ToggleableState,kotlin.jvm.functions.Function0,androidx.compose.ui.Modifier,boolean,androidx.compose.material3.CheckboxColors,androidx.compose.foundation.interaction.MutableInteractionSource,androidx.compose.runtime.Composer,int,int)
+    public static final void TriStateCheckbox(androidx.compose.ui.state.ToggleableState,kotlin.jvm.functions.Function0,androidx.compose.ui.graphics.drawscope.Stroke,androidx.compose.ui.graphics.drawscope.Stroke,androidx.compose.ui.Modifier,boolean,androidx.compose.material3.CheckboxColors,androidx.compose.foundation.interaction.MutableInteractionSource,androidx.compose.runtime.Composer,int,int)
+    private static final kotlin.Unit TriStateCheckbox$lambda$0(androidx.compose.ui.state.ToggleableState,kotlin.jvm.functions.Function0,androidx.compose.ui.Modifier,boolean,androidx.compose.material3.CheckboxColors,androidx.compose.foundation.interaction.MutableInteractionSource,int,int,androidx.compose.runtime.Composer,int)
+    private static final kotlin.Unit TriStateCheckbox$lambda$1(androidx.compose.ui.state.ToggleableState,kotlin.jvm.functions.Function0,androidx.compose.ui.graphics.drawscope.Stroke,androidx.compose.ui.graphics.drawscope.Stroke,androidx.compose.ui.Modifier,boolean,androidx.compose.material3.CheckboxColors,androidx.compose.foundation.interaction.MutableInteractionSource,int,int,androidx.compose.runtime.Composer,int)
 androidx.compose.material3.ChipArrangement:
     public final float getLeadingSpacing-D9Ej5fM()
     public final float getTrailingSpacing-D9Ej5fM()
@@ -18660,7 +18674,6 @@ androidx.compose.material3.ClockFaceSizeModifier
 androidx.compose.material3.ColorScheme:
     public static final int $stable
     private androidx.compose.material3.ChipColors defaultAssistChipColorsCached
-    private androidx.compose.material3.CheckboxColors defaultCheckboxColorsCached
     private androidx.compose.material3.DatePickerColors defaultDatePickerColorsCached
     private androidx.compose.material3.ChipColors defaultElevatedAssistChipColorsCached
     private androidx.compose.material3.ButtonColors defaultElevatedButtonColorsCached
@@ -18723,7 +18736,6 @@ androidx.compose.material3.ColorScheme:
     public final androidx.compose.material3.ColorScheme copy-_VG5OTI(long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long)
     public static synthetic androidx.compose.material3.ColorScheme copy-_VG5OTI$default(androidx.compose.material3.ColorScheme,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,long,int,int,java.lang.Object)
     public final androidx.compose.material3.ChipColors getDefaultAssistChipColorsCached$androidx_compose_material3_material3()
-    public final androidx.compose.material3.CheckboxColors getDefaultCheckboxColorsCached$androidx_compose_material3_material3()
     public final androidx.compose.material3.DatePickerColors getDefaultDatePickerColorsCached$androidx_compose_material3_material3()
     public static synthetic void getDefaultDatePickerColorsCached$androidx_compose_material3_material3$annotations()
     public final androidx.compose.material3.ChipColors getDefaultElevatedAssistChipColorsCached$androidx_compose_material3_material3()
@@ -18784,7 +18796,6 @@ androidx.compose.material3.ColorScheme:
     public final androidx.compose.material3.TextFieldColors getTonalOutlinedTextFieldColorsCached$androidx_compose_material3_material3()
     public final androidx.compose.material3.TextFieldColors getTonalTextFieldColorsCached$androidx_compose_material3_material3()
     public final void setDefaultAssistChipColorsCached$androidx_compose_material3_material3(androidx.compose.material3.ChipColors)
-    public final void setDefaultCheckboxColorsCached$androidx_compose_material3_material3(androidx.compose.material3.CheckboxColors)
     public final void setDefaultDatePickerColorsCached$androidx_compose_material3_material3(androidx.compose.material3.DatePickerColors)
     public final void setDefaultElevatedAssistChipColorsCached$androidx_compose_material3_material3(androidx.compose.material3.ChipColors)
     public final void setDefaultElevatedButtonColorsCached$androidx_compose_material3_material3(androidx.compose.material3.ButtonColors)
@@ -18915,7 +18926,6 @@ androidx.compose.material3.ComposeMaterial3Flags:
     public static boolean isAnchoredDraggableComponentsInvalidationFixEnabled
     public static boolean isAnchoredDraggableComponentsStrictOffsetCheckEnabled
     public static boolean isBottomSheetPartiallyExpandedDeterministicEnabled
-    public static boolean isCheckboxStylingFixEnabled
     public static boolean isExpressiveListItemHeightBasedOnTextLinesFixEnabled
     public static boolean isModalBottomSheetStateRestorationFixEnabled
     public static boolean isSnackbarStylingFixEnabled
@@ -21349,7 +21359,54 @@ androidx.compose.material3.tokens.ButtonXSmallTokens:
     public final int getSelectedContainerShapeRound-9JTCj0c()
     public final int getSelectedContainerShapeSquare-9JTCj0c()
     public final float getTrailingSpace-D9Ej5fM()
-androidx.compose.material3.tokens.CheckboxTokens
+androidx.compose.material3.tokens.CheckboxTokens:
+    public static final int $stable
+    private static final androidx.compose.foundation.shape.RoundedCornerShape ContainerShape
+    public static final float SelectedDisabledContainerOpacity
+    public static final float UnselectedDisabledContainerOpacity
+    public final androidx.compose.foundation.shape.RoundedCornerShape getContainerShape()
+    public final float getContainerSize-D9Ej5fM()
+    public final int getFocusIndicatorColor-NyzneTY()
+    public final float getIconSize-D9Ej5fM()
+    public final int getSelectedContainerColor-NyzneTY()
+    public final int getSelectedDisabledContainerColor-NyzneTY()
+    public final float getSelectedDisabledContainerOutlineWidth-D9Ej5fM()
+    public final int getSelectedDisabledIconColor-NyzneTY()
+    public final int getSelectedErrorContainerColor-NyzneTY()
+    public final int getSelectedErrorFocusContainerColor-NyzneTY()
+    public final int getSelectedErrorFocusIconColor-NyzneTY()
+    public final int getSelectedErrorHoverContainerColor-NyzneTY()
+    public final int getSelectedErrorHoverIconColor-NyzneTY()
+    public final int getSelectedErrorIconColor-NyzneTY()
+    public final int getSelectedErrorPressedContainerColor-NyzneTY()
+    public final int getSelectedErrorPressedIconColor-NyzneTY()
+    public final int getSelectedFocusContainerColor-NyzneTY()
+    public final int getSelectedFocusIconColor-NyzneTY()
+    public final float getSelectedFocusOutlineWidth-D9Ej5fM()
+    public final int getSelectedHoverContainerColor-NyzneTY()
+    public final int getSelectedHoverIconColor-NyzneTY()
+    public final float getSelectedHoverOutlineWidth-D9Ej5fM()
+    public final int getSelectedIconColor-NyzneTY()
+    public final float getSelectedOutlineWidth-D9Ej5fM()
+    public final int getSelectedPressedContainerColor-NyzneTY()
+    public final int getSelectedPressedIconColor-NyzneTY()
+    public final float getSelectedPressedOutlineWidth-D9Ej5fM()
+    public final int getStateLayerShape-9JTCj0c()
+    public final float getStateLayerSize-D9Ej5fM()
+    public final int getUnselectedDisabledOutlineColor-NyzneTY()
+    public final float getUnselectedDisabledOutlineWidth-D9Ej5fM()
+    public final int getUnselectedErrorFocusOutlineColor-NyzneTY()
+    public final int getUnselectedErrorHoverOutlineColor-NyzneTY()
+    public final int getUnselectedErrorOutlineColor-NyzneTY()
+    public final int getUnselectedErrorPressedOutlineColor-NyzneTY()
+    public final int getUnselectedFocusOutlineColor-NyzneTY()
+    public final float getUnselectedFocusOutlineWidth-D9Ej5fM()
+    public final int getUnselectedHoverOutlineColor-NyzneTY()
+    public final float getUnselectedHoverOutlineWidth-D9Ej5fM()
+    public final int getUnselectedOutlineColor-NyzneTY()
+    public final float getUnselectedOutlineWidth-D9Ej5fM()
+    public final int getUnselectedPressedOutlineColor-NyzneTY()
+    public final float getUnselectedPressedOutlineWidth-D9Ej5fM()
 androidx.compose.material3.tokens.ChipsTokens
 androidx.compose.material3.tokens.CircularProgressIndicatorTokens:
     public static final int $stable
@@ -27695,7 +27752,6 @@ androidx.compose.ui.graphics.drawscope.DrawScope:
     public static synthetic void drawPoints-F8ZwMP8$default(androidx.compose.ui.graphics.drawscope.DrawScope,java.util.List,int,long,float,int,androidx.compose.ui.graphics.PathEffect,float,androidx.compose.ui.graphics.ColorFilter,int,int,java.lang.Object)
     public abstract void drawPoints-Gsft0Ws(java.util.List,int,androidx.compose.ui.graphics.Brush,float,int,androidx.compose.ui.graphics.PathEffect,float,androidx.compose.ui.graphics.ColorFilter,int)
     public static synthetic void drawPoints-Gsft0Ws$default(androidx.compose.ui.graphics.drawscope.DrawScope,java.util.List,int,androidx.compose.ui.graphics.Brush,float,int,androidx.compose.ui.graphics.PathEffect,float,androidx.compose.ui.graphics.ColorFilter,int,int,java.lang.Object)
-    public static synthetic void drawRoundRect-u-Aw5IA$default(androidx.compose.ui.graphics.drawscope.DrawScope,long,long,long,long,androidx.compose.ui.graphics.drawscope.DrawStyle,float,androidx.compose.ui.graphics.ColorFilter,int,int,java.lang.Object)
     public static synthetic void record-JVtK1S4$default(androidx.compose.ui.graphics.drawscope.DrawScope,androidx.compose.ui.graphics.layer.GraphicsLayer,long,kotlin.jvm.functions.Function1,int,java.lang.Object)
 androidx.compose.ui.graphics.drawscope.DrawScopeKt
 androidx.compose.ui.graphics.drawscope.DrawScopeMarker
@@ -27720,7 +27776,6 @@ androidx.compose.ui.graphics.drawscope.Fill:
 androidx.compose.ui.graphics.drawscope.Stroke$Companion:
     public final int getDefaultJoin-LxFBmk8()
 androidx.compose.ui.graphics.drawscope.Stroke:
-    public static final int $stable
     public static final float DefaultMiter
     public static final float HairlineWidth
     private final androidx.compose.ui.graphics.PathEffect pathEffect
@@ -54744,6 +54799,8 @@ vn.edu.dhcnthainguyen.MainActivity$onCreate$1$1$3$1:
     int label
 vn.edu.dhcnthainguyen.MainActivity$onCreate$1$1$4$1:
     int label
+vn.edu.dhcnthainguyen.MainActivity$onCreate$1$1$5$1:
+    int label
 vn.edu.dhcnthainguyen.MainActivity:
     public static final int $stable
     public static final vn.edu.dhcnthainguyen.MainActivity$Companion Companion
@@ -54848,6 +54905,19 @@ vn.edu.dhcnthainguyen.ui.CertificateUiState:
     public final boolean component8()
     public final boolean component9()
 vn.edu.dhcnthainguyen.ui.ComposableSingletons$MoreScreenKt
+vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$CurriculumScreen$1$1:
+    int label
+vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$PrerequisiteScreen$1$1:
+    int label
+vn.edu.dhcnthainguyen.ui.CurriculumUiState:
+    public void <init>()
+    public final boolean component1()
+    public final boolean component2()
+    public final boolean component3()
+    public final java.lang.String component4()
+    public final java.util.List component5()
+    public final vn.edu.dhcnthainguyen.data.CurriculumOption component6()
+    public final vn.edu.dhcnthainguyen.data.CurriculumData component7()
 vn.edu.dhcnthainguyen.ui.ExamUiState:
     public void <init>()
     public final java.util.List component1()
@@ -54865,9 +54935,26 @@ vn.edu.dhcnthainguyen.ui.FeatureComponentsKt:
     private static final kotlin.Unit PillRow$lambda$1(java.util.List,androidx.compose.ui.Modifier,int,int,int,androidx.compose.runtime.Composer,int)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$downloadInvoice$3$file$1:
     int label
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$downloadPaymentReceiptPdf$4$file$1:
+    int label
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel:
     public final void clearSessionLost()
     public static synthetic void payBill$default(vn.edu.dhcnthainguyen.ui.FeaturesViewModel,vn.edu.dhcnthainguyen.data.TuitionBill,java.lang.String,java.lang.Double,int,java.lang.Object)
+vn.edu.dhcnthainguyen.ui.FeedbackUiState:
+    public void <init>()
+    public final boolean component1()
+    public final boolean component10()
+    public final java.lang.String component11()
+    public final boolean component12()
+    public final boolean component2()
+    public final boolean component3()
+    public final java.lang.String component4()
+    public final java.util.List component5()
+    public final java.util.List component6()
+    public final java.lang.String component7()
+    public final java.lang.String component8()
+    public final java.lang.String component9()
+    public final java.lang.String getSelectedCategoryName()
 vn.edu.dhcnthainguyen.ui.GradesScreenKt$GradesScreen$1$1:
     int label
 vn.edu.dhcnthainguyen.ui.GradesScreenKt$GradesScreen$lambda$5$0$0$5$0$0$$inlined$itemsIndexed$default$1
@@ -54887,6 +54974,17 @@ vn.edu.dhcnthainguyen.ui.GraduationUiState:
     public final boolean component3()
     public final boolean component4()
     public final java.lang.String component5()
+vn.edu.dhcnthainguyen.ui.HealthInsuranceUiState:
+    public void <init>()
+    public final boolean component1()
+    public final boolean component2()
+    public final boolean component3()
+    public final java.lang.String component4()
+    public final vn.edu.dhcnthainguyen.data.HealthInsuranceForm component5()
+    public final vn.edu.dhcnthainguyen.data.HealthInsuranceData component6()
+    public final boolean component7()
+    public final java.lang.String component8()
+    public final boolean component9()
 vn.edu.dhcnthainguyen.ui.HomeScreenKt:
     private static final int HOME_RECENT_LIMIT
 vn.edu.dhcnthainguyen.ui.HomeTile:
@@ -54978,6 +55076,16 @@ vn.edu.dhcnthainguyen.ui.OtpUiState:
     public final java.lang.String component2()
     public final boolean component3()
     public final java.lang.String component4()
+vn.edu.dhcnthainguyen.ui.PaymentReceiptsUiState:
+    public void <init>()
+    public final boolean component1()
+    public final boolean component2()
+    public final boolean component3()
+    public final java.lang.String component4()
+    public final java.util.List component5()
+    public final java.lang.String component6()
+    public final java.lang.String component7()
+    public final boolean component8()
 vn.edu.dhcnthainguyen.ui.PendingRegistration:
     public static final int $stable
     public synthetic void <init>(com.google.gson.JsonElement,boolean,java.lang.String,java.lang.String,boolean,java.lang.String,int,kotlin.jvm.internal.DefaultConstructorMarker)
@@ -55000,6 +55108,26 @@ vn.edu.dhcnthainguyen.ui.PickedCertificateFile$Ok:
     public final java.lang.String component2()
     public final vn.edu.dhcnthainguyen.ui.PickedCertificateFile$Ok copy(java.lang.String,java.lang.String)
     public static synthetic vn.edu.dhcnthainguyen.ui.PickedCertificateFile$Ok copy$default(vn.edu.dhcnthainguyen.ui.PickedCertificateFile$Ok,java.lang.String,java.lang.String,int,java.lang.Object)
+vn.edu.dhcnthainguyen.ui.PrerequisiteUiState:
+    public void <init>()
+    public final boolean component1()
+    public final boolean component2()
+    public final boolean component3()
+    public final java.lang.String component4()
+    public final java.util.List component5()
+    public final vn.edu.dhcnthainguyen.data.CurriculumOption component6()
+    public final vn.edu.dhcnthainguyen.data.PrerequisiteData component7()
+vn.edu.dhcnthainguyen.ui.ProfileUiState:
+    public void <init>()
+    public final boolean component1()
+    public final boolean component2()
+    public final boolean component3()
+    public final java.lang.String component4()
+    public final vn.edu.dhcnthainguyen.data.StudentProfile component5()
+    public final java.util.Map component6()
+    public final boolean component7()
+    public final java.lang.String component8()
+    public final boolean component9()
 vn.edu.dhcnthainguyen.ui.RegistrationScreenKt$RegistrationScreen$1$1:
     int label
 vn.edu.dhcnthainguyen.ui.RegistrationUiState:
@@ -55014,6 +55142,32 @@ vn.edu.dhcnthainguyen.ui.RegistrationUiState:
     public final java.lang.String component7()
     public final vn.edu.dhcnthainguyen.ui.PendingRegistration component8()
     public final java.lang.String component9()
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$FeedbackScreen$1$1:
+    int label
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$HealthInsuranceScreen$1$1:
+    int label
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$StudentProfileScreen$1$1:
+    int label
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$SurveyScreen$1$1:
+    int label
+vn.edu.dhcnthainguyen.ui.SurveyUiState:
+    public void <init>()
+    public final boolean component1()
+    public final boolean component10()
+    public final java.lang.String component11()
+    public final java.util.Map component12()
+    public final java.util.Map component13()
+    public final boolean component14()
+    public final java.lang.String component15()
+    public final boolean component16()
+    public final boolean component2()
+    public final boolean component3()
+    public final java.lang.String component4()
+    public final java.util.List component5()
+    public final java.lang.String component6()
+    public final java.lang.String component7()
+    public final java.lang.String component8()
+    public final vn.edu.dhcnthainguyen.data.SurveyDetail component9()
 vn.edu.dhcnthainguyen.ui.TimetableScreenKt$TimetableScreen$3$1:
     int label
 vn.edu.dhcnthainguyen.ui.TimetableScreenKt$TimetableScreen$lambda$4$2$0$10$0$0$$inlined$itemsIndexed$default$1
@@ -55073,6 +55227,27 @@ vn.edu.dhcnthainguyen.ui.TuitionUiState:
     public final java.lang.String component7()
     public final boolean component8()
     public final boolean component9()
+vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$PaymentReceiptsScreen$1$1:
+    int label
+vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$WishRegistrationScreen$1$1:
+    int label
+vn.edu.dhcnthainguyen.ui.WishRegistrationUiState:
+    public void <init>()
+    public final boolean component1()
+    public final int component10()
+    public final java.lang.Integer component11()
+    public final boolean component12()
+    public final java.lang.String component13()
+    public final java.lang.String component14()
+    public final boolean component15()
+    public final boolean component2()
+    public final boolean component3()
+    public final java.lang.String component4()
+    public final vn.edu.dhcnthainguyen.data.WishCatalog component5()
+    public final vn.edu.dhcnthainguyen.data.WishRegisteredData component6()
+    public final java.lang.String component7()
+    public final java.lang.String component8()
+    public final java.lang.String component9()
 vn.edu.dhcnthainguyen.work.NotificationWorker:
     public static final int $stable
     private static final int MAX_RETRY
@@ -55830,7 +56005,6 @@ androidx.compose.animation.core.MutatorMutex:
 androidx.compose.animation.core.SeekableTransitionState$SeekingAnimationState
 androidx.compose.animation.core.SeekableTransitionState
 androidx.compose.animation.core.SnapSpec:
-    public final int delay
     static void <clinit>()
 androidx.compose.animation.core.SpringEstimationKt
 androidx.compose.animation.core.SpringSimulation:
@@ -55908,7 +56082,7 @@ androidx.compose.animation.core.Transition:
     public abstract void updatePendingTarget(androidx.compose.animation.EnterExitState)
 androidx.compose.animation.core.TransitionInstance:
     static void <clinit>()
-androidx.compose.animation.core.TransitionKt$$InternalSyntheticLambda$14$e7612412cd9c83ccedb1a810aa5dbb52f08ca9fecb8b47a8e397197ff4c9bbf2$0:
+androidx.compose.animation.core.TransitionKt$$InternalSyntheticLambda$13$e7612412cd9c83ccedb1a810aa5dbb52f08ca9fecb8b47a8e397197ff4c9bbf2$0:
     public final synthetic boolean f$5
 androidx.compose.animation.core.TransitionKt$rememberTransition$1$1$snapshotStateObserver$1$1
 androidx.compose.animation.core.TransitionKt$rememberTransition$2$1
@@ -55957,7 +56131,6 @@ androidx.compose.animation.core.VectorizedKeyframesSpec:
     static void <clinit>()
     public final float getEasedTime(int)
 androidx.compose.animation.core.VectorizedSnapSpec:
-    public final int delayMillis
     static void <clinit>()
 androidx.compose.animation.core.VectorizedSpringSpec:
     static void <clinit>()
@@ -56149,7 +56322,6 @@ androidx.compose.foundation.IndicationModifierElement:
 androidx.compose.foundation.IndicationModifierNode:
     public final void update$1()
 androidx.compose.foundation.IndicationNodeFactory:
-    public abstract int hashCode()
     public abstract androidx.compose.foundation.NoIndicationInstance rememberUpdatedInstance()
 androidx.compose.foundation.MagnifierElement:
     public final boolean clippingEnabled
@@ -56219,6 +56391,8 @@ androidx.compose.foundation.R$id
 androidx.compose.foundation.R$string
 androidx.compose.foundation.ScrollKt$$InternalSyntheticLambda$6$e6053d3f50ff6334261b2a948fc32490a340cb2248c42a999858b1b300d7ca47$0:
     public final synthetic int f$0
+androidx.compose.foundation.ScrollKt:
+    public static androidx.compose.ui.Modifier verticalScroll$default(androidx.compose.ui.Modifier,androidx.compose.foundation.ScrollState)
 androidx.compose.foundation.ScrollNode:
     public boolean reverseScrolling
     static void <clinit>()
@@ -56241,7 +56415,6 @@ androidx.compose.foundation.ScrollableAreaNode:
     public boolean reverseScrolling
     public final androidx.compose.foundation.AndroidEdgeEffectOverscrollEffect getOverscrollEffect()
 androidx.compose.foundation.ScrollingLayoutElement:
-    public final boolean isVertical
     public final boolean reverseScrolling
     static void <clinit>()
     public static androidx.compose.foundation.ScrollNode create()
@@ -57004,6 +57177,8 @@ androidx.compose.foundation.layout.RowMeasurePolicy$$InternalSyntheticLambda$8$f
     public final synthetic int f$3
 androidx.compose.foundation.layout.RowMeasurePolicy:
     static void <clinit>()
+androidx.compose.foundation.layout.RowScope:
+    public static synthetic androidx.compose.ui.Modifier weight$default(androidx.compose.foundation.layout.RowScope)
 androidx.compose.foundation.layout.SizeElement:
     public static androidx.compose.foundation.layout.SizeNode create()
     public static void update$23()
@@ -57550,8 +57725,16 @@ androidx.compose.foundation.selection.ToggleableElement:
     public static androidx.compose.foundation.selection.ToggleableNode create()
     public static void update$33()
 androidx.compose.foundation.selection.ToggleableKt$toggleable-O2vRcR0$$inlined$clickableWithIndicationIfNeeded$1
+androidx.compose.foundation.selection.ToggleableKt$triStateToggleable-O2vRcR0$$inlined$clickableWithIndicationIfNeeded$1:
+    public final androidx.compose.ui.Modifier invoke()
 androidx.compose.foundation.selection.ToggleableNode:
     public static void update-O2vRcR0$1()
+androidx.compose.foundation.selection.TriStateToggleableElement:
+    public final boolean useLocalIndication
+    public static androidx.compose.foundation.selection.TriStateToggleableNode create()
+    public static void update$34()
+androidx.compose.foundation.selection.TriStateToggleableNode:
+    public static void update-O2vRcR0$2()
 androidx.compose.foundation.shape.CornerBasedShape:
     static void <clinit>()
     public abstract androidx.compose.foundation.shape.CornerBasedShape copy()
@@ -57564,7 +57747,7 @@ androidx.compose.foundation.shape.RoundedCornerShape:
     public static androidx.compose.foundation.shape.RoundedCornerShape copy()
     public final androidx.compose.ui.graphics.Outline createOutline-LjSzlW0()
 androidx.compose.foundation.shape.RoundedCornerShapeKt:
-    public static final androidx.compose.foundation.shape.RoundedCornerShape RoundedCornerShape()
+    public static final androidx.compose.foundation.shape.RoundedCornerShape RoundedCornerShape(int)
 androidx.compose.foundation.text.AndroidCursorHandle_androidKt$$InternalSyntheticLambda$14$dd97896e70fa3fe10a97f9bbdbb6ede47cd976c62197a429781aa9b2fcaf3d6d$2:
     public final synthetic boolean f$3
     public final synthetic int f$4
@@ -57790,7 +57973,7 @@ androidx.compose.foundation.text.TextFieldScrollerPosition:
 androidx.compose.foundation.text.TextFieldSize
 androidx.compose.foundation.text.TextFieldSizeConstrainerElement:
     public static androidx.compose.foundation.text.TextFieldSizeConstrainerNode create()
-    public static void update$35()
+    public static void update$36()
 androidx.compose.foundation.text.TextFieldSizeConstrainerNode:
     public final androidx.compose.runtime.State requireFontResolutionState$1()
     public static void update$9()
@@ -57902,13 +58085,13 @@ androidx.compose.foundation.text.contextmenu.modifier.AddTextContextMenuDataComp
     static void <clinit>()
 androidx.compose.foundation.text.contextmenu.modifier.AddTextContextMenuDataComponentsWithContextElement:
     public static androidx.compose.foundation.text.contextmenu.modifier.AddTextContextMenuDataComponentsWithContextNode create()
-    public static void update$37()
+    public static void update$38()
 androidx.compose.foundation.text.contextmenu.modifier.AddTextContextMenuDataComponentsWithContextNode:
     public final void updateLocals()
 androidx.compose.foundation.text.contextmenu.modifier.FilterTextContextMenuDataComponentsNode
 androidx.compose.foundation.text.contextmenu.modifier.TextContextMenuGestureElement:
     public static androidx.compose.foundation.text.contextmenu.modifier.TextContextMenuGestureNode create()
-    public static void update$38()
+    public static void update$39()
 androidx.compose.foundation.text.contextmenu.modifier.TextContextMenuGestureNode$1$1:
     public static void invoke-k-4lQ0M()
 androidx.compose.foundation.text.contextmenu.modifier.TextContextMenuGestureNode$Companion
@@ -57919,10 +58102,10 @@ androidx.compose.foundation.text.contextmenu.modifier.TextContextMenuGestureNode
 androidx.compose.foundation.text.contextmenu.modifier.TextContextMenuModifierKt$$InternalSyntheticLambda$17$46966f84662e472068af297b6a211eb668f6ed7164366375095a9aaf36854d93$0:
     public final synthetic androidx.compose.foundation.text.contextmenu.modifier.TextContextMenuModifierKt$collectTextContextMenuData$1$1 f$1
 androidx.compose.foundation.text.contextmenu.modifier.TextContextMenuModifierKt$collectTextContextMenuData$1$1:
-    public static void invoke$4()
+    public final void invoke$4()
 androidx.compose.foundation.text.contextmenu.modifier.TextContextMenuToolbarHandlerElement:
     public static androidx.compose.foundation.text.contextmenu.modifier.TextContextMenuToolbarHandlerNode create()
-    public static void update$39()
+    public static void update$40()
 androidx.compose.foundation.text.contextmenu.modifier.TextContextMenuToolbarHandlerNode$show$1:
     public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
 androidx.compose.foundation.text.contextmenu.modifier.TextContextMenuToolbarHandlerNode:
@@ -57960,7 +58143,7 @@ androidx.compose.foundation.text.contextmenu.provider.BasicTextContextMenuProvid
     public final synthetic androidx.compose.runtime.internal.ComposableLambdaImpl f$2
 androidx.compose.foundation.text.handwriting.StylusHandwritingElement:
     public static androidx.compose.foundation.text.handwriting.StylusHandwritingNode create()
-    public static void update$40()
+    public static void update$41()
 androidx.compose.foundation.text.handwriting.StylusHandwritingKt:
     public static final float getHandwritingBoundsHorizontalOffset()
     public static final float getHandwritingBoundsVerticalOffset()
@@ -57992,7 +58175,7 @@ androidx.compose.foundation.text.input.internal.CoreTextFieldSemanticsModifier:
     public final boolean readOnly
     static void <clinit>()
     public static androidx.compose.foundation.text.input.internal.CoreTextFieldSemanticsModifierNode create()
-    public static void update$41()
+    public static void update$42()
 androidx.compose.foundation.text.input.internal.CoreTextFieldSemanticsModifierNode$$InternalSyntheticLambda$11$e874c0a08819099a7cfd4da90147070497ee3667d043de7fc163a5a7a990d01b$3:
     public final synthetic androidx.compose.ui.semantics.SemanticsPropertyReceiver f$1
 androidx.compose.foundation.text.input.internal.CoreTextFieldSemanticsModifierNode:
@@ -58034,7 +58217,7 @@ androidx.compose.foundation.text.input.internal.InputMethodManagerImpl:
     public final void updateSelection(int,int,int,int)
 androidx.compose.foundation.text.input.internal.LegacyAdaptingPlatformTextInputModifier:
     public static androidx.compose.foundation.text.input.internal.LegacyAdaptingPlatformTextInputModifierNode create()
-    public static void update$42()
+    public static void update$43()
 androidx.compose.foundation.text.input.internal.LegacyAdaptingPlatformTextInputModifierNode$launchTextInputSession$1:
     public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
 androidx.compose.foundation.text.input.internal.LegacyAdaptingPlatformTextInputModifierNode:
@@ -58128,7 +58311,7 @@ androidx.compose.foundation.text.modifiers.TextStringSimpleElement:
     public final androidx.compose.ui.graphics.ColorProducer color
     static void <clinit>()
     public static androidx.compose.foundation.text.modifiers.TextStringSimpleNode create()
-    public static void update$46()
+    public static void update$47()
 androidx.compose.foundation.text.modifiers.TextStringSimpleNode$TextSubstitutionValue:
     static void <clinit>()
 androidx.compose.foundation.text.modifiers.TextStringSimpleNode:
@@ -58398,9 +58581,13 @@ androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeftKt:
     static void <clinit>()
 androidx.compose.material.icons.automirrored.filled.KeyboardArrowRightKt:
     static void <clinit>()
+androidx.compose.material.icons.filled.AccountTreeKt:
+    static void <clinit>()
 androidx.compose.material.icons.filled.ArrowDropDownKt:
     static void <clinit>()
 androidx.compose.material.icons.filled.AssignmentKt:
+    static void <clinit>()
+androidx.compose.material.icons.filled.BadgeKt:
     static void <clinit>()
 androidx.compose.material.icons.filled.CheckCircleKt:
     static void <clinit>()
@@ -58412,6 +58599,8 @@ androidx.compose.material.icons.filled.CloseKt:
     static void <clinit>()
 androidx.compose.material.icons.filled.DateRangeKt:
     static void <clinit>()
+androidx.compose.material.icons.filled.DeleteKt:
+    static void <clinit>()
 androidx.compose.material.icons.filled.EmojiEventsKt:
     static void <clinit>()
 androidx.compose.material.icons.filled.EventKt:
@@ -58419,6 +58608,8 @@ androidx.compose.material.icons.filled.EventKt:
 androidx.compose.material.icons.filled.ExitToAppKt:
     static void <clinit>()
 androidx.compose.material.icons.filled.FactCheckKt:
+    static void <clinit>()
+androidx.compose.material.icons.filled.HealthAndSafetyKt:
     static void <clinit>()
 androidx.compose.material.icons.filled.InfoKt:
     static void <clinit>()
@@ -58428,9 +58619,19 @@ androidx.compose.material.icons.filled.LockKt:
     static void <clinit>()
 androidx.compose.material.icons.filled.MeetingRoomKt:
     static void <clinit>()
+androidx.compose.material.icons.filled.MenuBookKt:
+    static void <clinit>()
 androidx.compose.material.icons.filled.NotificationsKt:
     static void <clinit>()
+androidx.compose.material.icons.filled.PaymentsKt:
+    static void <clinit>()
 androidx.compose.material.icons.filled.PersonKt:
+    static void <clinit>()
+androidx.compose.material.icons.filled.PlaylistAddKt:
+    static void <clinit>()
+androidx.compose.material.icons.filled.QuizKt:
+    static void <clinit>()
+androidx.compose.material.icons.filled.RateReviewKt:
     static void <clinit>()
 androidx.compose.material.icons.filled.ReceiptLongKt:
     static void <clinit>()
@@ -58439,6 +58640,8 @@ androidx.compose.material.icons.filled.RefreshKt:
 androidx.compose.material.icons.filled.SchoolKt:
     static void <clinit>()
 androidx.compose.material.icons.filled.SearchKt:
+    static void <clinit>()
+androidx.compose.material.icons.filled.SendKt:
     static void <clinit>()
 androidx.compose.material.icons.filled.ShoppingCartKt:
     static void <clinit>()
@@ -58485,13 +58688,10 @@ androidx.compose.material3.AndroidMenu_androidKt$$InternalSyntheticLambda$10$4de
     public final synthetic androidx.compose.foundation.BorderStroke f$8
 androidx.compose.material3.AndroidMenu_androidKt$$InternalSyntheticLambda$10$4de460d872dec96acb204f859a983c8ff0b771499762c7091743b655f6143fb8$1:
     public final synthetic androidx.compose.foundation.BorderStroke f$10
-    public final synthetic short f$12
     public final synthetic int f$13
-    public final synthetic int f$14
     public final synthetic long f$3
     public final synthetic float f$8
 androidx.compose.material3.AndroidMenu_androidKt$$InternalSyntheticLambda$11$5da4de6b51a70b8e21202389bf867a7a2ae9de5b826e8bc32ca6a65f9956998d$0:
-    public final synthetic int f$10
     public final synthetic kotlin.jvm.functions.Function2 f$3
     public final synthetic androidx.compose.foundation.interaction.MutableInteractionSourceImpl f$8
     public final synthetic byte f$9
@@ -58588,6 +58788,42 @@ androidx.compose.material3.CardKt$$InternalSyntheticLambda$10$1a050957136e8de6e2
 androidx.compose.material3.CardKt$$InternalSyntheticLambda$6$ea4d890c2c08c90d5539be67f9c4e7180e3256191062bf62051978bdcd6706d8$0:
     public final synthetic short f$5
     public final synthetic int f$6
+androidx.compose.material3.CheckboxColors:
+    public final long disabledUncheckedBoxColor
+    public final long uncheckedBoxColor
+    public final long uncheckedCheckmarkColor
+    static void <clinit>()
+    public static long borderColor-WaAFU9c$androidx_compose_material3_material3()
+    public static long boxColor-WaAFU9c$androidx_compose_material3_material3()
+    public static long checkmarkColor-WaAFU9c$androidx_compose_material3_material3()
+    public static long checkmarkColor-vNxB06k$androidx_compose_material3_material3()
+    public static long indicatorColor-vNxB06k$androidx_compose_material3_material3()
+androidx.compose.material3.CheckboxDefaults
+androidx.compose.material3.CheckboxKt$$InternalSyntheticLambda$10$82113d11fdc5e48045301692d4f4d6e54439c832c421de728e154a4de4b1dfdb$0:
+    public final synthetic androidx.compose.ui.graphics.drawscope.Stroke f$4
+    public final synthetic androidx.compose.ui.graphics.drawscope.Stroke f$5
+    public final synthetic androidx.compose.foundation.interaction.MutableInteractionSourceImpl f$7
+androidx.compose.material3.CheckboxKt$$InternalSyntheticLambda$11$89a0d4d2aefeaed0a9c8d23abca2b620157ad793068747db9c4a8aabcd46d7e2$2:
+    public final synthetic androidx.compose.ui.graphics.drawscope.Stroke f$0
+    public final synthetic androidx.compose.ui.graphics.drawscope.Stroke f$4
+androidx.compose.material3.CheckboxKt$$InternalSyntheticLambda$11$89a0d4d2aefeaed0a9c8d23abca2b620157ad793068747db9c4a8aabcd46d7e2$3:
+    public final synthetic float f$10
+    public final synthetic androidx.compose.foundation.interaction.MutableInteractionSourceImpl f$12
+    public final synthetic androidx.compose.ui.graphics.drawscope.Stroke f$7
+    public final synthetic androidx.compose.ui.graphics.drawscope.Stroke f$8
+    public final synthetic float f$9
+androidx.compose.material3.CheckboxKt$$InternalSyntheticLambda$9$7ec58cb649e37074646f563877d3bee1f866661faf512a49d5aa7d44678e6bb5$0:
+    public final synthetic androidx.compose.foundation.interaction.MutableInteractionSourceImpl f$5
+    public final synthetic boolean f$6
+    public final synthetic int f$7
+androidx.compose.material3.CheckboxKt$CheckboxImpl-a4ZdDOE$$inlined$animateFloat$2:
+    public final androidx.compose.animation.core.Transition$SegmentImpl invoke()
+androidx.compose.material3.CheckboxKt$CheckboxImpl-a4ZdDOE$$inlined$animateFloat$4:
+    public final androidx.compose.animation.core.Transition$SegmentImpl invoke()
+androidx.compose.material3.CheckboxKt:
+    public static final float getCheckboxDefaultPadding()
+    public static final float getCheckboxSize()
+    public static final float getRadiusSize()
 androidx.compose.material3.ChipKt$$InternalSyntheticLambda$10$8976d0cf491b32b85743a1d2f310b3fda7839c4f3ee1bc503f92c9a54b9c4df2$1:
     public final synthetic kotlin.jvm.functions.Function2 f$6
     public final synthetic kotlin.jvm.functions.Function2 f$7
@@ -58828,11 +59064,10 @@ androidx.compose.material3.RadioButtonColors:
     static void <clinit>()
     public static long radioColor-WaAFU9c$androidx_compose_material3_material3()
 androidx.compose.material3.RadioButtonDefaults
-androidx.compose.material3.RadioButtonKt$$InternalSyntheticLambda$11$82e3a49af3b7f24f545bf222698febfdd95315639cb0b6b640087c10be5bb2bf$0:
+androidx.compose.material3.RadioButtonKt$$InternalSyntheticLambda$10$82e3a49af3b7f24f545bf222698febfdd95315639cb0b6b640087c10be5bb2bf$0:
     public final synthetic androidx.compose.foundation.interaction.MutableInteractionSourceImpl f$5
-    public final synthetic boolean f$6
     public final synthetic int f$7
-androidx.compose.material3.RadioButtonKt$$InternalSyntheticLambda$12$f2721a9fbb3828b09c67b69e45acf20086436de092c63a0bbd69a9edc6d5723e$1:
+androidx.compose.material3.RadioButtonKt$$InternalSyntheticLambda$11$f2721a9fbb3828b09c67b69e45acf20086436de092c63a0bbd69a9edc6d5723e$1:
     public final synthetic androidx.compose.foundation.interaction.MutableInteractionSourceImpl f$6
 androidx.compose.material3.RadioButtonKt:
     public static final float getRadioButtonDotSize()
@@ -58959,7 +59194,7 @@ androidx.compose.material3.TextKt$$InternalSyntheticLambda$6$dd0618d6294270ddf63
     public final synthetic androidx.compose.ui.text.style.TextDecoration f$9
 androidx.compose.material3.ThumbElement:
     public static androidx.compose.material3.ThumbNode create()
-    public static void update$47()
+    public static void update$48()
 androidx.compose.material3.ThumbNode$measure$1:
     public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
 androidx.compose.material3.ThumbNode$measure$2:
@@ -59005,7 +59240,7 @@ androidx.compose.material3.internal.ChildSemanticsNode:
 androidx.compose.material3.internal.ChildSemanticsNodeElement:
     static void <clinit>()
     public static androidx.compose.material3.internal.ChildSemanticsNode create()
-    public static void update$48()
+    public static void update$49()
 androidx.compose.material3.internal.DropdownMenuPositionProvider:
     public final long contentOffset
     public final androidx.compose.material3.MenuAnchorPosition dropdownMenuAnchorPosition
@@ -59099,7 +59334,7 @@ androidx.compose.material3.pulltorefresh.PullToRefreshDefaults:
 androidx.compose.material3.pulltorefresh.PullToRefreshElement:
     static void <clinit>()
     public static androidx.compose.material3.pulltorefresh.PullToRefreshModifierNode create()
-    public static void update$49()
+    public static void update$50()
 androidx.compose.material3.pulltorefresh.PullToRefreshKt$$InternalSyntheticLambda$11$258aceb0d58a5524d17702460cd5853316c5dc89d99f69f1f75b2cb9acab9817$3:
     public final synthetic boolean f$2
 androidx.compose.material3.pulltorefresh.PullToRefreshKt$$InternalSyntheticLambda$7$dc7897225603686f9549cb030d4e38c6edf90b28fb4456d0102745efaa508e65$1:
@@ -59215,6 +59450,8 @@ androidx.compose.material3.tokens.ButtonMediumTokens
 androidx.compose.material3.tokens.ButtonSmallTokens
 androidx.compose.material3.tokens.ButtonXLargeTokens
 androidx.compose.material3.tokens.ButtonXSmallTokens
+androidx.compose.material3.tokens.CheckboxTokens:
+    public static final androidx.compose.material3.tokens.CheckboxTokens INSTANCE
 androidx.compose.material3.tokens.CircularProgressIndicatorTokens
 androidx.compose.material3.tokens.ColorDarkTokens
 androidx.compose.material3.tokens.ColorLightTokens
@@ -60895,7 +61132,7 @@ androidx.compose.ui.draw.DrawBackgroundModifier:
     static void <clinit>()
 androidx.compose.ui.draw.DrawBehindElement:
     public static androidx.compose.ui.draw.DrawBackgroundModifier create()
-    public static void update$50()
+    public static void update$51()
 androidx.compose.ui.draw.DrawCacheModifier
 androidx.compose.ui.draw.DrawModifier:
     public abstract void draw()
@@ -60903,16 +61140,16 @@ androidx.compose.ui.draw.DrawResult:
     static void <clinit>()
 androidx.compose.ui.draw.DrawWithCacheElement:
     public static androidx.compose.ui.draw.CacheDrawModifierNodeImpl create()
-    public static void update$51()
+    public static void update$52()
 androidx.compose.ui.draw.DrawWithContentElement:
     public static androidx.compose.ui.draw.DrawWithContentModifier create()
-    public static void update$52()
+    public static void update$53()
 androidx.compose.ui.draw.EmptyBuildDrawCacheParams:
     public static final long size
 androidx.compose.ui.draw.PainterElement:
     public final boolean sizeToIntrinsics
     public static androidx.compose.ui.draw.PainterNode create()
-    public static void update$53()
+    public static void update$54()
 androidx.compose.ui.draw.ScopedGraphicsContext
 androidx.compose.ui.draw.ShadowGraphicsLayerElement:
     public final long ambientColor
@@ -60920,12 +61157,12 @@ androidx.compose.ui.draw.ShadowGraphicsLayerElement:
     static void <clinit>()
     public final androidx.compose.ui.graphics.BlockGraphicsLayerModifier create()
     public static kotlin.jvm.functions.Function1 createBlock()
-    public final void update$54()
+    public final void update$55()
 androidx.compose.ui.focus.CancelIndicatingFocusBoundaryScope:
     static void <clinit>()
 androidx.compose.ui.focus.FocusChangedElement:
     public static androidx.compose.ui.focus.FocusChangedNode create()
-    public static void update$55()
+    public static void update$56()
 androidx.compose.ui.focus.FocusDirection$Companion
 androidx.compose.ui.focus.FocusDirection:
     public static final androidx.compose.ui.focus.FocusDirection$Companion Companion
@@ -61040,7 +61277,7 @@ androidx.compose.ui.focus.FocusRequester:
     public static boolean requestFocus-3ESFkO8()
 androidx.compose.ui.focus.FocusRequesterElement:
     public static androidx.compose.ui.focus.FocusRequesterNode create()
-    public static void update$56()
+    public static void update$57()
 androidx.compose.ui.focus.FocusRequesterModifier
 androidx.compose.ui.focus.FocusRequesterModifierNodeKt
 androidx.compose.ui.focus.FocusRestorerKt
@@ -61137,7 +61374,6 @@ androidx.compose.ui.graphics.AndroidPath:
     public final int getFillType-Rg-k1Os()
     public final boolean isConvex()
     public final boolean isEmpty()
-    public final void lineTo(float,float)
     public final void moveTo(float,float)
     public final void quadraticTo(float,float,float,float)
     public final void relativeCubicTo(float,float,float,float,float,float)
@@ -61150,7 +61386,7 @@ androidx.compose.ui.graphics.AndroidPathEffect_androidKt
 androidx.compose.ui.graphics.AndroidPathMeasure:
     static void <clinit>()
     public static float getLength()
-    public static void setPath()
+    public final void setPath(androidx.compose.ui.graphics.AndroidPath)
 androidx.compose.ui.graphics.AndroidPathMeasure_androidKt
 androidx.compose.ui.graphics.AndroidPath_androidKt:
     public static final android.graphics.Path$Direction toPlatformPathDirection(androidx.compose.ui.graphics.Path$Direction)
@@ -61165,7 +61401,7 @@ androidx.compose.ui.graphics.BlendModeColorFilter:
 androidx.compose.ui.graphics.BlendModeColorFilterHelper
 androidx.compose.ui.graphics.BlockGraphicsLayerElement:
     public final androidx.compose.ui.graphics.BlockGraphicsLayerModifier create()
-    public final void update$54()
+    public final void update$55()
 androidx.compose.ui.graphics.BlockGraphicsLayerModifier:
     static void <clinit>()
     public final void invalidateLayerBlock()
@@ -61218,7 +61454,7 @@ androidx.compose.ui.graphics.GraphicsLayerElement:
     public final float translationX
     public final float translationY
     public static androidx.compose.ui.graphics.SimpleGraphicsLayerModifier create()
-    public static void update$57()
+    public static void update$58()
 androidx.compose.ui.graphics.GraphicsLayerModifierKt:
     static void <clinit>()
 androidx.compose.ui.graphics.GraphicsLayerScope
@@ -61451,6 +61687,7 @@ androidx.compose.ui.graphics.drawscope.DrawStyle:
 androidx.compose.ui.graphics.drawscope.DrawTransform
 androidx.compose.ui.graphics.drawscope.Stroke$Companion
 androidx.compose.ui.graphics.drawscope.Stroke:
+    public static final int $stable
     public static final androidx.compose.ui.graphics.drawscope.Stroke$Companion Companion
     public static final int DefaultCap
     public static final int DefaultJoin
@@ -61810,7 +62047,7 @@ androidx.compose.ui.input.key.KeyEventType$Companion
 androidx.compose.ui.input.key.KeyEventType
 androidx.compose.ui.input.key.KeyInputElement:
     public static androidx.compose.ui.input.key.KeyInputNode create()
-    public static void update$58()
+    public static void update$59()
 androidx.compose.ui.input.key.Key_androidKt
 androidx.compose.ui.input.key.SoftKeyboardInterceptionModifierNode
 androidx.compose.ui.input.nestedscroll.NestedScrollDispatcher$dispatchPostFling$1:
@@ -61890,7 +62127,7 @@ androidx.compose.ui.input.pointer.PointerHoverIconModifierElement:
     public final boolean overrideDescendants
     static void <clinit>()
     public static androidx.compose.ui.input.pointer.PointerHoverIconModifierNode create()
-    public static void update$59()
+    public static void update$60()
 androidx.compose.ui.input.pointer.PointerHoverIconModifierNode:
     public final java.lang.String traverseKey
     static void <clinit>()
@@ -61938,7 +62175,7 @@ androidx.compose.ui.input.pointer.StylusHoverIconModifierElement:
     public final boolean overrideDescendants
     static void <clinit>()
     public static androidx.compose.ui.input.pointer.StylusHoverIconModifierNode create()
-    public static void update$60()
+    public static void update$61()
 androidx.compose.ui.input.pointer.StylusHoverIconModifierNode:
     public final java.lang.String traverseKey
     static void <clinit>()
@@ -61946,7 +62183,7 @@ androidx.compose.ui.input.pointer.SuspendPointerInputElement:
     public final java.lang.Object[] keys
     static void <clinit>()
     public static androidx.compose.ui.input.pointer.SuspendingPointerInputModifierNodeImpl create()
-    public static void update$61()
+    public static void update$62()
 androidx.compose.ui.input.pointer.SuspendingPointerInputFilterKt:
     public static final androidx.compose.ui.input.pointer.SuspendingPointerInputModifierNodeImpl SuspendingPointerInputModifierNode(androidx.compose.ui.input.pointer.PointerInputEventHandler)
 androidx.compose.ui.input.pointer.SuspendingPointerInputModifierNode
@@ -62080,10 +62317,10 @@ androidx.compose.ui.layout.LayoutCoordinatesKt:
     public static synthetic androidx.compose.ui.geometry.Rect boundsInWindow$default(androidx.compose.ui.layout.LayoutCoordinates)
 androidx.compose.ui.layout.LayoutElement:
     public static androidx.compose.ui.layout.LayoutModifierImpl create()
-    public static void update$62()
+    public static void update$63()
 androidx.compose.ui.layout.LayoutIdElement:
     public static androidx.compose.ui.layout.LayoutIdModifier create()
-    public static void update$63()
+    public static void update$64()
 androidx.compose.ui.layout.LayoutIdModifier:
     static void <clinit>()
     public static java.lang.Object getLayoutId()
@@ -62135,7 +62372,7 @@ androidx.compose.ui.layout.MultiContentMeasurePolicyImpl:
 androidx.compose.ui.layout.MultiContentMeasurePolicyKt
 androidx.compose.ui.layout.OnGloballyPositionedElement:
     public static androidx.compose.ui.layout.OnGloballyPositionedNode create()
-    public static void update$64()
+    public static void update$65()
 androidx.compose.ui.layout.OnGloballyPositionedModifier
 androidx.compose.ui.layout.OnLayoutRectChangedModifierKt
 androidx.compose.ui.layout.OnPlacedModifier
@@ -62143,7 +62380,7 @@ androidx.compose.ui.layout.OnPlacedNode
 androidx.compose.ui.layout.OnRemeasuredModifier
 androidx.compose.ui.layout.OnSizeChangedModifier:
     public static androidx.compose.ui.layout.OnSizeChangedNode create()
-    public static void update$65()
+    public static void update$66()
 androidx.compose.ui.layout.OnSizeChangedNode:
     public final boolean shouldAutoInvalidate
     static void <clinit>()
@@ -63406,11 +63643,11 @@ androidx.compose.ui.semantics.AdjustedSemanticsNode:
 androidx.compose.ui.semantics.AppendedSemanticsElement:
     static void <clinit>()
     public final androidx.compose.ui.semantics.CoreSemanticsModifierNode create()
-    public final void update$66()
+    public final void update$67()
 androidx.compose.ui.semantics.ClearAndSetSemanticsElement:
     static void <clinit>()
     public final androidx.compose.ui.semantics.CoreSemanticsModifierNode create()
-    public final void update$66()
+    public final void update$67()
 androidx.compose.ui.semantics.CollectionInfo:
     static void <clinit>()
 androidx.compose.ui.semantics.CollectionItemInfo
@@ -63487,16 +63724,14 @@ androidx.compose.ui.semantics.SemanticsPropertiesKt:
     public static void clearTextSubstitution$default(androidx.compose.ui.semantics.SemanticsPropertyReceiver,kotlin.jvm.functions.Function0)
     public static final void disabled(androidx.compose.ui.semantics.SemanticsPropertyReceiver)
     public static final void onClick(androidx.compose.ui.semantics.SemanticsPropertyReceiver,java.lang.String,kotlin.jvm.functions.Function0)
-    public static void onFillData$default(androidx.compose.ui.semantics.SemanticsPropertyReceiver,kotlin.jvm.functions.Function1)
-    public static final void setContentDataType(androidx.compose.ui.semantics.SemanticsPropertyReceiver,androidx.compose.ui.autofill.AndroidContentDataType)
     public static final void setContentDescription(androidx.compose.ui.semantics.SemanticsPropertyReceiver,java.lang.String)
-    public static final void setFillableData(androidx.compose.ui.semantics.SemanticsPropertyReceiver,androidx.compose.ui.autofill.AndroidFillableData)
     public static final void setHorizontalScrollAxisRange(androidx.compose.ui.semantics.SemanticsPropertyReceiver,androidx.compose.ui.semantics.ScrollAxisRange)
     public static final void setProgressBarRangeInfo(androidx.compose.ui.semantics.SemanticsPropertyReceiver,androidx.compose.ui.semantics.ProgressBarRangeInfo)
     public static final void setShowingTextSubstitution(androidx.compose.ui.semantics.SemanticsPropertyReceiver,boolean)
     public static final void setText(androidx.compose.ui.semantics.SemanticsPropertyReceiver,androidx.compose.ui.text.AnnotatedString)
     public static final void setTextSubstitution(androidx.compose.ui.semantics.SemanticsPropertyReceiver,androidx.compose.ui.text.AnnotatedString)
     public static void setTextSubstitution$default(androidx.compose.ui.semantics.SemanticsPropertyReceiver,kotlin.jvm.functions.Function1)
+    public static final void setToggleableState(androidx.compose.ui.semantics.SemanticsPropertyReceiver,androidx.compose.ui.state.ToggleableState)
     public static final void setVerticalScrollAxisRange(androidx.compose.ui.semantics.SemanticsPropertyReceiver,androidx.compose.ui.semantics.ScrollAxisRange)
     public static void showTextSubstitution$default(androidx.compose.ui.semantics.SemanticsPropertyReceiver,kotlin.jvm.functions.Function1)
 androidx.compose.ui.semantics.SemanticsPropertyKey:
@@ -68136,6 +68371,7 @@ kotlin.collections.MapsKt__MapsKt:
     public static java.util.Map plus(java.util.Map,kotlin.Pair)
     public static final void putAll(java.util.HashMap,kotlin.Pair[])
     public static final void toMap(java.util.ArrayList,java.util.LinkedHashMap)
+    public static java.util.LinkedHashMap toMutableMap(java.util.Map)
 kotlin.collections.MapsKt___MapsJvmKt
 kotlin.collections.MapsKt___MapsKt
 kotlin.collections.RingBuffer$iterator$1:
@@ -69866,6 +70102,8 @@ retrofit2.converter.gson.GsonStreamingRequestBody
 vn.edu.dhcnthainguyen.DhcnApp:
     static void <clinit>()
 vn.edu.dhcnthainguyen.MainActivity$Companion
+vn.edu.dhcnthainguyen.MainActivity$onCreate$1$1$10$1:
+    public final void invoke$3()
 vn.edu.dhcnthainguyen.MainActivity$onCreate$1$1$2$1:
     public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.MainActivity$onCreate$1$1$3$1:
@@ -69873,15 +70111,15 @@ vn.edu.dhcnthainguyen.MainActivity$onCreate$1$1$3$1:
 vn.edu.dhcnthainguyen.MainActivity$onCreate$1$1$4$1:
     public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.MainActivity$onCreate$1$1$5$1:
-    public final void invoke$12()
+    public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.MainActivity$onCreate$1$1$6$1:
-    public final void invoke$3()
+    public final void invoke$12()
 vn.edu.dhcnthainguyen.MainActivity$onCreate$1$1$7$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.MainActivity$onCreate$1$1$8$1:
-    public final void invoke$13()
-vn.edu.dhcnthainguyen.MainActivity$onCreate$1$1$9$1:
     public final void invoke$3()
+vn.edu.dhcnthainguyen.MainActivity$onCreate$1$1$9$1:
+    public final void invoke$13()
 vn.edu.dhcnthainguyen.MainActivity$special$$inlined$viewModels$default$1:
     public final androidx.lifecycle.ViewModelProvider$Factory invoke()
 vn.edu.dhcnthainguyen.MainActivity$special$$inlined$viewModels$default$2:
@@ -69898,7 +70136,7 @@ vn.edu.dhcnthainguyen.MainActivity$special$$inlined$viewModels$default$6:
     public final androidx.lifecycle.viewmodel.CreationExtras invoke()
 vn.edu.dhcnthainguyen.MainActivity:
     static void <clinit>()
-    public static final void onCreate$lambda$0$0$6(androidx.compose.runtime.MutableState,boolean)
+    public static final void onCreate$lambda$0$0$7(androidx.compose.runtime.MutableState,boolean)
 vn.edu.dhcnthainguyen.R$color
 vn.edu.dhcnthainguyen.R$drawable
 vn.edu.dhcnthainguyen.R$plurals
@@ -69950,9 +70188,21 @@ vn.edu.dhcnthainguyen.data.CertificateType:
     static void <clinit>()
 vn.edu.dhcnthainguyen.data.CertificateTypeList:
     static void <clinit>()
+vn.edu.dhcnthainguyen.data.CurriculumData:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.CurriculumOption:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.CurriculumSubject:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.CurriculumTerm:
+    static void <clinit>()
 vn.edu.dhcnthainguyen.data.ExamItem:
     static void <clinit>()
 vn.edu.dhcnthainguyen.data.ExamSchedule:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.FeedbackCategory:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.FeedbackItem:
     static void <clinit>()
 vn.edu.dhcnthainguyen.data.GradeComponent:
     static void <clinit>()
@@ -69965,6 +70215,16 @@ vn.edu.dhcnthainguyen.data.GradesResult:
 vn.edu.dhcnthainguyen.data.GraduationResult:
     static void <clinit>()
 vn.edu.dhcnthainguyen.data.GraduationSubject:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.HealthInsuranceData:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.HealthInsuranceForm:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.HealthInsurancePage:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.InsuranceMember:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.InsuranceOption:
     static void <clinit>()
 vn.edu.dhcnthainguyen.data.InvoiceDownload$OpenUrl:
     static void <clinit>()
@@ -70014,7 +70274,15 @@ vn.edu.dhcnthainguyen.data.OtpCheckResult$Challenge:
     static void <clinit>()
 vn.edu.dhcnthainguyen.data.OtpRequiredException:
     static void <clinit>()
+vn.edu.dhcnthainguyen.data.PaymentReceipt:
+    static void <clinit>()
 vn.edu.dhcnthainguyen.data.PortalException:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.PrerequisiteData:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.PrerequisiteSubject:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.ProfileFieldSpec:
     static void <clinit>()
 vn.edu.dhcnthainguyen.data.RegisteredCourse:
     static void <clinit>()
@@ -70027,6 +70295,20 @@ vn.edu.dhcnthainguyen.data.RegistrationResult:
 vn.edu.dhcnthainguyen.data.Semester:
     static void <clinit>()
 vn.edu.dhcnthainguyen.data.SessionExpiredException:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.StudentProfile:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.SurveyChoice:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.SurveyDetail:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.SurveyForm:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.SurveyGroup:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.SurveyQuestion:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.SurveyTarget:
     static void <clinit>()
 vn.edu.dhcnthainguyen.data.TimetableData:
     static void <clinit>()
@@ -70051,6 +70333,16 @@ vn.edu.dhcnthainguyen.data.TuitionLine:
 vn.edu.dhcnthainguyen.data.TuitionSummary:
     static void <clinit>()
 vn.edu.dhcnthainguyen.data.TuitionSummaryItem:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.WishCatalog:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.WishGroup:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.WishRegisteredData:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.WishRegisteredItem:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.WishSubject:
     static void <clinit>()
 vn.edu.dhcnthainguyen.notify.NotificationHelper:
     public static final vn.edu.dhcnthainguyen.notify.NotificationHelper INSTANCE
@@ -70100,8 +70392,6 @@ vn.edu.dhcnthainguyen.ui.CertificateScreenKt:
 vn.edu.dhcnthainguyen.ui.CertificateUiState:
     public static vn.edu.dhcnthainguyen.ui.CertificateUiState copy()
     public static boolean isOnlinePayment()
-vn.edu.dhcnthainguyen.ui.ComponentsKt$$InternalSyntheticLambda$7$448926284a1fb45deb1334c8a87aefe744cb58a9744db760773138cbcc15e6e9$1:
-    public final synthetic boolean f$3
 vn.edu.dhcnthainguyen.ui.ComponentsKt$$InternalSyntheticLambda$9$1e347452da801e22aceae75c7e62dce953aab9fa5d738b8e7dce858b98d589dd$1:
     public final synthetic int f$5
 vn.edu.dhcnthainguyen.ui.ComposableSingletons$AttendanceScreenKt:
@@ -70110,6 +70400,8 @@ vn.edu.dhcnthainguyen.ui.ComposableSingletons$CertificateScreenKt:
     public static final vn.edu.dhcnthainguyen.ui.ComposableSingletons$CertificateScreenKt INSTANCE
 vn.edu.dhcnthainguyen.ui.ComposableSingletons$ComponentsKt:
     public static final vn.edu.dhcnthainguyen.ui.ComposableSingletons$ComponentsKt INSTANCE
+vn.edu.dhcnthainguyen.ui.ComposableSingletons$CurriculumScreensKt:
+    public static final vn.edu.dhcnthainguyen.ui.ComposableSingletons$CurriculumScreensKt INSTANCE
 vn.edu.dhcnthainguyen.ui.ComposableSingletons$ExamsScreenKt:
     public static final vn.edu.dhcnthainguyen.ui.ComposableSingletons$ExamsScreenKt INSTANCE
 vn.edu.dhcnthainguyen.ui.ComposableSingletons$FeatureComponentsKt:
@@ -70130,12 +70422,45 @@ vn.edu.dhcnthainguyen.ui.ComposableSingletons$NotificationsScreenKt:
     public static final vn.edu.dhcnthainguyen.ui.ComposableSingletons$NotificationsScreenKt INSTANCE
 vn.edu.dhcnthainguyen.ui.ComposableSingletons$RegistrationScreenKt:
     public static final vn.edu.dhcnthainguyen.ui.ComposableSingletons$RegistrationScreenKt INSTANCE
+vn.edu.dhcnthainguyen.ui.ComposableSingletons$StudentFormsScreensKt:
+    public static final vn.edu.dhcnthainguyen.ui.ComposableSingletons$StudentFormsScreensKt INSTANCE
 vn.edu.dhcnthainguyen.ui.ComposableSingletons$TimetableScreenKt:
     public static final vn.edu.dhcnthainguyen.ui.ComposableSingletons$TimetableScreenKt INSTANCE
 vn.edu.dhcnthainguyen.ui.ComposableSingletons$TrainingScreenKt:
     public static final vn.edu.dhcnthainguyen.ui.ComposableSingletons$TrainingScreenKt INSTANCE
 vn.edu.dhcnthainguyen.ui.ComposableSingletons$TuitionScreenKt:
     public static final vn.edu.dhcnthainguyen.ui.ComposableSingletons$TuitionScreenKt INSTANCE
+vn.edu.dhcnthainguyen.ui.ComposableSingletons$WishPaymentScreensKt:
+    public static final vn.edu.dhcnthainguyen.ui.ComposableSingletons$WishPaymentScreensKt INSTANCE
+vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$$InternalSyntheticLambda$10$3345c09e9ed9151dc27690b3551374fa87c26a93f95ef0aec73ac7de5885b375$1:
+    public final synthetic boolean f$2
+    public final synthetic int f$3
+vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$$InternalSyntheticLambda$5$22fd7bee6faf48bd9164e3e60cac6fc8dee1b6143b91cf4bc69855bb61ad8e49$2:
+    public final synthetic int f$7
+vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$$InternalSyntheticLambda$5$c20a11e1f8843facdb8da1167bc3a7fae4fb2a2611ad401775f26593bb3d9f15$2:
+    public final synthetic int f$7
+vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$CurriculumScreen$1$1:
+    public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$CurriculumScreen$3$1$1$7$1:
+    public final void invoke$15()
+vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$CurriculumScreen$lambda$2$0$0$$inlined$itemsIndexed$default$1:
+    public final java.lang.Object invoke$32()
+vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$CurriculumScreen$lambda$2$0$0$$inlined$itemsIndexed$default$2:
+    public final java.lang.Object invoke$32()
+vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$CurriculumScreen$lambda$2$0$0$$inlined$itemsIndexed$default$3:
+    public final void invoke$14()
+vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$PrerequisiteScreen$1$1:
+    public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$PrerequisiteScreen$3$1$1$7$1:
+    public final void invoke$15()
+vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$PrerequisiteScreen$lambda$2$0$0$$inlined$itemsIndexed$default$1:
+    public final java.lang.Object invoke$32()
+vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$PrerequisiteScreen$lambda$2$0$0$$inlined$itemsIndexed$default$2:
+    public final java.lang.Object invoke$32()
+vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$PrerequisiteScreen$lambda$2$0$0$$inlined$itemsIndexed$default$3:
+    public final void invoke$14()
+vn.edu.dhcnthainguyen.ui.CurriculumScreensKt:
+    public static final void CurriculumOptionSelector$lambda$2(androidx.compose.runtime.MutableState,boolean)
 vn.edu.dhcnthainguyen.ui.ExamUiState:
     public static vn.edu.dhcnthainguyen.ui.ExamUiState copy()
 vn.edu.dhcnthainguyen.ui.ExamsScreenKt$$InternalSyntheticLambda$5$39b510fe427eba5e7841168fbea171fbcc776412ded1b72ae87ebe1c45450208$2:
@@ -70155,7 +70480,6 @@ vn.edu.dhcnthainguyen.ui.ExamsScreenKt$ExamsScreen$lambda$2$2$0$6$$inlined$items
 vn.edu.dhcnthainguyen.ui.ExamsScreenKt$ExamsScreen$lambda$2$2$0$6$$inlined$itemsIndexed$default$3:
     public final void invoke$14()
 vn.edu.dhcnthainguyen.ui.FeatureComponentsKt$$InternalSyntheticLambda$6$710b41a460a51c945c2f5c73670e1bcdba52370f0df204b2b576dfe3844896c2$3:
-    public final synthetic byte f$5
     public final synthetic int f$6
 vn.edu.dhcnthainguyen.ui.FeatureComponentsKt$$InternalSyntheticLambda$7$002421c87e25afe89d23637c4a203ece6a2d2ecac292484609507aafed7e2397$1:
     public final synthetic int f$3
@@ -70167,7 +70491,6 @@ vn.edu.dhcnthainguyen.ui.FeatureComponentsKt$$InternalSyntheticLambda$9$0237af29
 vn.edu.dhcnthainguyen.ui.FeatureComponentsKt$$InternalSyntheticLambda$9$1e7035748ee3d7b80063e29fcafa9eb88501a3095b372215d18f1b3aba789a39$4:
     public final synthetic int f$7
 vn.edu.dhcnthainguyen.ui.FeatureComponentsKt$$InternalSyntheticLambda$9$36a2e73d7afdf22a29a45195cbd94ba90851650a5d0fedf490ac06d7e9a380a1$4:
-    public final synthetic short f$6
     public final synthetic int f$7
 vn.edu.dhcnthainguyen.ui.FeatureComponentsKt:
     public static final void SemesterSelector$lambda$2(androidx.compose.runtime.MutableState,boolean)
@@ -70177,6 +70500,9 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel$confirmDeleteCertificate$3:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$confirmPendingRegistration$3:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$deleteWish$5:
+    public java.lang.Object L$0
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$dismissPendingRegistration$3:
     public java.lang.Object L$0
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
@@ -70184,6 +70510,13 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel$downloadInvoice$3$file$1:
     public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$downloadInvoice$3:
     public java.lang.Object L$0
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$downloadPaymentReceiptPdf$4$file$1:
+    public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$downloadPaymentReceiptPdf$4:
+    public java.lang.Object L$0
+    public java.lang.Object L$1
+    public java.lang.Object L$2
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$fetchGraduation$3:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
@@ -70207,6 +70540,8 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel$loadTimetableSemester$3:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$openPaymentDialog$3:
     public java.lang.Object L$1
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$openSurvey$4:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$payBill$4:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
@@ -70233,11 +70568,20 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadCertificates$3:
     public java.lang.Object L$0
     public java.lang.Object L$3
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadCurriculum$3:
+    public java.lang.Object L$0
+    public java.lang.Object L$1
+    public java.lang.Object L$2
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadExams$3:
     public java.lang.Object L$0
     public java.lang.Object L$1
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadFeedback$3:
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadGrades$3:
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadHealthInsurance$3:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadInvoices$3:
     public java.lang.Object L$0
@@ -70246,7 +70590,18 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadInvoices$3:
     public java.lang.Object L$3
     public java.lang.Object L$4
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadPaymentReceipts$3:
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadPrerequisites$3:
+    public java.lang.Object L$0
+    public java.lang.Object L$1
+    public java.lang.Object L$2
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadProfile$4:
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadRegistration$3:
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadSurvey$3:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadTimetable$3:
     public java.lang.Object L$0
@@ -70263,8 +70618,19 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadTuition$3:
     public java.lang.Object L$3
     public java.lang.Object L$4
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadWish$3:
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$retryTuitionBills$3:
     public java.lang.Object L$1
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$saveHealthInsurance$6:
+    public java.lang.Object L$0
+    public java.lang.Object L$1
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$saveProfile$7:
+    public java.lang.Object L$0
+    public java.lang.Object L$1
+    public java.lang.Object L$2
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$saveTraining$5:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
@@ -70274,9 +70640,13 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel$selectAttendanceSemester$3:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$selectCertificateType$2:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$selectCurriculum$3:
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$selectExamSemester$3:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$selectInvoiceSemester$3:
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$selectPrerequisiteType$3:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$selectTimetableSemester$3:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
@@ -70290,6 +70660,9 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel$setExamMidterm$4:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$submitCertificate$4:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$submitFeedback$4:
+    public java.lang.Object L$1
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$submitKtxRegistration$3:
     public java.lang.Object L$0
     public java.lang.Object L$1
@@ -70298,40 +70671,67 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel$submitKtxRegistration$3:
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$submitRegistration$3:
     public java.lang.Object L$0
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$submitSurvey$7:
+    public java.lang.Object L$0
+    public java.lang.Object L$1
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$submitWish$4:
+    public java.lang.Object L$0
+    public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel:
     public static final int $stable
     static void <clinit>()
+    public static void addInsuranceMember()
     public static void cancel()
     public static void cancelDeleteCertificate()
     public static void cancelGroup()
     public static void clearCertificateFile()
     public static void closePaymentDialog()
+    public static void closeSurveyDetail()
     public static void confirmDeleteCertificate()
     public static void confirmPendingRegistration()
+    public static void consumeExternalPdf()
     public static void consumeInvoiceEvent()
     public static void consumePaymentUrl()
+    public static void deleteWish()
     public static void dismissBillsError()
     public static void dismissCertificateMessage()
+    public static void dismissFeedbackMessage()
+    public static void dismissHealthInsuranceMessage()
     public static void dismissInvoiceMessage()
     public static void dismissPaymentError()
+    public static void dismissPaymentReceiptsMessage()
     public static void dismissPendingRegistration()
+    public static void dismissProfileMessage()
     public static void dismissRegistrationMessage()
+    public static void dismissSurveyMessage()
     public static void dismissTrainingMessage()
+    public static void dismissWishMessage()
     public static void downloadInvoice()
+    public static void downloadPaymentReceiptPdf()
     public static vn.edu.dhcnthainguyen.data.PortalRepository getRepository()
     public static void loadAttendanceIfNeeded()
     public static void loadCertificatesIfNeeded()
+    public static void loadCurriculumIfNeeded()
     public static void loadExamsIfNeeded()
+    public static void loadFeedbackIfNeeded()
     public static void loadGradesIfNeeded()
     public static void loadGraduationIfNeeded()
+    public static void loadHealthInsuranceIfNeeded()
     public static void loadInvoicesIfNeeded()
     public static void loadKtxIfNeeded()
     public static void loadMoreInvoices()
+    public static void loadPaymentReceiptsIfNeeded()
+    public static void loadPrerequisitesIfNeeded()
+    public static void loadProfileIfNeeded()
     public static void loadRegistrationIfNeeded()
+    public static void loadSurveyIfNeeded()
     public static void loadTimetableIfNeeded()
     public static void loadTrainingIfNeeded()
     public static void loadTuitionIfNeeded()
+    public static void loadWishIfNeeded()
     public static void openPaymentDialog()
+    public static void openSurvey()
     public static void payBill()
     public static void refreshAttendance()
     public static void refreshExams()
@@ -70342,30 +70742,43 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel:
     public static void refreshTuition()
     public static void register()
     public static void reloadTimetableSemester()
+    public static void removeInsuranceMember()
     public static void reportCertificateFormError()
     public static void requestDeleteCertificate()
     public static void retryTuitionBills()
+    public static void saveHealthInsurance()
+    public static void saveProfile()
     public static void saveTraining()
     public static void searchInvoices()
     public static void selectAttendanceSemester()
     public static void selectCertificateDenHocKy()
     public static void selectCertificateTuHocKy()
     public static void selectCertificateType()
+    public static void selectCurriculum()
     public static void selectExamSemester()
+    public static void selectFeedbackCategory()
     public static void selectGraduationTab()
     public static void selectInvoiceSemester()
     public static void selectKtxRoom()
     public static void selectKtxTab()
+    public static void selectPrerequisiteType()
     public static void selectTimetableMode()
     public static void selectTimetableSemester()
     public static void selectTimetableWeek()
     public static void selectTrainingSemester()
     public static void selectTuitionSemester()
+    public static void selectWishGroup()
+    public static void selectWishSubject()
     public static void setCertificateFile()
     public static void setCertificatePaymentMethod()
     public static void setExamMidterm()
+    public static void setWishThu()
+    public static void setWishTietBd()
     public static void submitCertificate()
+    public static void submitFeedback()
     public static void submitKtxRegistration()
+    public static void submitSurvey()
+    public static void submitWish()
     public static void updateCertificateBangDiemCount()
     public static void updateCertificateChiNhanh()
     public static void updateCertificateExtraAnswer()
@@ -70374,8 +70787,18 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel:
     public static void updateCertificateSoTaiKhoan()
     public static void updateCertificateSoTienDeNghi()
     public static void updateCertificateTenChuTaiKhoan()
+    public static void updateFeedbackContent()
+    public static void updateFeedbackSubject()
+    public static void updateProfileField()
+    public static void updateSurveyAnswer()
+    public static void updateSurveyOtherAnswer()
     public static void updateTrainingNote()
     public static void updateTrainingScore()
+    public static void updateWishLyDo()
+vn.edu.dhcnthainguyen.ui.FeedbackUiState:
+    public static final int $stable
+    static void <clinit>()
+    public static vn.edu.dhcnthainguyen.ui.FeedbackUiState copy()
 vn.edu.dhcnthainguyen.ui.GradesScreenKt$$InternalSyntheticLambda$5$722945345c4e73590a9b6bc3a75507d98003990544a78c71afd5e01eaea07e24$3:
     public final synthetic int f$6
 vn.edu.dhcnthainguyen.ui.GradesScreenKt$$InternalSyntheticLambda$9$ccdd775aac7ce9c8c03202fbc8f467fdfc796e79c85d7a73da99534e98096417$0:
@@ -70411,6 +70834,8 @@ vn.edu.dhcnthainguyen.ui.GraduationUiState:
     public static final int $stable
     static void <clinit>()
     public static vn.edu.dhcnthainguyen.ui.GraduationUiState copy()
+vn.edu.dhcnthainguyen.ui.HealthInsuranceUiState:
+    public static vn.edu.dhcnthainguyen.ui.HealthInsuranceUiState copy()
 vn.edu.dhcnthainguyen.ui.HomeScreenKt$$InternalSyntheticLambda$5$46ea7b75eeec2c8662345ab840f964bff2805c1d0b6e062f366c83f9258d5ef3$2:
     public final synthetic byte f$7
     public final synthetic int f$8
@@ -70484,36 +70909,130 @@ vn.edu.dhcnthainguyen.ui.LoginScreenKt$$InternalSyntheticLambda$5$d48595307aace4
     public final synthetic byte f$1
 vn.edu.dhcnthainguyen.ui.LoginScreenKt:
     public static final boolean LoginScreen$lambda$7(androidx.compose.runtime.MutableState)
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$$InternalSyntheticLambda$4$e535ba04d41c7b20403aa589af2c0282064bfe5ee2f81a07451795dae8694a11$15:
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$$InternalSyntheticLambda$4$e535ba04d41c7b20403aa589af2c0282064bfe5ee2f81a07451795dae8694a11$23:
     public final synthetic short f$8
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$10$1:
-    public static void invoke$15()
+    public static void invoke$16()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$101$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$102$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$103$1:
-    public static void invoke$16()
+    public static void invoke$17()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$105$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$106$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$107$1:
+    public final void invoke$18()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$109$1:
+    public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$11$1:
     public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$110$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$111$1:
+    public final void invoke$18()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$113$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$114$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$115$1:
+    public final void invoke$12()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$116$1:
+    public final void invoke$12()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$117$1:
+    public final void invoke$12()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$118$1:
+    public final void invoke$19()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$119$1:
+    public static void invoke$20()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$12$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$120$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$121$1:
+    public static void invoke$21()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$122$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$124$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$125$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$126$1:
+    public static void invoke$22()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$127$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$129$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$13$1:
     public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$130$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$131$1:
+    public final void invoke$12()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$132$1:
+    public final void invoke$12()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$133$1:
+    public final void invoke$12()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$134$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$135$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$137$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$138$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$139$1:
+    public final void invoke$4()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$14$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$140$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$141$1:
+    public final void invoke$19()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$142$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$143$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$145$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$146$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$147$1:
+    public final void invoke$13()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$148$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$149$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$151$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$152$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$153$1:
+    public final void invoke$13()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$154$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$155$1:
+    public final void invoke$23()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$156$1:
+    public final void invoke$23()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$157$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$158$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$16$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$17$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$18$1:
-    public final void invoke$17()
+    public final void invoke$24()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$19$1:
-    public static void invoke$18()
+    public final void invoke$19()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$2$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$20$1:
-    public static void invoke$19()
+    public static void invoke$25()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$21$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$23$1:
@@ -70521,7 +71040,7 @@ vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$23$1:
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$24$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$25$1:
-    public final void invoke$17()
+    public final void invoke$24()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$26$1:
     public final void invoke()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$28$1:
@@ -70529,13 +71048,13 @@ vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$28$1:
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$29$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$30$1:
-    public final void invoke$17()
+    public final void invoke$24()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$31$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$32$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$33$1:
-    public static void invoke$20()
+    public static void invoke$26()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$34$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$35$1:
@@ -70547,17 +71066,17 @@ vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$37$1:
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$39$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$4$1:
-    public final void invoke$21()
+    public final void invoke$27()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$40$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$41$1:
-    public final void invoke$17()
+    public final void invoke$24()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$42$1:
     public final void invoke$12()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$43$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$44$1:
-    public static void invoke$22()
+    public static void invoke$28()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$45$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$47$1:
@@ -70571,11 +71090,11 @@ vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$50$1:
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$51$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$52$1:
-    public final void invoke$23()
+    public final void invoke$29()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$53$1:
-    public final void invoke$23()
+    public final void invoke$29()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$54$1:
-    public static void invoke$24()
+    public static void invoke$30()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$55$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$56$1:
@@ -70593,13 +71112,13 @@ vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$61$1:
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$62$1:
     public final void invoke$12()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$63$1:
-    public static void invoke$25()
+    public static void invoke$31()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$64$1:
     public final void invoke$12()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$65$1:
-    public final void invoke$17()
+    public final void invoke$24()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$66$1:
-    public final void invoke$17()
+    public final void invoke$24()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$67$1:
     public final void invoke$12()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$68$1:
@@ -70615,21 +71134,21 @@ vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$71$1:
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$72$1:
     public final void invoke$12()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$73$1:
-    public static void invoke$26()
+    public static void invoke$32()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$74$1:
-    public static void invoke$27()
+    public static void invoke$33()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$75$1:
     public final void invoke$12()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$76$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$77$1:
-    public static void invoke$28()
+    public static void invoke$34()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$78$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$79$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$8$1:
-    public final void invoke$21()
+    public final void invoke$27()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$80$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$82$1:
@@ -70637,9 +71156,9 @@ vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$82$1:
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$83$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$84$1:
-    public static void invoke$29()
+    public static void invoke$35()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$85$1:
-    public static void invoke$30()
+    public static void invoke$36()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$86$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$87$1:
@@ -70651,13 +71170,13 @@ vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$9$1:
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$90$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$91$1:
-    public final void invoke$17()
+    public final void invoke$24()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$93$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$94$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$95$1:
-    public final void invoke$17()
+    public final void invoke$24()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$96$1:
     public final void invoke$13()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$97$1:
@@ -70742,12 +71261,18 @@ vn.edu.dhcnthainguyen.ui.OtpUiState:
     public static final int $stable
     static void <clinit>()
     public static vn.edu.dhcnthainguyen.ui.OtpUiState copy()
+vn.edu.dhcnthainguyen.ui.PaymentReceiptsUiState:
+    public static final int $stable
+    static void <clinit>()
+    public static vn.edu.dhcnthainguyen.ui.PaymentReceiptsUiState copy()
 vn.edu.dhcnthainguyen.ui.PendingRegistration:
     static void <clinit>()
 vn.edu.dhcnthainguyen.ui.PickedCertificateFile$Error:
     static void <clinit>()
 vn.edu.dhcnthainguyen.ui.PickedCertificateFile$Ok:
     static void <clinit>()
+vn.edu.dhcnthainguyen.ui.ProfileUiState:
+    public static vn.edu.dhcnthainguyen.ui.ProfileUiState copy()
 vn.edu.dhcnthainguyen.ui.RegistrationScreenKt$$InternalSyntheticLambda$10$e4df51a54b6ff662928e0c9082c259133bd28a7414a4bc1a9e8f663f39c94432$0:
     public final synthetic byte f$2
 vn.edu.dhcnthainguyen.ui.RegistrationScreenKt$$InternalSyntheticLambda$5$c69c4d1935b05f1a2a47227ddd86c947ab069074fb21390a653e96135cf181ff$8:
@@ -70782,6 +71307,58 @@ vn.edu.dhcnthainguyen.ui.RegistrationUiState:
     public static final int $stable
     static void <clinit>()
     public static vn.edu.dhcnthainguyen.ui.RegistrationUiState copy()
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$$InternalSyntheticLambda$5$28b85a3ae2e625322c7f7469a10279202851da9b630a22f4c249bf81a947c517$2:
+    public final synthetic int f$12
+    public final synthetic int f$13
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$$InternalSyntheticLambda$5$4f47d1a525f0e7cee315632dec1435e8260cd6aa1fd2afaece69250f3de1505f$2:
+    public final synthetic int f$11
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$$InternalSyntheticLambda$5$76b479d654fae219174ffa1764736a9717cef4f8ab6a7f2304247e775eadfee9$2:
+    public final synthetic int f$9
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$$InternalSyntheticLambda$5$d3cf9d1d4237efc3dc2589213af3ff48344b423de913eedc06fa26227582b41b$2:
+    public final synthetic boolean f$10
+    public final synthetic int f$11
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$$InternalSyntheticLambda$8$37e8064e0117f5141ac59f953e0713ef8d8b8ca2609e9200464df660cb554f0a$1:
+    public final synthetic boolean f$5
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$FeedbackScreen$1$1:
+    public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$FeedbackScreen$lambda$2$0$0$$inlined$itemsIndexed$default$1:
+    public final java.lang.Object invoke$32()
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$FeedbackScreen$lambda$2$0$0$$inlined$itemsIndexed$default$2:
+    public final java.lang.Object invoke$32()
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$FeedbackScreen$lambda$2$0$0$$inlined$itemsIndexed$default$3:
+    public final void invoke$14()
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$HealthInsuranceScreen$1$1:
+    public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$HealthInsuranceScreen$3$1$1$6$1$1$1:
+    public static vn.edu.dhcnthainguyen.data.HealthInsuranceForm invoke()
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$HealthInsuranceScreen$3$1$1$6$1$1:
+    public static void invoke$37()
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$HealthInsuranceScreen$3$1$1$6$2$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$HealthInsuranceScreen$lambda$2$0$0$$inlined$itemsIndexed$default$1:
+    public final java.lang.Object invoke$32()
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$HealthInsuranceScreen$lambda$2$0$0$$inlined$itemsIndexed$default$2:
+    public final java.lang.Object invoke$32()
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$HealthInsuranceScreen$lambda$2$0$0$$inlined$itemsIndexed$default$3:
+    public final void invoke$14()
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$StudentProfileScreen$1$1:
+    public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$StudentProfileScreen$lambda$2$0$0$$inlined$itemsIndexed$default$1:
+    public final java.lang.Object invoke$32()
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$StudentProfileScreen$lambda$2$0$0$$inlined$itemsIndexed$default$2:
+    public final java.lang.Object invoke$32()
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$StudentProfileScreen$lambda$2$0$0$$inlined$itemsIndexed$default$3:
+    public final void invoke$14()
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$SurveyFormsContent$lambda$0$0$$inlined$itemsIndexed$default$1:
+    public final java.lang.Object invoke$32()
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$SurveyFormsContent$lambda$0$0$$inlined$itemsIndexed$default$2:
+    public final java.lang.Object invoke$32()
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$SurveyFormsContent$lambda$0$0$$inlined$itemsIndexed$default$3:
+    public final void invoke$14()
+vn.edu.dhcnthainguyen.ui.StudentFormsScreensKt$SurveyScreen$1$1:
+    public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.SurveyUiState:
+    public static vn.edu.dhcnthainguyen.ui.SurveyUiState copy()
 vn.edu.dhcnthainguyen.ui.TimetableScreenKt$$InternalSyntheticLambda$5$de258e1a438f5f276d6a1d4ebe3665da88aa91a734b75c039d56ec9ebfa7219b$4:
     public final synthetic int f$10
 vn.edu.dhcnthainguyen.ui.TimetableScreenKt$$InternalSyntheticLambda$9$0f0ee5c2e7a5cf0885221682528b41be282f3424bc886c51d20368b4a0ce2903$1:
@@ -70856,6 +71433,36 @@ vn.edu.dhcnthainguyen.ui.TuitionUiState$Companion
 vn.edu.dhcnthainguyen.ui.TuitionUiState:
     public static vn.edu.dhcnthainguyen.ui.TuitionUiState copy()
     public final boolean isAllSemesters()
+vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$$InternalSyntheticLambda$5$0df879f40d5afa28d076d5219ce6b82eaf477f861711a58b586523d471764957$2:
+    public final synthetic int f$14
+    public final synthetic int f$15
+vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$$InternalSyntheticLambda$5$90b80e7b7a372a57d8e97de71059976e8d9ae29f714e04bff7fb34b693067364$2:
+    public final synthetic byte f$7
+    public final synthetic int f$8
+vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$PaymentReceiptsScreen$1$1:
+    public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$PaymentReceiptsScreen$3$1$1$5$1$1:
+    public static void invoke$38()
+vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$PaymentReceiptsScreen$lambda$2$0$0$$inlined$itemsIndexed$default$1:
+    public final java.lang.Object invoke$32()
+vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$PaymentReceiptsScreen$lambda$2$0$0$$inlined$itemsIndexed$default$2:
+    public final java.lang.Object invoke$32()
+vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$PaymentReceiptsScreen$lambda$2$0$0$$inlined$itemsIndexed$default$3:
+    public final void invoke$14()
+vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$WishRegistrationScreen$1$1:
+    public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$WishRegistrationScreen$3$1$1$7$1$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$WishRegistrationScreen$lambda$2$0$0$$inlined$itemsIndexed$default$1:
+    public final java.lang.Object invoke$32()
+vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$WishRegistrationScreen$lambda$2$0$0$$inlined$itemsIndexed$default$2:
+    public final java.lang.Object invoke$32()
+vn.edu.dhcnthainguyen.ui.WishPaymentScreensKt$WishRegistrationScreen$lambda$2$0$0$$inlined$itemsIndexed$default$3:
+    public final void invoke$14()
+vn.edu.dhcnthainguyen.ui.WishRegistrationUiState:
+    public static vn.edu.dhcnthainguyen.ui.WishRegistrationUiState copy()
+    public final java.util.List getGroupsForSelected()
+    public static boolean isInRegistrationPeriod()
 vn.edu.dhcnthainguyen.ui.theme.ThemeKt$$InternalSyntheticLambda$3$b4c037b96b9c0de6d8a2daf4aef5ee257a30310e32924b69ee6f0088e5b17592$0:
     public final synthetic byte f$2
     public final synthetic int f$3

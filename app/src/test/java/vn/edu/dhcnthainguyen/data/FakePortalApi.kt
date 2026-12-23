@@ -126,6 +126,52 @@ class FakePortalApi : PortalApi {
     var graduationResultHandler: suspend (JsonElement) -> Response<JsonElement> =
         { error("getGraduationResult chưa được cấu hình") }
 
+    // --- Chương trình đào tạo, môn tiên quyết, nguyện vọng, phiếu nộp tiền, góp ý, BHYT, lý lịch, khảo sát ---
+    var curriculumOptionsHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getCurriculumOptions chưa được cấu hình") }
+    var curriculumHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getCurriculum chưa được cấu hình") }
+    var prerequisiteTypesHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getPrerequisiteTypes chưa được cấu hình") }
+    var prerequisitesHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getPrerequisites chưa được cấu hình") }
+    var wishCatalogHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getWishCatalog chưa được cấu hình") }
+    var wishRegisteredHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getWishRegistered chưa được cấu hình") }
+    var saveWishHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("saveWish chưa được cấu hình") }
+    var deleteWishHandler: suspend (id: String, JsonElement) -> Response<JsonElement> =
+        { _, _ -> error("deleteWish chưa được cấu hình") }
+    var paymentReceiptsHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getPaymentReceipts chưa được cấu hình") }
+    var paymentReceiptDetailHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getPaymentReceiptDetail chưa được cấu hình") }
+    var printPaymentReceiptHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("printPaymentReceipt chưa được cấu hình") }
+    var feedbackCategoriesHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getFeedbackCategories chưa được cấu hình") }
+    var feedbackListHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getFeedbackList chưa được cấu hình") }
+    var submitFeedbackHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("submitFeedback chưa được cấu hình") }
+    var healthInsuranceHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getHealthInsurance chưa được cấu hình") }
+    var profileCategoriesHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getStudentProfileCategories chưa được cấu hình") }
+    var saveHealthInsuranceHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("saveHealthInsurance chưa được cấu hình") }
+    var studentProfileHandler: suspend (maSv: String, JsonElement) -> Response<JsonElement> =
+        { _, _ -> error("getStudentProfile chưa được cấu hình") }
+    var saveStudentProfileHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("saveStudentProfile chưa được cấu hình") }
+    var surveyFormsHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getSurveyForms chưa được cấu hình") }
+    var surveyQuestionsHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("getSurveyQuestions chưa được cấu hình") }
+    var saveSurveyAnswersHandler: suspend (JsonElement) -> Response<JsonElement> =
+        { error("saveSurveyAnswers chưa được cấu hình") }
+
     val loginCalls = mutableListOf<List<Any?>>()
     val refreshCalls = mutableListOf<String>()
     val notificationRequests = mutableListOf<NotificationRequest>()
@@ -169,6 +215,28 @@ class FakePortalApi : PortalApi {
     val saveTrainingEvaluationRequests = mutableListOf<JsonElement>()
     val graduationResultRequests = mutableListOf<JsonElement>()
     val ktxRegisteredListRequests = mutableListOf<Pair<String, JsonElement>>()
+    val curriculumOptionsRequests = mutableListOf<JsonElement>()
+    val curriculumRequests = mutableListOf<JsonElement>()
+    val prerequisiteTypeRequests = mutableListOf<JsonElement>()
+    val prerequisiteRequests = mutableListOf<JsonElement>()
+    val wishCatalogRequests = mutableListOf<JsonElement>()
+    val wishRegisteredRequests = mutableListOf<JsonElement>()
+    val saveWishRequests = mutableListOf<JsonElement>()
+    val deleteWishRequests = mutableListOf<Pair<String, JsonElement>>()
+    val paymentReceiptRequests = mutableListOf<JsonElement>()
+    val paymentReceiptDetailRequests = mutableListOf<JsonElement>()
+    val printPaymentReceiptRequests = mutableListOf<JsonElement>()
+    val feedbackCategoryRequests = mutableListOf<JsonElement>()
+    val feedbackListRequests = mutableListOf<JsonElement>()
+    val submitFeedbackRequests = mutableListOf<JsonElement>()
+    val healthInsuranceRequests = mutableListOf<JsonElement>()
+    val profileCategoryRequests = mutableListOf<JsonElement>()
+    val saveHealthInsuranceRequests = mutableListOf<JsonElement>()
+    val studentProfileRequests = mutableListOf<Pair<String, JsonElement>>()
+    val saveStudentProfileRequests = mutableListOf<JsonElement>()
+    val surveyFormsRequests = mutableListOf<JsonElement>()
+    val surveyQuestionsRequests = mutableListOf<JsonElement>()
+    val saveSurveyAnswersRequests = mutableListOf<JsonElement>()
 
     override suspend fun login(
         grantType: String,
@@ -431,6 +499,123 @@ class FakePortalApi : PortalApi {
     override suspend fun getGraduationResult(body: JsonElement): Response<JsonElement> {
         graduationResultRequests += body
         return graduationResultHandler(body)
+    }
+
+    // --- Chương trình đào tạo, môn tiên quyết ---
+    override suspend fun getCurriculumOptions(body: JsonElement): Response<JsonElement> {
+        curriculumOptionsRequests += body
+        return curriculumOptionsHandler(body)
+    }
+
+    override suspend fun getCurriculum(body: JsonElement): Response<JsonElement> {
+        curriculumRequests += body
+        return curriculumHandler(body)
+    }
+
+    override suspend fun getPrerequisiteTypes(body: JsonElement): Response<JsonElement> {
+        prerequisiteTypeRequests += body
+        return prerequisiteTypesHandler(body)
+    }
+
+    override suspend fun getPrerequisites(body: JsonElement): Response<JsonElement> {
+        prerequisiteRequests += body
+        return prerequisitesHandler(body)
+    }
+
+    // --- Nguyện vọng ---
+    override suspend fun getWishCatalog(body: JsonElement): Response<JsonElement> {
+        wishCatalogRequests += body
+        return wishCatalogHandler(body)
+    }
+
+    override suspend fun getWishRegistered(body: JsonElement): Response<JsonElement> {
+        wishRegisteredRequests += body
+        return wishRegisteredHandler(body)
+    }
+
+    override suspend fun saveWish(body: JsonElement): Response<JsonElement> {
+        saveWishRequests += body
+        return saveWishHandler(body)
+    }
+
+    override suspend fun deleteWish(idMonNguyenVong: String, body: JsonElement): Response<JsonElement> {
+        deleteWishRequests += idMonNguyenVong to body
+        return deleteWishHandler(idMonNguyenVong, body)
+    }
+
+    // --- Phiếu nộp tiền ---
+    override suspend fun getPaymentReceipts(body: JsonElement): Response<JsonElement> {
+        paymentReceiptRequests += body
+        return paymentReceiptsHandler(body)
+    }
+
+    override suspend fun getPaymentReceiptDetail(body: JsonElement): Response<JsonElement> {
+        paymentReceiptDetailRequests += body
+        return paymentReceiptDetailHandler(body)
+    }
+
+    override suspend fun printPaymentReceipt(body: JsonElement): Response<JsonElement> {
+        printPaymentReceiptRequests += body
+        return printPaymentReceiptHandler(body)
+    }
+
+    // --- Gửi ý kiến ---
+    override suspend fun getFeedbackCategories(body: JsonElement): Response<JsonElement> {
+        feedbackCategoryRequests += body
+        return feedbackCategoriesHandler(body)
+    }
+
+    override suspend fun getFeedbackList(body: JsonElement): Response<JsonElement> {
+        feedbackListRequests += body
+        return feedbackListHandler(body)
+    }
+
+    override suspend fun submitFeedback(body: JsonElement): Response<JsonElement> {
+        submitFeedbackRequests += body
+        return submitFeedbackHandler(body)
+    }
+
+    // --- BHYT ---
+    override suspend fun getHealthInsurance(body: JsonElement): Response<JsonElement> {
+        healthInsuranceRequests += body
+        return healthInsuranceHandler(body)
+    }
+
+    override suspend fun getStudentProfileCategories(body: JsonElement): Response<JsonElement> {
+        profileCategoryRequests += body
+        return profileCategoriesHandler(body)
+    }
+
+    override suspend fun saveHealthInsurance(body: JsonElement): Response<JsonElement> {
+        saveHealthInsuranceRequests += body
+        return saveHealthInsuranceHandler(body)
+    }
+
+    // --- Lý lịch ---
+    override suspend fun getStudentProfile(maSv: String, body: JsonElement): Response<JsonElement> {
+        studentProfileRequests += maSv to body
+        return studentProfileHandler(maSv, body)
+    }
+
+    override suspend fun saveStudentProfile(body: JsonElement): Response<JsonElement> {
+        saveStudentProfileRequests += body
+        return saveStudentProfileHandler(body)
+    }
+
+    // --- Khảo sát đánh giá ---
+    override suspend fun getSurveyForms(body: JsonElement): Response<JsonElement> {
+        surveyFormsRequests += body
+        return surveyFormsHandler(body)
+    }
+
+    override suspend fun getSurveyQuestions(body: JsonElement): Response<JsonElement> {
+        surveyQuestionsRequests += body
+        return surveyQuestionsHandler(body)
+    }
+
+    override suspend fun saveSurveyAnswers(body: JsonElement): Response<JsonElement> {
+        saveSurveyAnswersRequests += body
+        return saveSurveyAnswersHandler(body)
     }
 }
 

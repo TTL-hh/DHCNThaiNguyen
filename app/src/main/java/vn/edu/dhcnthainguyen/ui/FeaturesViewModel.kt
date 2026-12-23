@@ -31,21 +31,31 @@ import vn.edu.dhcnthainguyen.data.KtxRoomBlock
 import vn.edu.dhcnthainguyen.data.jsonObject
 import vn.edu.dhcnthainguyen.data.CertificateSubmission
 import vn.edu.dhcnthainguyen.data.CertificateType
+import vn.edu.dhcnthainguyen.data.CurriculumData
+import vn.edu.dhcnthainguyen.data.CurriculumOption
+import vn.edu.dhcnthainguyen.data.PrerequisiteData
 import vn.edu.dhcnthainguyen.data.ExamSchedule
 import vn.edu.dhcnthainguyen.data.FeatureJson
 import vn.edu.dhcnthainguyen.data.GradesResult
 import vn.edu.dhcnthainguyen.data.GraduationResult
+import vn.edu.dhcnthainguyen.data.HealthInsuranceData
+import vn.edu.dhcnthainguyen.data.HealthInsuranceForm
+import vn.edu.dhcnthainguyen.data.InsuranceMember
 import vn.edu.dhcnthainguyen.data.InvoiceDownload
 import vn.edu.dhcnthainguyen.data.InvoiceItem
 import vn.edu.dhcnthainguyen.data.InvoicePage
 import vn.edu.dhcnthainguyen.data.InvoiceProvider
 import vn.edu.dhcnthainguyen.data.OtpRequiredException
+import vn.edu.dhcnthainguyen.data.PROFILE_FIELDS
+import vn.edu.dhcnthainguyen.data.PaymentReceipt
 import vn.edu.dhcnthainguyen.data.RegisteredCourse
 import vn.edu.dhcnthainguyen.data.RegistrationData
 import vn.edu.dhcnthainguyen.data.RegistrationGroup
 import vn.edu.dhcnthainguyen.data.RegistrationResult
 import vn.edu.dhcnthainguyen.data.Semester
 import vn.edu.dhcnthainguyen.data.SessionExpiredException
+import vn.edu.dhcnthainguyen.data.SurveyGroup
+import vn.edu.dhcnthainguyen.data.SurveyQuestion
 import vn.edu.dhcnthainguyen.data.TimetableData
 import vn.edu.dhcnthainguyen.data.TimetableWeek
 import vn.edu.dhcnthainguyen.data.TrainingEvaluation
@@ -53,9 +63,12 @@ import vn.edu.dhcnthainguyen.data.TuitionBills
 import vn.edu.dhcnthainguyen.data.TuitionDetail
 import vn.edu.dhcnthainguyen.data.TuitionBill
 import vn.edu.dhcnthainguyen.data.TuitionSummary
+import vn.edu.dhcnthainguyen.data.WishRegisteredItem
 import java.io.File
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.time.format.ResolverStyle
 
 // ---------------------------------------------------------------------------
 // State
@@ -286,6 +299,26 @@ data class GraduationUiState(
 // ViewModel
 // ---------------------------------------------------------------------------
 
+data class CurriculumUiState(
+    val loading: Boolean = false,
+    val loadingData: Boolean = false,
+    val loaded: Boolean = false,
+    val error: String? = null,
+    val options: List<CurriculumOption> = emptyList(),
+    val selected: CurriculumOption? = null,
+    val data: CurriculumData? = null
+)
+
+data class PrerequisiteUiState(
+    val loading: Boolean = false,
+    val loadingData: Boolean = false,
+    val loaded: Boolean = false,
+    val error: String? = null,
+    val types: List<CurriculumOption> = emptyList(),
+    val selected: CurriculumOption? = null,
+    val data: PrerequisiteData? = null
+)
+
 class FeaturesViewModel(application: Application) : AndroidViewModel(application) {
 
     private val app = application as DhcnApp
@@ -324,6 +357,34 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     private val _graduation = MutableStateFlow(GraduationUiState())
     val graduation: StateFlow<GraduationUiState> = _graduation.asStateFlow()
 
+    private val _curriculum = MutableStateFlow(CurriculumUiState())
+    val curriculum: StateFlow<CurriculumUiState> = _curriculum.asStateFlow()
+
+    private val _prerequisites = MutableStateFlow(PrerequisiteUiState())
+    val prerequisites: StateFlow<PrerequisiteUiState> = _prerequisites.asStateFlow()
+
+    private val _wish = MutableStateFlow(WishRegistrationUiState())
+    val wish: StateFlow<WishRegistrationUiState> = _wish.asStateFlow()
+
+    private val _paymentReceipts = MutableStateFlow(PaymentReceiptsUiState())
+    val paymentReceipts: StateFlow<PaymentReceiptsUiState> = _paymentReceipts.asStateFlow()
+
+    private val _feedback = MutableStateFlow(FeedbackUiState())
+    val feedback: StateFlow<FeedbackUiState> = _feedback.asStateFlow()
+
+    private val _healthInsurance = MutableStateFlow(HealthInsuranceUiState())
+    val healthInsurance: StateFlow<HealthInsuranceUiState> = _healthInsurance.asStateFlow()
+
+    private val _profile = MutableStateFlow(ProfileUiState())
+    val profile: StateFlow<ProfileUiState> = _profile.asStateFlow()
+
+    private val _survey = MutableStateFlow(SurveyUiState())
+    val survey: StateFlow<SurveyUiState> = _survey.asStateFlow()
+
+    /** Tệp PDF cần mở từ các màn hình khác (phiếu nộp tiền...), MainActivity sẽ xử lý. */
+    private val _externalPdf = MutableStateFlow<File?>(null)
+    val externalPdf: StateFlow<File?> = _externalPdf.asStateFlow()
+
     /** Thông báo phiên hết hạn / cần OTP để MainActivity đưa người dùng về màn đăng nhập. */
     private val _sessionLost = MutableStateFlow<String?>(null)
     val sessionLost: StateFlow<String?> = _sessionLost.asStateFlow()
@@ -344,7 +405,20 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
         _attendance.value = AttendanceUiState()
         _training.value = TrainingUiState()
         _graduation.value = GraduationUiState()
+        _curriculum.value = CurriculumUiState()
+        _prerequisites.value = PrerequisiteUiState()
+        _wish.value = WishRegistrationUiState()
+        _paymentReceipts.value = PaymentReceiptsUiState()
+        _feedback.value = FeedbackUiState()
+        _healthInsurance.value = HealthInsuranceUiState()
+        _profile.value = ProfileUiState()
+        _survey.value = SurveyUiState()
+        _externalPdf.value = null
         _sessionLost.value = null
+    }
+
+    fun consumeExternalPdf() {
+        _externalPdf.value = null
     }
 
     // ---------------------------------------------------------------------
@@ -2040,6 +2114,937 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
             }
         }
     }
+    // ------------------------- Chương trình đào tạo -------------------------
+
+    fun loadCurriculumIfNeeded() {
+        val state = _curriculum.value
+        if (state.loaded || state.loading || state.loadingData) return
+        reloadCurriculum()
+    }
+
+    fun reloadCurriculum() {
+        if (_curriculum.value.loading || _curriculum.value.loadingData) return
+        _curriculum.update { it.copy(loading = true, error = null) }
+        launchCatching("curriculum", onError = { msg ->
+            _curriculum.update { it.copy(loading = false, loadingData = false, error = msg) }
+        }) {
+            val options = repository.getCurriculumOptions()
+            val previous = _curriculum.value.selected
+            val selected = options.firstOrNull { previous != null && it.value == previous.value }
+                ?: options.firstOrNull { it.isDefault }
+                ?: options.firstOrNull()
+            if (selected == null) {
+                _curriculum.update {
+                    it.copy(
+                        loading = false,
+                        loadingData = false,
+                        loaded = true,
+                        error = null,
+                        options = emptyList(),
+                        selected = null,
+                        data = null
+                    )
+                }
+                return@launchCatching
+            }
+            _curriculum.update {
+                it.copy(options = options, selected = selected, loadingData = true, error = null)
+            }
+            val data = repository.getCurriculum(selected)
+            _curriculum.update {
+                it.copy(data = data, loading = false, loadingData = false, loaded = true, error = null)
+            }
+        }
+    }
+
+    fun selectCurriculum(option: CurriculumOption) {
+        val state = _curriculum.value
+        if (state.selected?.value == option.value || state.loadingData) return
+        _curriculum.update {
+            it.copy(selected = option, loadingData = true, error = null, data = null)
+        }
+        launchCatching("curriculumDetail", onError = { msg ->
+            _curriculum.update { it.copy(loadingData = false, error = msg) }
+        }) {
+            val data = repository.getCurriculum(option)
+            _curriculum.update { state ->
+                if (state.selected?.value != option.value) state.copy(loadingData = false)
+                else state.copy(data = data, loadingData = false, error = null)
+            }
+        }
+    }
+
+    // ------------------------- Môn học tiên quyết -------------------------
+
+    fun loadPrerequisitesIfNeeded() {
+        val state = _prerequisites.value
+        if (state.loaded || state.loading || state.loadingData) return
+        reloadPrerequisites()
+    }
+
+    fun reloadPrerequisites() {
+        if (_prerequisites.value.loading || _prerequisites.value.loadingData) return
+        _prerequisites.update { it.copy(loading = true, error = null) }
+        launchCatching("prerequisites", onError = { msg ->
+            _prerequisites.update { it.copy(loading = false, loadingData = false, error = msg) }
+        }) {
+            val types = repository.getPrerequisiteTypes()
+            val previous = _prerequisites.value.selected
+            val selected = types.firstOrNull { previous != null && it.value == previous.value }
+                ?: types.firstOrNull { it.isDefault }
+                ?: types.firstOrNull()
+            if (selected == null) {
+                _prerequisites.update {
+                    it.copy(
+                        loading = false,
+                        loadingData = false,
+                        loaded = true,
+                        error = null,
+                        types = emptyList(),
+                        selected = null,
+                        data = null
+                    )
+                }
+                return@launchCatching
+            }
+            _prerequisites.update {
+                it.copy(types = types, selected = selected, loadingData = true, error = null)
+            }
+            val data = repository.getPrerequisites(selected)
+            _prerequisites.update {
+                it.copy(data = data, loading = false, loadingData = false, loaded = true, error = null)
+            }
+        }
+    }
+
+    fun selectPrerequisiteType(type: CurriculumOption) {
+        val state = _prerequisites.value
+        if (state.selected?.value == type.value || state.loadingData) return
+        _prerequisites.update {
+            it.copy(selected = type, loadingData = true, error = null, data = null)
+        }
+        launchCatching("prerequisiteDetail", onError = { msg ->
+            _prerequisites.update { it.copy(loadingData = false, error = msg) }
+        }) {
+            val data = repository.getPrerequisites(type)
+            _prerequisites.update { state ->
+                if (state.selected?.value != type.value) state.copy(loadingData = false)
+                else state.copy(data = data, loadingData = false, error = null)
+            }
+        }
+    }
+
+    // ------------------------- Đăng ký môn nguyện vọng -------------------------
+
+    fun loadWishIfNeeded() {
+        val state = _wish.value
+        if (state.loaded || state.loading || state.refreshing) return
+        reloadWish()
+    }
+
+    fun reloadWish() {
+        val state = _wish.value
+        if (state.loading || state.refreshing) return
+        _wish.update {
+            if (state.loaded) it.copy(refreshing = true, error = null)
+            else it.copy(loading = true, error = null)
+        }
+        launchCatching("wish", onError = { msg ->
+            _wish.update { it.copy(loading = false, refreshing = false, error = msg) }
+        }) {
+            val catalog = repository.getWishCatalog()
+            val registered = repository.getWishRegistered()
+            _wish.update { current ->
+                val selectedMaMon = current.selectedMaMon
+                    ?.takeIf { m -> catalog.subjects.any { it.maMon == m } }
+                    ?: catalog.subjects.firstOrNull()?.maMon
+                val groups = catalog.groupsOf(selectedMaMon)
+                val selectedGroupKey = current.selectedGroupKey
+                    ?.takeIf { key -> groups.any { it.key == key } }
+                    ?: groups.firstOrNull()?.key
+                current.copy(
+                    catalog = catalog,
+                    registered = registered,
+                    selectedMaMon = selectedMaMon,
+                    selectedGroupKey = selectedGroupKey,
+                    loading = false,
+                    refreshing = false,
+                    loaded = true,
+                    error = null
+                )
+            }
+        }
+    }
+
+    fun selectWishSubject(maMon: String) {
+        _wish.update { state ->
+            val groups = state.catalog.groupsOf(maMon)
+            state.copy(
+                selectedMaMon = maMon,
+                selectedGroupKey = groups.firstOrNull()?.key,
+                message = null
+            )
+        }
+    }
+
+    fun selectWishGroup(key: String) {
+        _wish.update { it.copy(selectedGroupKey = key, message = null) }
+    }
+
+    fun updateWishLyDo(value: String) {
+        _wish.update { it.copy(lyDo = value) }
+    }
+
+    fun setWishThu(thu: Int) {
+        _wish.update { it.copy(thu = thu.coerceIn(2, 8), message = null) }
+    }
+
+    fun setWishTietBd(tiet: Int?) {
+        _wish.update { it.copy(tietBd = tiet, message = null) }
+    }
+
+    fun submitWish() {
+        val state = _wish.value
+        if (state.submitting) return
+        val subject = state.selectedSubject
+        val group = state.selectedGroup
+        val idToHoc = group?.idToHoc
+        val maMon = subject?.maMon ?: group?.maMon
+        val error = when {
+            !state.loaded -> "Chưa tải được danh sách môn học."
+            !state.registered.isTrongThoiGianDangKy -> "Hiện không trong thời gian đăng ký nguyện vọng."
+            maMon.isNullOrBlank() -> "Hãy chọn môn học."
+            group == null || idToHoc == null -> "Hãy chọn nhóm tổ."
+            state.registered.isKiemTraCtdt && !group.isCtdt ->
+                "Nhóm tổ này ngoài chương trình đào tạo, không thể đăng ký."
+            state.catalog.isShowTime && state.tietBd == null -> "Hãy chọn tiết bắt đầu."
+            else -> null
+        }
+        if (error != null) {
+            _wish.update { it.copy(message = error, messageIsError = true) }
+            return
+        }
+        if (maMon == null || group == null || idToHoc == null) return
+        val slots = state.tietBd?.let { listOf(state.thu to it) } ?: emptyList()
+        _wish.update { it.copy(submitting = true, message = null) }
+        launchCatching("wishSubmit", onError = { msg ->
+            _wish.update { it.copy(submitting = false, message = msg, messageIsError = true) }
+        }) {
+            val response = repository.saveWish(maMon, idToHoc, state.lyDo.trim(), slots)
+            FeatureJson.businessError(response, "Gửi đăng ký nguyện vọng không thành công.")
+                ?.let { throw vn.edu.dhcnthainguyen.data.PortalException(it) }
+            val registered = repository.getWishRegistered()
+            _wish.update {
+                it.copy(
+                    registered = registered,
+                    submitting = false,
+                    lyDo = "",
+                    tietBd = null,
+                    message = "Đã gửi đăng ký nguyện vọng môn ${subject?.displayName ?: maMon}.",
+                    messageIsError = false
+                )
+            }
+        }
+    }
+
+    fun deleteWish(item: WishRegisteredItem) {
+        val id = item.idMonNguyenVong
+        val state = _wish.value
+        if (state.deletingId != null) return
+        if (id.isNullOrBlank()) {
+            _wish.update { it.copy(message = "Không xác định được mã nguyện vọng để xoá.", messageIsError = true) }
+            return
+        }
+        if (!item.isChoPhepXoa) {
+            _wish.update { it.copy(message = "Nguyện vọng này không được phép xoá.", messageIsError = true) }
+            return
+        }
+        _wish.update { it.copy(deletingId = id, message = null) }
+        launchCatching("wishDelete", onError = { msg ->
+            _wish.update { it.copy(deletingId = null, message = msg, messageIsError = true) }
+        }) {
+            val response = repository.deleteWish(id)
+            FeatureJson.businessError(response, "Xoá nguyện vọng không thành công.")
+                ?.let { throw vn.edu.dhcnthainguyen.data.PortalException(it) }
+            val registered = repository.getWishRegistered()
+            _wish.update {
+                it.copy(
+                    registered = registered,
+                    deletingId = null,
+                    message = "Đã xoá nguyện vọng ${item.subjectName}.",
+                    messageIsError = false
+                )
+            }
+        }
+    }
+
+    fun dismissWishMessage() {
+        _wish.update { it.copy(message = null, messageIsError = false) }
+    }
+
+    // ------------------------- Các khoản đóng nộp -------------------------
+
+    fun loadPaymentReceiptsIfNeeded() {
+        val state = _paymentReceipts.value
+        if (state.loaded || state.loading || state.refreshing) return
+        reloadPaymentReceipts()
+    }
+
+    fun reloadPaymentReceipts() {
+        val state = _paymentReceipts.value
+        if (state.loading || state.refreshing) return
+        _paymentReceipts.update {
+            if (state.loaded) it.copy(refreshing = true, error = null)
+            else it.copy(loading = true, error = null)
+        }
+        launchCatching("paymentReceipts", onError = { msg ->
+            _paymentReceipts.update { it.copy(loading = false, refreshing = false, error = msg) }
+        }) {
+            val items = repository.getPaymentReceipts()
+            _paymentReceipts.update {
+                it.copy(
+                    items = items,
+                    loading = false,
+                    refreshing = false,
+                    loaded = true,
+                    error = null
+                )
+            }
+        }
+    }
+
+    fun downloadPaymentReceiptPdf(item: PaymentReceipt, mode: PaymentPdfMode) {
+        val state = _paymentReceipts.value
+        if (state.downloadingKey != null) return
+        val id = item.idPhieuBao
+        if (id.isNullOrBlank()) {
+            _paymentReceipts.update {
+                it.copy(message = "Phiếu này không có mã để in.", messageIsError = true)
+            }
+            return
+        }
+        val key = "$id-${mode.name}"
+        _paymentReceipts.update { it.copy(downloadingKey = key, message = null) }
+        launchCatching("paymentReceiptPdf", onError = { msg ->
+            _paymentReceipts.update { it.copy(downloadingKey = null, message = msg, messageIsError = true) }
+        }) {
+            val bytes = if (mode.sub != null) {
+                repository.printPaymentReceiptPdf(id, mode.sub)
+            } else {
+                repository.getPaymentReceiptDetailPdf(id)
+            }
+            val safeId = id.replace(Regex("[^A-Za-z0-9_-]"), "_")
+            val fileName = if (mode == PaymentPdfMode.DETAIL) {
+                "chi-tiet-phieu-$safeId.pdf"
+            } else {
+                "phieu-nop-tien-$safeId-${mode.name.lowercase()}.pdf"
+            }
+            val file = withContext(Dispatchers.IO) {
+                val dir = File(app.cacheDir, "payments").apply { mkdirs() }
+                File(dir, fileName).apply { writeBytes(bytes) }
+            }
+            _paymentReceipts.update {
+                it.copy(
+                    downloadingKey = null,
+                    message = "Đã tạo tệp PDF ${item.title} (${mode.label}).",
+                    messageIsError = false
+                )
+            }
+            _externalPdf.value = file
+        }
+    }
+
+    fun dismissPaymentReceiptsMessage() {
+        _paymentReceipts.update { it.copy(message = null, messageIsError = false) }
+    }
+
+    // ------------------------- Gửi ý kiến -------------------------
+
+    fun loadFeedbackIfNeeded() {
+        val state = _feedback.value
+        if (state.loaded || state.loading || state.refreshing) return
+        reloadFeedback()
+    }
+
+    fun reloadFeedback() {
+        val state = _feedback.value
+        if (state.loading || state.refreshing) return
+        _feedback.update {
+            if (state.loaded) it.copy(refreshing = true, error = null)
+            else it.copy(loading = true, error = null)
+        }
+        launchCatching("feedback", onError = { msg ->
+            _feedback.update { it.copy(loading = false, refreshing = false, error = msg) }
+        }) {
+            val categories = runCatching { repository.getFeedbackCategories() }.getOrDefault(emptyList())
+            val items = repository.getFeedbackList()
+            _feedback.update { current ->
+                current.copy(
+                    categories = categories,
+                    items = items,
+                    selectedCategoryId = current.selectedCategoryId
+                        ?.takeIf { id -> categories.any { it.id == id } }
+                        ?: categories.firstOrNull()?.id,
+                    loading = false,
+                    refreshing = false,
+                    loaded = true,
+                    error = null
+                )
+            }
+        }
+    }
+
+    fun selectFeedbackCategory(id: String) {
+        _feedback.update { it.copy(selectedCategoryId = id.ifBlank { null }) }
+    }
+
+    fun updateFeedbackSubject(value: String) {
+        _feedback.update { it.copy(chuDe = value) }
+    }
+
+    fun updateFeedbackContent(value: String) {
+        _feedback.update { it.copy(noiDung = value) }
+    }
+
+    fun submitFeedback() {
+        val state = _feedback.value
+        if (state.submitting) return
+        val chuDe = state.chuDe.trim()
+        val noiDung = state.noiDung.trim()
+        val error = when {
+            chuDe.isEmpty() -> "Hãy nhập chủ đề ý kiến."
+            noiDung.isEmpty() -> "Hãy nhập nội dung ý kiến."
+            else -> null
+        }
+        if (error != null) {
+            _feedback.update { it.copy(message = error, messageIsError = true) }
+            return
+        }
+        val maNguoiGui = app.session.userName.orEmpty()
+        val tenNguoiGui = app.session.displayName?.takeIf { it.isNotBlank() }
+            ?: app.session.userName.orEmpty()
+        val ngayGui = LocalDateTime.now().format(FeedbackTimeFormat)
+        _feedback.update { it.copy(submitting = true, message = null) }
+        launchCatching("feedbackSubmit", onError = { msg ->
+            _feedback.update { it.copy(submitting = false, message = msg, messageIsError = true) }
+        }) {
+            val response = repository.submitFeedback(
+                categoryId = state.selectedCategoryId.orEmpty(),
+                chuDe = chuDe,
+                noiDung = noiDung,
+                maNguoiGui = maNguoiGui,
+                tenNguoiGui = tenNguoiGui,
+                ngayGui = ngayGui
+            )
+            val items = runCatching { repository.getFeedbackList() }.getOrNull() ?: response
+            _feedback.update {
+                it.copy(
+                    items = items,
+                    submitting = false,
+                    chuDe = "",
+                    noiDung = "",
+                    selectedCategoryId = it.categories.firstOrNull()?.id,
+                    message = "Đã gửi ý kiến đến nhà trường.",
+                    messageIsError = false
+                )
+            }
+        }
+    }
+
+    fun dismissFeedbackMessage() {
+        _feedback.update { it.copy(message = null, messageIsError = false) }
+    }
+
+    // ------------------------- BHYT sinh viên -------------------------
+
+    fun loadHealthInsuranceIfNeeded() {
+        val state = _healthInsurance.value
+        if (state.loaded || state.loading || state.refreshing) return
+        reloadHealthInsurance()
+    }
+
+    fun reloadHealthInsurance() {
+        val state = _healthInsurance.value
+        if (state.loading || state.refreshing) return
+        _healthInsurance.update {
+            if (state.loaded) it.copy(refreshing = true, error = null)
+            else it.copy(loading = true, error = null)
+        }
+        launchCatching("healthInsurance", onError = { msg ->
+            _healthInsurance.update { it.copy(loading = false, refreshing = false, error = msg) }
+        }) {
+            val page = repository.getHealthInsurance()
+            _healthInsurance.update {
+                it.copy(
+                    form = page.form,
+                    data = HealthInsuranceData(page.hospitals, page.levels),
+                    loading = false,
+                    refreshing = false,
+                    loaded = true,
+                    error = null
+                )
+            }
+        }
+    }
+
+    fun updateHealthInsuranceForm(transform: (HealthInsuranceForm) -> HealthInsuranceForm) {
+        _healthInsurance.update { state ->
+            state.copy(form = transform(state.form), message = null, messageIsError = false)
+        }
+    }
+
+    fun addInsuranceMember() {
+        updateHealthInsuranceForm { form ->
+            form.copy(members = form.members + InsuranceMember())
+        }
+    }
+
+    fun removeInsuranceMember(index: Int) {
+        updateHealthInsuranceForm { form ->
+            if (index !in form.members.indices) return@updateHealthInsuranceForm form
+            form.copy(members = form.members.filterIndexed { i, _ -> i != index })
+        }
+    }
+
+    fun saveHealthInsurance() {
+        val state = _healthInsurance.value
+        if (state.saving) return
+        val form = state.form
+        val maBhyt = form.maBhyt.trim()
+        if (maBhyt.isEmpty()) {
+            _healthInsurance.update {
+                it.copy(message = "Hãy nhập mã BHYT.", messageIsError = true)
+            }
+            return
+        }
+        if (form.idBenhVien.isBlank()) {
+            _healthInsurance.update {
+                it.copy(message = "Hãy chọn bệnh viện đăng ký khám chữa bệnh.", messageIsError = true)
+            }
+            return
+        }
+        val normalizedMembers = mutableListOf<InsuranceMember>()
+        form.members.forEachIndexed { index, member ->
+            val soCmnd = member.soCmnd.trim()
+            val hoTen = member.hoTen.trim()
+            val ngaySinhRaw = member.ngaySinh.trim()
+            val hasAnyData = soCmnd.isNotEmpty() || hoTen.isNotEmpty() || ngaySinhRaw.isNotEmpty() ||
+                member.phai != null || member.moiQuanHe.isNotBlank() || member.soBhxh.isNotBlank()
+            if (!hasAnyData) return@forEachIndexed
+            if (soCmnd.isEmpty() || hoTen.isEmpty()) {
+                _healthInsurance.update {
+                    it.copy(
+                        message = "Thành viên thứ ${index + 1}: cần nhập đủ số CMND và họ tên.",
+                        messageIsError = true
+                    )
+                }
+                return
+            }
+            val ngaySinh = if (ngaySinhRaw.isEmpty()) {
+                ""
+            } else {
+                normalizeDdMmYyyy(ngaySinhRaw) ?: run {
+                    _healthInsurance.update {
+                        it.copy(
+                            message = "Thành viên thứ ${index + 1}: ngày sinh không hợp lệ (nhập dd/MM/yyyy).",
+                            messageIsError = true
+                        )
+                    }
+                    return
+                }
+            }
+            normalizedMembers += member.copy(
+                soCmnd = soCmnd,
+                hoTen = hoTen,
+                ngaySinh = ngaySinh,
+                moiQuanHe = member.moiQuanHe.trim(),
+                soBhxh = member.soBhxh.trim()
+            )
+        }
+        val normalizedForm = form.copy(
+            maBhyt = maBhyt,
+            maHoGd = form.maHoGd.trim(),
+            soHoKhau = form.soHoKhau.trim(),
+            members = normalizedMembers
+        )
+        _healthInsurance.update { it.copy(saving = true, message = null) }
+        launchCatching("healthInsuranceSave", onError = { msg ->
+            _healthInsurance.update { it.copy(saving = false, message = msg, messageIsError = true) }
+        }) {
+            val response = repository.saveHealthInsurance(normalizedForm)
+            FeatureJson.businessError(response, "Cập nhật thông tin BHYT không thành công.")
+                ?.let { throw vn.edu.dhcnthainguyen.data.PortalException(it) }
+            val refreshed = runCatching { repository.getHealthInsurance() }.getOrNull()
+            _healthInsurance.update { current ->
+                current.copy(
+                    form = refreshed?.form ?: normalizedForm,
+                    data = refreshed?.let { HealthInsuranceData(it.hospitals, it.levels) } ?: current.data,
+                    saving = false,
+                    message = "Đã cập nhật thông tin BHYT.",
+                    messageIsError = false
+                )
+            }
+        }
+    }
+
+    fun dismissHealthInsuranceMessage() {
+        _healthInsurance.update { it.copy(message = null, messageIsError = false) }
+    }
+
+    // ------------------------- Lý lịch sinh viên -------------------------
+
+    fun loadProfileIfNeeded() {
+        val state = _profile.value
+        if (state.loaded || state.loading || state.refreshing) return
+        reloadProfile()
+    }
+
+    fun reloadProfile() {
+        val state = _profile.value
+        if (state.loading || state.refreshing) return
+        val maSv = app.session.userName.orEmpty()
+        if (maSv.isBlank()) {
+            _profile.update { it.copy(error = "Không xác định được mã sinh viên.") }
+            return
+        }
+        _profile.update {
+            if (state.loaded) it.copy(refreshing = true, error = null)
+            else it.copy(loading = true, error = null)
+        }
+        launchCatching("profile", onError = { msg ->
+            _profile.update { it.copy(loading = false, refreshing = false, error = msg) }
+        }) {
+            val profile = repository.getStudentProfile(maSv)
+            _profile.update {
+                it.copy(
+                    profile = profile,
+                    values = profile.fields,
+                    loading = false,
+                    refreshing = false,
+                    loaded = true,
+                    error = null
+                )
+            }
+        }
+    }
+
+    fun updateProfileField(key: String, value: String) {
+        _profile.update { state ->
+            if (!state.canEdit || state.isFieldReadOnly(key)) return@update state
+            state.copy(values = state.values + (key to value))
+        }
+    }
+
+    fun saveProfile() {
+        val state = _profile.value
+        val profile = state.profile
+        if (state.saving) return
+        if (profile == null) {
+            _profile.update { it.copy(message = "Chưa tải được thông tin lý lịch.", messageIsError = true) }
+            return
+        }
+        if (!profile.isInPeriod) {
+            _profile.update {
+                it.copy(
+                    message = profile.notice?.takeIf { n -> n.isNotBlank() }
+                        ?: "Hiện không trong thời gian cập nhật lý lịch.",
+                    messageIsError = true
+                )
+            }
+            return
+        }
+        val normalized = state.values.toMutableMap()
+        val dateKeys = setOf(
+            "ngay_cap", "ngay_cap_cccd", "ngay_cap_hc", "ngay_het_han_hc",
+            "ngay_vao_doan", "ngay_vao_dang", "ngay_ngoai_tru"
+        )
+        for (spec in PROFILE_FIELDS) {
+            if (spec.key !in dateKeys) continue
+            val raw = (state.values[spec.key] ?: profile.fields[spec.key]).orEmpty().trim()
+            if (raw.isEmpty()) continue
+            val parsed = normalizeDdMmYyyy(raw)
+            if (parsed == null) {
+                _profile.update {
+                    it.copy(
+                        message = "${spec.label} không hợp lệ (nhập theo dạng dd/MM/yyyy).",
+                        messageIsError = true
+                    )
+                }
+                return
+            }
+            normalized[spec.key] = parsed
+        }
+        val missing = profile.requiredFields.firstOrNull { key ->
+            key !in profile.hiddenFields &&
+                (normalized[key] ?: profile.fields[key]).orEmpty().trim().isEmpty()
+        }
+        if (missing != null) {
+            val label = PROFILE_FIELDS.firstOrNull { it.key == missing }?.label ?: missing
+            _profile.update {
+                it.copy(message = "Vui lòng nhập đầy đủ thông tin bắt buộc: $label.", messageIsError = true)
+            }
+            return
+        }
+        val maSv = app.session.userName.orEmpty()
+        _profile.update { it.copy(saving = true, message = null) }
+        launchCatching("profileSave", onError = { msg ->
+            _profile.update { it.copy(saving = false, message = msg, messageIsError = true) }
+        }) {
+            val body = FeatureJson.buildProfileSaveBody(profile, normalized, maSv)
+            val response = repository.saveStudentProfile(body)
+            FeatureJson.businessError(response, "Cập nhật lý lịch không thành công.")
+                ?.let { throw vn.edu.dhcnthainguyen.data.PortalException(it) }
+            val refreshed = if (maSv.isNotBlank()) {
+                runCatching { repository.getStudentProfile(maSv) }.getOrNull()
+            } else {
+                null
+            }
+            _profile.update { current ->
+                if (refreshed != null) {
+                    current.copy(
+                        profile = refreshed,
+                        values = refreshed.fields,
+                        saving = false,
+                        message = "Đã lưu thông tin lý lịch.",
+                        messageIsError = false
+                    )
+                } else {
+                    current.copy(
+                        values = normalized,
+                        saving = false,
+                        message = "Đã lưu thông tin lý lịch.",
+                        messageIsError = false
+                    )
+                }
+            }
+        }
+    }
+
+    fun dismissProfileMessage() {
+        _profile.update { it.copy(message = null, messageIsError = false) }
+    }
+
+    // ------------------------- Khảo sát đánh giá -------------------------
+
+    fun loadSurveyIfNeeded() {
+        val state = _survey.value
+        if (state.loaded || state.loading || state.refreshing) return
+        reloadSurvey()
+    }
+
+    fun reloadSurvey() {
+        val state = _survey.value
+        if (state.loading || state.refreshing) return
+        _survey.update {
+            if (state.loaded) it.copy(refreshing = true, error = null)
+            else it.copy(loading = true, error = null)
+        }
+        launchCatching("survey", onError = { msg ->
+            _survey.update { it.copy(loading = false, refreshing = false, error = msg) }
+        }) {
+            val forms = repository.getSurveyForms()
+            _survey.update {
+                it.copy(forms = forms, loading = false, refreshing = false, loaded = true, error = null)
+            }
+        }
+    }
+
+    fun openSurvey(formId: String, targetId: String) {
+        val state = _survey.value
+        val form = state.forms.firstOrNull { it.idFormDanhGia == formId } ?: return
+        val target = form.targets.firstOrNull { it.idDsDoiTuong == targetId } ?: return
+        if (target.isTraLoi) {
+            _survey.update { it.copy(message = "Đối tượng này đã được đánh giá.", messageIsError = false) }
+            return
+        }
+        if (state.loadingDetail) return
+        _survey.update {
+            it.copy(
+                activeFormId = formId,
+                activeTargetId = targetId,
+                activeDapVienId = null,
+                detail = null,
+                loadingDetail = true,
+                detailError = null,
+                answers = emptyMap(),
+                otherAnswers = emptyMap(),
+                message = null,
+                messageIsError = false
+            )
+        }
+        launchCatching("surveyDetail", onError = { msg ->
+            _survey.update { current ->
+                if (current.activeFormId != formId || current.activeTargetId != targetId) {
+                    current.copy(loadingDetail = false)
+                } else {
+                    current.copy(loadingDetail = false, detailError = msg)
+                }
+            }
+        }) {
+            val detail = repository.getSurveyQuestions(formId, targetId, null)
+            _survey.update { current ->
+                if (current.activeFormId != formId || current.activeTargetId != targetId) {
+                    current.copy(loadingDetail = false)
+                } else if (detail == null) {
+                    current.copy(loadingDetail = false, detailError = "Portal không trả về câu hỏi đánh giá.")
+                } else {
+                    val answers = LinkedHashMap<String, String>()
+                    val others = LinkedHashMap<String, String>()
+                    detail.groups.forEach { group ->
+                        group.questions.forEach { question ->
+                            val key = surveyKey(group, question)
+                            if (question.answer.isNotBlank()) answers[key] = question.answer
+                            if (question.answerOther.isNotBlank()) others[key] = question.answerOther
+                        }
+                    }
+                    current.copy(
+                        detail = detail,
+                        activeDapVienId = detail.dapVienId,
+                        loadingDetail = false,
+                        detailError = null,
+                        answers = answers,
+                        otherAnswers = others
+                    )
+                }
+            }
+        }
+    }
+
+    fun closeSurveyDetail() {
+        _survey.update {
+            it.copy(
+                activeFormId = null,
+                activeTargetId = null,
+                activeDapVienId = null,
+                detail = null,
+                loadingDetail = false,
+                detailError = null,
+                answers = emptyMap(),
+                otherAnswers = emptyMap(),
+                message = null,
+                messageIsError = false
+            )
+        }
+    }
+
+    fun updateSurveyAnswer(groupKey: String, questionRawIndex: Int, value: String) {
+        val key = "$groupKey:q$questionRawIndex"
+        _survey.update { it.copy(answers = it.answers + (key to value)) }
+    }
+
+    fun updateSurveyOtherAnswer(groupKey: String, questionRawIndex: Int, value: String) {
+        val key = "$groupKey:q$questionRawIndex"
+        _survey.update { it.copy(otherAnswers = it.otherAnswers + (key to value)) }
+    }
+
+    fun submitSurvey() {
+        val state = _survey.value
+        val detail = state.detail
+        val formId = state.activeFormId
+        val targetId = state.activeTargetId
+        if (state.submitting) return
+        if (detail == null || formId == null || targetId == null) return
+        val emailRegex = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+        val answersList = mutableListOf<Triple<String, String, String>>()
+        for (group in detail.groups) {
+            val visible = group.questions.filter { it.isHienThi }
+            if (visible.isEmpty()) continue
+            val answersInGroup = visible.map { q -> state.answers[surveyKey(group, q)].orEmpty().trim() }
+            val anyAnswered = answersInGroup.any { it.isNotEmpty() }
+            val allAnswered = answersInGroup.all { it.isNotEmpty() }
+            val groupError = when {
+                detail.isTraLoiHet && !allAnswered ->
+                    "Vui lòng trả lời đầy đủ các câu hỏi."
+                group.kieuKiemTra == 2 && !allAnswered ->
+                    "Vui lòng trả lời đầy đủ các câu hỏi trong nhóm \"${group.title}\"."
+                group.kieuKiemTra == 1 && !anyAnswered ->
+                    "Vui lòng trả lời ít nhất một câu trong nhóm \"${group.title}\"."
+                else -> null
+            }
+            if (groupError != null) {
+                _survey.update { it.copy(message = groupError, messageIsError = true) }
+                return
+            }
+            for (question in visible) {
+                val key = surveyKey(group, question)
+                val answer = state.answers[key].orEmpty().trim()
+                if (question.isBatBuoc && answer.isEmpty()) {
+                    _survey.update {
+                        it.copy(
+                            message = "Câu hỏi \"${question.questionText}\" là câu bắt buộc.",
+                            messageIsError = true
+                        )
+                    }
+                    return
+                }
+                if (question.kieuTraLoi == 8 && answer.isNotEmpty() && !emailRegex.matches(answer)) {
+                    _survey.update {
+                        it.copy(
+                            message = "Câu hỏi \"${question.questionText}\" cần nhập địa chỉ email hợp lệ.",
+                            messageIsError = true
+                        )
+                    }
+                    return
+                }
+            }
+            for (question in visible) {
+                val key = surveyKey(group, question)
+                val thuTu = question.thuTuCauHoi?.takeIf { it.isNotBlank() }
+                    ?: (question.rawIndex + 1).toString()
+                answersList += Triple(
+                    thuTu,
+                    state.answers[key].orEmpty().trim(),
+                    state.otherAnswers[key].orEmpty().trim()
+                )
+            }
+        }
+        if (answersList.isEmpty()) {
+            _survey.update {
+                it.copy(message = "Phiếu đánh giá không có câu hỏi nào để trả lời.", messageIsError = true)
+            }
+            return
+        }
+        val dapVienId = state.activeDapVienId ?: detail.dapVienId
+        _survey.update { it.copy(submitting = true, message = null) }
+        launchCatching("surveySubmit", onError = { msg ->
+            _survey.update { it.copy(submitting = false, message = msg, messageIsError = true) }
+        }) {
+            val response = repository.saveSurveyAnswers(formId, targetId, dapVienId, answersList)
+            FeatureJson.businessError(response, "Gửi khảo sát đánh giá không thành công.")
+                ?.let { throw vn.edu.dhcnthainguyen.data.PortalException(it) }
+            if (response.isJsonPrimitive) {
+                val p = response.asJsonPrimitive
+                val failed = (p.isBoolean && !p.asBoolean) ||
+                    (p.isString && p.asString.trim().lowercase() in setOf("", "false", "0")) ||
+                    (p.isNumber && p.asString.trim() == "0")
+                if (failed) throw vn.edu.dhcnthainguyen.data.PortalException("Gửi khảo sát đánh giá không thành công.")
+            }
+            val forms = runCatching { repository.getSurveyForms() }.getOrNull() ?: state.forms
+            _survey.update {
+                it.copy(
+                    forms = forms,
+                    submitting = false,
+                    activeFormId = null,
+                    activeTargetId = null,
+                    activeDapVienId = null,
+                    detail = null,
+                    loadingDetail = false,
+                    detailError = null,
+                    answers = emptyMap(),
+                    otherAnswers = emptyMap(),
+                    message = "Đã gửi khảo sát đánh giá.",
+                    messageIsError = false
+                )
+            }
+        }
+    }
+
+    fun dismissSurveyMessage() {
+        _survey.update { it.copy(message = null, messageIsError = false) }
+    }
+
+    private fun surveyKey(group: SurveyGroup, question: SurveyQuestion): String =
+        "${group.key}:q${question.rawIndex}"
 }
 
 internal fun registrationGroupKey(group: RegistrationGroup): String =
@@ -2073,6 +3078,22 @@ private fun CertificateUiState.withResetCertificateForm(): CertificateUiState = 
 )
 
 private val DdMmYyyy: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+
+private val StrictDdMmYyyy: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("d/M/uuuu").withResolverStyle(ResolverStyle.STRICT)
+
+private val FeedbackTimeFormat: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
+
+/** Chuẩn hoá chuỗi ngày về dd/MM/yyyy; trả null nếu không hợp lệ. */
+internal fun normalizeDdMmYyyy(raw: String): String? {
+    val value = raw.trim()
+    if (value.isEmpty()) return null
+    val date = runCatching { LocalDate.parse(value, StrictDdMmYyyy) }.getOrNull()
+        ?: runCatching { LocalDate.parse(value.take(10)) }.getOrNull()
+        ?: return null
+    return date.format(DdMmYyyy)
+}
 
 private fun parseDate(raw: String?): LocalDate? {
     val value = raw?.trim().orEmpty()

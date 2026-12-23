@@ -1813,6 +1813,534 @@ class FeatureRepositoryTest {
         assertNull(single.trangThai)
         assertTrue(single.isHieuChinh)
     }
+
+    // ------------------------------------------------------------------
+    // Chương trình đào tạo & môn học tiên quyết
+    // ------------------------------------------------------------------
+
+    @Test
+    fun `curriculum options and detail parse terms subjects majors and keep raw request value`() = runTest {
+        seedLoggedIn()
+        api.curriculumOptionsHandler = { body ->
+            assertTrue(body.isJsonPrimitive && body.asJsonPrimitive.asString.isEmpty())
+            ok("""[{"gia_tri":12,"mieu_ta":"CTĐT 2023","is_mac_dinh":true},
+                   {"ma_chuong_trinh":"13","ten_chuong_trinh":"CTĐT 2024"}]""")
+        }
+        val options = repository.getCurriculumOptions()
+        assertEquals(2, options.size)
+        assertEquals("12", options[0].value)
+        assertEquals("CTĐT 2023", options[0].label)
+        assertTrue(options[0].isDefault)
+        assertEquals("CTĐT 2024", options[1].label)
+        assertTrue(options[0].requestValue.asJsonPrimitive.isNumber)
+
+        api.curriculumHandler = { body ->
+            val request = body.asJsonObject
+            val filter = request.getAsJsonObject("filter")
+            assertEquals(12, filter.get("loai_chuong_trinh_dao_tao").asInt)
+            assertEquals(500, request.getAsJsonObject("additional").getAsJsonObject("paging").get("limit").asInt)
+            ok(
+                """{"ten_chuong_trinh":"CTĐT 2023",
+                    "ds_CTDT_hocky":[{
+                      "ten_hoc_ky":"Học kỳ 1",
+                      "ds_CTDT_mon_hoc":[
+                        {"ma_mon":"CT101","ten_mon":"Lập trình","so_tin_chi":"3","mon_bat_buoc":"1","mon_da_hoc":"1"},
+                        {"ma_mon_hoc":"CT102","ten_mon_hoc":"Mạng","so_tc":"2","mon_bat_buoc":"0"}
+                      ]
+                    }],
+                    "ds_nganh_sinh_vien":[{"ma_nganh":"CNTT","ten_nganh":"Công nghệ thông tin"}]}"""
+            )
+        }
+        val data = repository.getCurriculum(options[0])
+        assertEquals("CTĐT 2023", data.title)
+        assertEquals(1, data.terms.size)
+        assertEquals("Học kỳ 1", data.terms[0].tenHocKy)
+        assertEquals(2, data.totalSubjects)
+        assertEquals(5.0, data.totalCredits, 0.0)
+        assertEquals(1, data.majors.size)
+        assertEquals("Công nghệ thông tin", data.majors[0].label)
+        val first = data.terms[0].subjects[0]
+        assertEquals("Lập trình", first.displayName)
+        assertTrue(first.isRequired)
+        assertTrue(first.isStudied)
+        assertFalse(data.terms[0].subjects[1].isRequired)
+    }
+
+    @Test
+    fun `prerequisite types and subjects parse and send selected type`() = runTest {
+        seedLoggedIn()
+        api.prerequisiteTypesHandler = {
+            ok("""[{"gia_tri":1,"mieu_ta":"Tiên quyết","is_mac_dinh":true},
+                   {"ma_loai":2,"ten_loai":"Song hành"}]""")
+        }
+        val types = repository.getPrerequisiteTypes()
+        assertEquals(2, types.size)
+        assertEquals("Tiên quyết", types[0].label)
+        assertEquals("Song hành", types[1].label)
+        assertTrue(types[0].isDefault)
+
+        api.prerequisitesHandler = { body ->
+            val request = body.asJsonObject
+            assertEquals(1, request.get("loai_tien_quyet").asInt)
+            assertEquals(40, request.getAsJsonObject("additional").getAsJsonObject("paging").get("limit").asInt)
+            ok(
+                """{"ds_mon_tien_quyet":[{
+                      "ma_mon_dang_ky":"CT201","ten_mon_dang_ky":"Học máy",
+                      "ma_mon_yeu_cau":"CT101","ten_mon_yeu_cau":"Lập trình",
+                      "he_dao_tao":"Chính quy","nganh":"CNTT","khoi":"A"}],
+                    "total_items":45}"""
+            )
+        }
+        val data = repository.getPrerequisites(types[0])
+        assertEquals(45, data.total)
+        val subject = data.subjects.single()
+        assertEquals("Học máy", subject.registeredSubject)
+        assertEquals("Lập trình", subject.requiredSubject)
+        assertEquals("Chính quy", subject.heDaoTao)
+    }
+
+    // ------------------------------------------------------------------
+    // Đăng ký môn nguyện vọng
+    // ------------------------------------------------------------------
+
+    @Test
+    fun `wish catalog registered save and delete map portal fields and requests`() = runTest {
+        seedLoggedIn()
+        api.wishCatalogHandler = { body ->
+            val request = body.asJsonObject
+            assertFalse(request.get("is_CVHT").asBoolean)
+            assertEquals(500, request.getAsJsonObject("additional").getAsJsonObject("paging").get("limit").asInt)
+            inlineOk(
+                """{"result":true,"code":200,"is_show_thoi_gian":true,"is_bb_chon_nhomto":true,
+                    "danh_sach_tiet_hoc":["Tiết 1-3",{"thu":"2","tiet_bd":1}],
+                    "data":{
+                      "ds_mon_hoc":[{"ma":"CT102","ten":"Mạng","ten_eg":"Network"},
+                                    {"ma":"CT101","ten":"Lập trình","ten_eg":"Programming"}],
+                      "ds_nhom_to":[{"id_to_hoc":123,"nhom_to":"1","ma_mon":"CT101","is_ctdt":true},
+                                    {"id_to_hoc":"124","nhom_to":"2","ma_mon":"CT101","is_ctdt":false},
+                                    {"id_to_hoc":125,"nhom_to":"1","ma_mon":"CT102"}]
+                    }}"""
+            )
+        }
+        api.wishRegisteredHandler = { body ->
+            assertTrue(body.isJsonPrimitive && body.asJsonPrimitive.asString.isEmpty())
+            ok(
+                """{"is_trong_thoi_gian_dang_ky":true,"is_chi_dk_mh":false,"is_kiem_tra_ctdt":true,
+                    "ds_mon_nguyen_vong_dk":[
+                      {"id_mon_nguyen_vong":11,"ma_mon_hoc":"CT101","ten_mon_hoc":"Lập trình",
+                       "ma_nhom":"1","to_th":"1","ly_do":"Trùng lịch","ngay_yeu_cau":"2026-12-20",
+                       "trang_thai_xl":2,"ten_trang_thai_xl":"Đã duyệt","thu":2,"tiet_bd":1,"hoc_ky":"20261"},
+                      {"id_mon_nguyen_vong":"12","ma_mon_hoc":"CT102","ten_mon_hoc":"Mạng",
+                       "trang_thai_xl":3,"is_cho_phep_xoa":false}
+                    ]}"""
+            )
+        }
+        val catalog = repository.getWishCatalog()
+        assertTrue(catalog.isShowTime)
+        assertTrue(catalog.isBbChonNhomTo)
+        assertEquals(2, catalog.timeSlots.size)
+        assertEquals("CT101", catalog.subjects[0].maMon)
+        assertEquals(2, catalog.groupsOf("CT101").size)
+        assertFalse(catalog.groupsOf("CT101")[1].isCtdt)
+        assertTrue(catalog.groupsOf("CT102").single().isCtdt)
+
+        val registered = repository.getWishRegistered()
+        assertTrue(registered.isTrongThoiGianDangKy)
+        assertTrue(registered.isKiemTraCtdt)
+        assertEquals(2, registered.items.size)
+        val item0 = registered.items[0]
+        assertEquals("11", item0.idMonNguyenVong)
+        assertEquals("Lập trình", item0.subjectName)
+        assertEquals("Đã duyệt", item0.statusLabel)
+        assertEquals(2, item0.thu)
+        assertTrue(item0.isChoPhepXoa)
+        val item1 = registered.items[1]
+        assertFalse(item1.isChoPhepXoa)
+        assertEquals("Bị từ chối", item1.statusLabel)
+
+        api.saveWishHandler = { body ->
+            val request = body.asJsonObject
+            assertEquals("CT101", request.get("ma_mon_hoc").asString)
+            assertTrue(request.get("id_to_hoc").asJsonPrimitive.isNumber)
+            assertEquals(123, request.get("id_to_hoc").asInt)
+            assertEquals("Trùng lịch", request.get("ly_do").asString)
+            val slot = request.getAsJsonArray("ds_thu_tiet").single().asJsonObject
+            assertEquals(2, slot.get("thu").asInt)
+            assertEquals(1, slot.get("tiet_bd").asInt)
+            inlineOk("""{"code":200,"message":"ok"}""")
+        }
+        repository.saveWish("CT101", JsonPrimitive(123), "Trùng lịch", listOf(2 to 1))
+
+        api.deleteWishHandler = { id, body ->
+            assertEquals("11", id)
+            assertTrue(body.isJsonPrimitive && body.asJsonPrimitive.asString.isEmpty())
+            inlineOk("""{"code":200,"message":"ok"}""")
+        }
+        repository.deleteWish("11")
+        assertEquals("11", api.deleteWishRequests.single().first)
+    }
+
+    // ------------------------------------------------------------------
+    // Các khoản đóng nộp
+    // ------------------------------------------------------------------
+
+    @Test
+    fun `payment receipts parse list and decode base64 pdf for detail and bank print`() = runTest {
+        seedLoggedIn()
+        api.paymentReceiptsHandler = { body ->
+            val request = body.asJsonObject
+            assertEquals(100, request.getAsJsonObject("additional").getAsJsonObject("paging").get("limit").asInt)
+            ok(
+                """{"ds_phieu_nop_tien":[
+                      {"id_phieu_bao":"P1","hoc_ky":"20261","so_chung_tu":"CT1","ngay_thu_chi":"2026-12-10",
+                       "tien_phieu_thu":5000000,"so_phieu_bao":"SP1","phai_thu":"6000000"},
+                      {"id_phieu_bao":"P2","hoc_ky":"20261","so_phieu_bao":"SP2","phai_thu":100000}
+                    ]}"""
+            )
+        }
+        val items = repository.getPaymentReceipts()
+        assertEquals(2, items.size)
+        assertEquals("P1", items[0].idPhieuBao)
+        assertEquals("Phiếu báo số SP1", items[0].title)
+        assertEquals(5000000.0, items[0].tienPhieuThu!!, 0.0)
+        assertEquals(6000000.0, items[0].phaiThu!!, 0.0)
+        assertEquals("Phiếu báo số SP2", items[1].title)
+
+        val pdfB64 = Base64.getEncoder().encodeToString("PDF-DATA".toByteArray())
+        api.paymentReceiptDetailHandler = { body ->
+            val request = body.asJsonObject
+            assertEquals("P1", request.get("id_phieu_bao").asString)
+            assertEquals("", request.get("sub").asString)
+            ok("\"data:application/pdf;base64,$pdfB64\"")
+        }
+        assertEquals("PDF-DATA", String(repository.getPaymentReceiptDetailPdf("P1")))
+
+        api.printPaymentReceiptHandler = { body ->
+            val request = body.asJsonObject
+            val filter = request.getAsJsonObject("filter")
+            assertEquals("P1", filter.get("id_phieu_bao").asString)
+            assertEquals(4, filter.get("sub").asInt)
+            ok("\"$pdfB64\"")
+        }
+        assertEquals("PDF-DATA", String(repository.printPaymentReceiptPdf("P1", 4)))
+        assertEquals(1, api.paymentReceiptDetailRequests.size)
+        assertEquals(1, api.printPaymentReceiptRequests.size)
+    }
+
+    // ------------------------------------------------------------------
+    // Gửi ý kiến
+    // ------------------------------------------------------------------
+
+    @Test
+    fun `feedback categories list sorted by sent date and submit payload`() = runTest {
+        seedLoggedIn()
+        api.feedbackCategoriesHandler = { body ->
+            assertTrue(body.asJsonObject.getAsJsonObject("filter").get("id").isJsonNull)
+            ok("""{"ds_phan_loai":[{"id":1,"ten_phan_loai":"Học vụ"},{"id":"2","ten_phan_loai":"KTX"}]}""")
+        }
+        val categories = repository.getFeedbackCategories()
+        assertEquals(2, categories.size)
+        assertEquals("Học vụ", categories[0].name)
+        assertEquals("2", categories[1].id)
+
+        api.feedbackListHandler = { body ->
+            val filter = body.asJsonObject.getAsJsonObject("filter")
+            assertTrue(filter.get("is_noi_dung_tra_loi").asBoolean)
+            ok(
+                """{"ds_y_kien":[
+                      {"id":1,"chu_de":"Cũ","noi_dung":"Nội dung cũ","ngay_gui":"2026-12-01T08:00:00","ten_nguoi_gui":"SV A"},
+                      {"id":2,"chu_de":"Mới","noi_dung":"Nội dung mới","noi_dung_tra_loi":"Đã xử lý",
+                       "ngay_gui":"2026-12-20T09:00:00","ngay_tra_loi":"2026-12-21T10:00:00",
+                       "ten_nguoi_gui":"SV A","is_da_doc_user":true}
+                    ]}"""
+            )
+        }
+        val items = repository.getFeedbackList()
+        assertEquals(2, items.size)
+        assertEquals("Mới", items[0].title)
+        assertEquals("Đã xử lý", items[0].noiDungTraLoi)
+        assertTrue(items[0].isDaDocUser)
+        assertEquals("Cũ", items[1].title)
+
+        api.submitFeedbackHandler = { body ->
+            val filter = body.asJsonObject.getAsJsonObject("filter")
+            assertEquals("1", filter.get("id_phan_loai").asString)
+            assertEquals("Đề xuất", filter.get("chu_de").asString)
+            assertEquals("Nội dung góp ý", filter.get("noi_dung").asString)
+            assertEquals("sv01", filter.get("ma_nguoi_gui").asString)
+            assertEquals("Nguyễn Văn A", filter.get("ten_nguoi_gui").asString)
+            assertEquals("2026-12-23T10:00:00", filter.get("ngay_gui").asString)
+            assertTrue(filter.get("is_noi_dung_tra_loi").asBoolean)
+            assertTrue(filter.get("is_danh_sach").asBoolean)
+            val ordering = body.asJsonObject.getAsJsonObject("additional").getAsJsonArray("ordering")
+            assertEquals("ngay_gui", ordering.single().asJsonObject.get("name").asString)
+            ok("""{"ds_y_kien":[{"id":9,"chu_de":"Đề xuất","ngay_gui":"2026-12-23T10:00:00"}]}""")
+        }
+        val submitted = repository.submitFeedback(
+            categoryId = "1",
+            chuDe = "Đề xuất",
+            noiDung = "Nội dung góp ý",
+            maNguoiGui = "sv01",
+            tenNguoiGui = "Nguyễn Văn A",
+            ngayGui = "2026-12-23T10:00:00"
+        )
+        assertEquals("Đề xuất", submitted.single().title)
+    }
+
+    // ------------------------------------------------------------------
+    // BHYT sinh viên
+    // ------------------------------------------------------------------
+
+    @Test
+    fun `health insurance parses form catalog and builds save body`() = runTest {
+        seedLoggedIn()
+        api.healthInsuranceHandler = {
+            ok(
+                """{"ma_bhyt":"HS123","id_benh_vien":"0","ma_ho_gd":"HG1","so_ho_khau":"HK1","id_muc_bh":"2",
+                    "ds_thong_tin_gd":[
+                      {"id_thong_tin_gd":5,"so_cmnd":"001","ho_ten":"Nguyễn Văn A","ngay_sinh":"01/02/1980",
+                       "phai":0,"moi_quan_he":"Chủ hộ","so_bhxh":"BH1"},
+                      {"id_thong_tin_gd":"6","so_cmnd":"002","ho_ten":"Trần Thị B","ngay_sinh":"2000-03-04",
+                       "phai":1,"moi_quan_he":"Con","so_bhxh":""}
+                    ]}"""
+            )
+        }
+        api.profileCategoriesHandler = {
+            ok(
+                """{"ds_benh_vien":[{"id_benh_vien":101,"ten_benh_vien":"Bệnh viện A"}],
+                    "ds_muc_bh":[{"id_muc_bh":2,"ten_muc_bh":"Mức 2"}]}"""
+            )
+        }
+        val page = repository.getHealthInsurance()
+        assertEquals("HS123", page.form.maBhyt)
+        assertEquals("", page.form.idBenhVien)
+        assertEquals("2", page.form.idMucBh)
+        assertEquals(2, page.form.members.size)
+        val member = page.form.members[0]
+        assertEquals("5", member.idThongTinGd)
+        assertTrue(member.idRaw!!.asJsonPrimitive.isNumber)
+        assertEquals(0, member.phai ?: -1)
+        assertEquals("Bệnh viện A", page.hospitals.single().name)
+        assertEquals("Mức 2", page.levels.single().name)
+
+        api.saveHealthInsuranceHandler = { body ->
+            val request = body.asJsonObject
+            assertEquals("HS123", request.get("ma_bhyt").asString)
+            assertEquals("101", request.get("id_benh_vien").asString)
+            val members = request.getAsJsonArray("ds_thong_tin_gd")
+            assertEquals(1, members.size())
+            val saved = members.single().asJsonObject
+            assertTrue(saved.get("id_thong_tin_gd").asJsonPrimitive.isNumber)
+            assertEquals(5, saved.get("id_thong_tin_gd").asInt)
+            assertEquals("001", saved.get("so_cmnd").asString)
+            assertEquals("Nguyễn Văn A", saved.get("ho_ten").asString)
+            assertEquals("01/02/1980", saved.get("ngay_sinh").asString)
+            assertEquals(0, saved.get("phai").asInt)
+            assertEquals("BH1", saved.get("so_bhxh").asString)
+            inlineOk("""{"code":200,"message":"ok"}""")
+        }
+        val form = page.form.copy(
+            idBenhVien = "101",
+            members = listOf(
+                member,
+                member.copy(idThongTinGd = "", idRaw = null, soCmnd = "", hoTen = "Chỉ có tên")
+            )
+        )
+        val saveResponse = repository.saveHealthInsurance(form)
+        assertNull(FeatureJson.businessError(saveResponse, "lỗi"))
+    }
+
+    // ------------------------------------------------------------------
+    // Lý lịch sinh viên
+    // ------------------------------------------------------------------
+
+    @Test
+    fun `student profile parses rules and save body strips excluded fields and keeps raw types`() = runTest {
+        seedLoggedIn()
+        api.studentProfileHandler = { maSv, body ->
+            assertEquals("K235480106039", maSv)
+            assertTrue(body.isJsonPrimitive && body.asJsonPrimitive.asString.isEmpty())
+            ok(
+                """{"thong_tin_sinh_vien":{
+                      "ma_sinh_vien":"K235480106039","dienthoai":"0912345678",
+                      "ngay_cap":"2000-01-02T00:00:00","id_quoc_tich":0,
+                      "id_thanh_pho_kcb":19,"id_quan_huyen_kcb":7,"id_phuong_xa_kcb":123,
+                      "is_doan_vien":true,"so_anh_em":2,
+                      "image":"data:image/png;base64,QUJD","imageCCCD":"data:image/jpeg;base64,REVG"},
+                    "is_trong_thoi_gian_nhap_ly_lich":true,"is_nhap_hoc":false,
+                    "ds_field_khong_hieu_chinh":[{"ten_field":"dienthoai","enable":false}],
+                    "ds_field_bat_buoc":[{"ten_field":"email_1","enable":false}],
+                    "ds_field_khong_hien_thi":[{"ten_field":"email_2","enable":false}],
+                    "ds_field_ghi_chu":[{"ten_field":"dienthoai","GhiChu":"Số liên hệ"}],
+                    "ds_field_khong_hieu_chinh_khi_da_luu":[{"ten_field":"so_cccd","enable":false}],
+                    "so_tien_da_thanh_toan":1500000}"""
+            )
+        }
+        val profile = repository.getStudentProfile("K235480106039")
+        assertTrue(profile.isInPeriod)
+        assertFalse(profile.isNhapHoc)
+        assertTrue("dienthoai" in profile.readOnlyFields)
+        assertTrue("email_1" in profile.requiredFields)
+        assertTrue("email_2" in profile.hiddenFields)
+        assertTrue("so_cccd" in profile.lockedWhenFilledFields)
+        assertEquals("Số liên hệ", profile.notes["dienthoai"])
+        assertEquals("2000-01-02T00:00:00", profile.fields["ngay_cap"])
+        assertEquals("2", profile.fields["so_anh_em"])
+        assertEquals(1500000.0, profile.soTienChuyenKhoan!!, 0.0)
+
+        api.saveStudentProfileHandler = { body ->
+            val request = body.asJsonObject
+            assertTrue(request.get("is_save_all").asBoolean)
+            assertEquals("K235480106039", request.get("ma_sinh_vien").asString)
+            assertEquals("QUJD", request.get("image").asString)
+            assertEquals("REVG", request.get("imageCCCD").asString)
+            assertEquals(1500000.0, request.get("so_tien_chuyen_khoan").asDouble, 0.0)
+            assertTrue(request.get("thong_tin_nhap_hoc").isJsonNull)
+            assertEquals("05/03/2020", request.get("ngay_cap").asString)
+            assertTrue(request.get("id_quoc_tich").isJsonNull)
+            assertTrue(request.get("is_doan_vien").asJsonPrimitive.isBoolean)
+            assertFalse(request.get("is_doan_vien").asBoolean)
+            assertEquals(2, request.get("so_anh_em").asInt)
+            assertFalse(request.has("id_thanh_pho_kcb"))
+            assertFalse(request.has("id_quan_huyen_kcb"))
+            assertEquals(123, request.get("id_phuong_xa_kcb").asInt)
+            assertEquals("0999", request.get("dienthoai").asString)
+            inlineOk("""{"code":200,"message":"ok"}""")
+        }
+        val values = profile.fields + mapOf(
+            "ngay_cap" to "05/03/2020",
+            "id_quoc_tich" to "0",
+            "is_doan_vien" to "false",
+            "dienthoai" to "0999"
+        )
+        val response = repository.saveStudentProfile(
+            FeatureJson.buildProfileSaveBody(profile, values, "K235480106039")
+        )
+        assertNull(FeatureJson.businessError(response, "lỗi"))
+    }
+
+    // ------------------------------------------------------------------
+    // Khảo sát đánh giá
+    // ------------------------------------------------------------------
+
+    @Test
+    fun `survey forms merge targets questions use pagin key and save body starts with empty object`() = runTest {
+        seedLoggedIn()
+        api.surveyFormsHandler = { body ->
+            val filter = body.asJsonObject.getAsJsonObject("filter")
+            assertEquals(0, filter.get("hoc_ky").asInt)
+            assertFalse(filter.get("is_english").asBoolean)
+            ok(
+                """{"ds_form_danh_gia":[
+                      {"id_form_danh_gia":10,"ma_form_danh_gia":"F1","ten_form_danh_gia":"Phiếu giảng viên",
+                       "ds_doi_tuong":[
+                         {"id_ds_doi_tuong":101,"ma_doi_tuong":"GV1","ten_doi_tuong":"Nguyễn Văn A",
+                          "ten_bo_sung":"Lập trình","ngay_bat_dau":"2026-12-01","ngay_ket_thuc":"2026-12-31",
+                          "is_tra_loi":false,"is_tu_chon":false,"ghi_chu":"","hoc_ky":"20261"}]}],
+                    "ds_form_chon_doi_tuong":[
+                      {"id_form_danh_gia":10,"ma_form_danh_gia":"F1","ten_form_danh_gia":"Phiếu giảng viên",
+                       "ds_doi_tuong":[
+                         {"id_ds_doi_tuong":102,"ma_doi_tuong":"GV2","ten_doi_tuong":"Trần Thị B",
+                          "is_tra_loi":true,"is_tu_chon":true}]}]}"""
+            )
+        }
+        val forms = repository.getSurveyForms()
+        assertEquals(1, forms.size)
+        assertEquals("Phiếu giảng viên", forms.single().title)
+        assertEquals(2, forms.single().targets.size)
+        assertEquals("Nguyễn Văn A - Lập trình", forms.single().targets[0].displayName)
+        assertTrue(forms.single().targets[1].isTraLoi)
+        assertTrue(forms.single().targets[1].isTuChon)
+
+        api.surveyQuestionsHandler = { body ->
+            val request = body.asJsonObject
+            val filter = request.getAsJsonObject("filter")
+            assertTrue(filter.get("is_english").asBoolean)
+            assertEquals("10", filter.get("id_form_danh_gia").asString)
+            assertEquals("101", filter.get("id_ds_doi_tuong").asString)
+            assertTrue(filter.get("id_ds_dap_vien").isJsonNull)
+            val additional = request.getAsJsonObject("additional")
+            assertEquals(99999, additional.getAsJsonObject("pagin").get("limit").asInt)
+            assertFalse(additional.has("paging"))
+            ok(
+                """{"ds_nhom_cau_hoi":[
+                      {"nhom":{"ten_nhom":"Nội dung","kieu_kiem_tra":2,"ghi_chu":"Chú thích"},
+                       "thang_do":{"is_y_kien_khac":true,
+                         "ds_thang_diem":[{"gia_tri_thang_diem":"5","mo_ta_thang_diem":"Rất tốt"},
+                                          {"gia_tri_thang_diem":4,"mo_ta_thang_diem":"Tốt"}]},
+                       "ds_cau_hoi":[
+                         {"thu_tu_cau_hoi":"1","thu_tu_cau_hoi_form":"1","noi_dung_cau_hoi":"Giảng viên nhiệt tình",
+                          "is_hien_thi":true,"is_bat_buoc_tra_loi":true,"kieu_tra_loi":1,
+                          "ds_nhanh_chinh":[],"tra_loi":{"tra_loi_danh_gia":"5","tra_loi_khac":"Ghi chú"}}]},
+                      {"nhom":{"ten_nhom":"Tự luận","kieu_kiem_tra":0},
+                       "thang_do":{"ds_thang_diem":[]},
+                       "ds_cau_hoi":[
+                         {"thu_tu_cau_hoi":"2","noi_dung_cau_hoi":"Email liên hệ","is_hien_thi":false,
+                          "is_bat_buoc_tra_loi":false,"kieu_tra_loi":8,"ds_nhanh_chinh":[]}]}],
+                    "ky_danh_gia":{"is_tra_loi_het":true,"is_diem_danh_gia":true},
+                    "thong_tin_dap_vien":{"id_ds_dap_vien":77,"ten_dap_vien":"GV A"},
+                    "thong_tin_doi_tuong":{"ten_doi_tuong":"Lớp X"}}"""
+            )
+        }
+        val detail = repository.getSurveyQuestions("10", "101", null)!!
+        assertEquals(2, detail.groups.size)
+        assertEquals(1, detail.questionCount)
+        assertTrue(detail.isTraLoiHet)
+        assertTrue(detail.isDiemDanhGia)
+        assertEquals("77", detail.dapVienId)
+        assertEquals("GV A", detail.dapVienName)
+        val group0 = detail.groups[0]
+        assertTrue(group0.allowOther)
+        assertEquals(2, group0.choices.size)
+        assertEquals("5", group0.choices[0].value)
+        assertEquals("Rất tốt", group0.choices[0].label)
+        val q0 = group0.questions.single()
+        assertEquals("5", q0.answer)
+        assertEquals("Ghi chú", q0.answerOther)
+        assertEquals("5", q0.choices[0].value)
+        assertEquals("4", q0.choices[1].value)
+        val q1 = detail.groups[1].questions.single()
+        assertFalse(q1.isHienThi)
+        assertEquals(8, q1.kieuTraLoi)
+
+        api.saveSurveyAnswersHandler = { body ->
+            val request = body.asJsonObject
+            val filter = request.getAsJsonObject("filter")
+            assertTrue(filter.get("is_tieng_anh").asBoolean)
+            assertEquals("10", filter.get("id_form_danh_gia").asString)
+            assertEquals("101", filter.get("id_ds_doi_tuong").asString)
+            assertEquals("77", filter.get("id_ds_dap_vien").asString)
+            val answers = request.getAsJsonArray("ds_tra_loi")
+            assertEquals(2, answers.size())
+            val first = answers[0].asJsonObject
+            assertTrue(first.entrySet().isEmpty())
+            val second = answers[1].asJsonObject
+            assertEquals(1, second.get("thu_tu_cau_hoi").asInt)
+            assertEquals("5", second.get("tra_loi_danh_gia").asString)
+            assertEquals("Ghi chú", second.get("tra_loi_khac").asString)
+            inlineOk("""{"result":true,"code":200,"message":"ok"}""")
+        }
+        val response = repository.saveSurveyAnswers(
+            "10", "101", "77", listOf(Triple("1", "5", "Ghi chú"))
+        )
+        assertNull(FeatureJson.businessError(response, "lỗi"))
+    }
+
+    // ------------------------------------------------------------------
+    // Tiện ích dùng chung
+    // ------------------------------------------------------------------
+
+    @Test
+    fun `businessError reads code and success flag and normalizeDdMmYyyy validates dates`() {
+        assertNull(FeatureJson.businessError(json("""{"code":200,"message":"ok"}"""), "lỗi"))
+        assertEquals("Thất bại", FeatureJson.businessError(json("""{"code":500,"message":"Thất bại"}"""), "lỗi"))
+        assertEquals("lỗi", FeatureJson.businessError(json("""{"code":500}"""), "lỗi"))
+        assertEquals("Sai dữ liệu", FeatureJson.businessError(json("""{"success":false,"message":"Sai dữ liệu"}"""), "lỗi"))
+        assertEquals("01/02/2000", vn.edu.dhcnthainguyen.ui.normalizeDdMmYyyy("1/2/2000"))
+        assertEquals("04/03/2000", vn.edu.dhcnthainguyen.ui.normalizeDdMmYyyy("2000-03-04"))
+        assertNull(vn.edu.dhcnthainguyen.ui.normalizeDdMmYyyy("31/02/2000"))
+        assertNull(vn.edu.dhcnthainguyen.ui.normalizeDdMmYyyy("không phải ngày"))
+    }
 }
 
 private suspend inline fun <reified T : Throwable> expectThrowsFeature(block: suspend () -> Unit): T {

@@ -4,13 +4,15 @@
 [portal.tnut.edu.vn](https://portal.tnut.edu.vn/#/home), có màn hình **Trang chủ** tổng hợp, tải danh
 sách thông báo (tin nhắn từ nhà trường), gửi thông báo đẩy (notification) khi có thông báo mới và cung
 cấp các tiện ích sinh viên: thời khóa biểu, lịch thi, học phí, hóa đơn điện tử, xem điểm, đăng ký môn
-học, đăng ký cấp giấy chứng nhận, ký túc xá, điểm danh, rèn luyện sinh viên và kết quả tốt nghiệp.
+học, đăng ký cấp giấy chứng nhận, ký túc xá, điểm danh, rèn luyện sinh viên, kết quả tốt nghiệp, chương
+trình đào tạo, môn tiên quyết, đăng ký môn nguyện vọng, các khoản đóng nộp, gửi ý kiến, cập nhật BHYT,
+cập nhật lý lịch và khảo sát đánh giá.
 
 - **Tên ứng dụng:** DHCN Thái Nguyên
 - **Package / applicationId:** `vn.edu.dhcnthainguyen`
 - **Ngôn ngữ / UI:** Kotlin, Jetpack Compose, Material 3 (sáng + tối)
 - **minSdk:** 26 (Android 8.0) – **targetSdk:** 37 – **compileSdk:** 37.1
-- **Phiên bản:** 1.5.0 (`versionCode = 6`)
+- **Phiên bản:** 1.6.0 (`versionCode = 7`)
 
 > Tên package không thể chứa dấu gạch nối hay dấu tiếng Việt theo quy định của Java/Android, nên
 > “DHCN-Thái Nguyên” được chuẩn hoá thành `vn.edu.dhcnthainguyen`; tên hiển thị ngoài màn hình giữ
@@ -53,9 +55,11 @@ toàn màn hình từ phím tắt trên Trang chủ, quay lại Trang chủ bằ
 tác back hệ thống. Chỉ màn hình đang mở mới được compose nên dữ liệu từng tính năng chỉ tải khi người
 dùng mở màn hình đó lần đầu.
 
-- **Trang chủ**: dashboard gọn gồm lời chào + tên sinh viên + số thông báo chưa đọc, lưới **12 phím tắt**
+- **Trang chủ**: dashboard gọn gồm lời chào + tên sinh viên + số thông báo chưa đọc, lưới **20 phím tắt**
   (Thông báo, Thời khóa biểu, Lịch thi, Học phí, Hóa đơn, Xem điểm, Đăng ký môn học, Giấy chứng nhận,
-  Ký túc xá, Điểm danh, Rèn luyện, Tốt nghiệp) nhảy thẳng tới đúng màn hình tương ứng, và danh sách
+  Ký túc xá, Điểm danh, Rèn luyện, Tốt nghiệp, Chương trình ĐT, Môn tiên quyết, Môn nguyện vọng,
+  Các khoản nộp, Gửi ý kiến, BHYT sinh viên, Lý lịch sinh viên, Khảo sát đánh giá) nhảy thẳng tới đúng
+  màn hình tương ứng, và danh sách
   **5 thông báo mới nhất** (bấm để xem chi tiết ngay trên Trang chủ, nút "Xem tất cả" mở màn Thông báo).
   Thanh tiêu đề có nút làm mới (gọi `refresh()` danh sách thông báo) và nút **đăng xuất**.
 - **Thông báo**: chính là mục "Tin nhắn từ nhà trường" trên portal (cùng endpoint `web/w-locdsthongbao`);
@@ -106,6 +110,27 @@ dùng mở màn hình đó lần đầu.
   (`is_tot_nghiep = true`) và **Xét tiền tốt nghiệp** (`false`), hiển thị thông báo, thông tin tổng hợp
   (ngành, khoá học, hệ, lớp, ngày xét, điểm/tín chỉ điều kiện, điểm trung bình, tổng tín chỉ, kết quả,
   xếp loại), danh sách môn chưa đạt, hồ sơ còn thiếu/đã nộp và nhóm tự chọn.
+- **Chương trình đào tạo** (mở từ phím tắt trên Trang chủ): chọn chương trình theo danh mục nhà trường, xem
+  các học kỳ, môn học, số tín chỉ, môn bắt buộc/đã học và thông tin ngành sinh viên.
+- **Môn học tiên quyết** (mở từ phím tắt trên Trang chủ): chọn loại tiên quyết/song hành, xem danh sách môn
+  đăng ký kèm môn yêu cầu, hệ đào tạo, ngành, khối và tổng số bản ghi.
+- **Đăng ký môn nguyện vọng** (mở từ phím tắt trên Trang chủ): xem thông báo thời gian đăng ký, danh sách môn
+  nguyện vọng đã đăng ký (nhóm tổ, lý do, trạng thái xử lý, ngày yêu cầu), chọn môn/nhóm tổ/thứ/tiết/lý do để
+  gửi đăng ký và xoá môn còn được phép xoá.
+- **Các khoản đóng nộp** (mở từ phím tắt trên Trang chủ): xem danh sách phiếu nộp tiền theo học kỳ (số phiếu,
+  ngày thu chi, số tiền phiếu thu/phải thu), tải PDF chi tiết phiếu và in phiếu nộp tiền theo 4 ngân hàng
+  (BIDV, Đông Á, Nam Á, Nông nghiệp) để mở bằng ứng dụng đọc PDF qua `FileProvider`.
+- **Gửi ý kiến** (mở từ phím tắt trên Trang chủ): chọn phân loại, nhập chủ đề/nội dung và gửi ý kiến đến nhà
+  trường; xem lại danh sách ý kiến đã gửi kèm phản hồi và ngày trả lời.
+- **BHYT sinh viên** (mở từ phím tắt trên Trang chủ): xem và cập nhật mã BHYT, bệnh viện đăng ký, mã hộ gia đình,
+  số hộ khẩu, mức hưởng; thêm/xoá thành viên gia đình (CMND/CCCD, họ tên, ngày sinh, giới tính, mối quan hệ,
+  số BHXH) và lưu lên portal.
+- **Lý lịch sinh viên** (mở từ phím tắt trên Trang chủ): xem và cập nhật lý lịch theo từng nhóm thông tin; ẩn
+  field trường không hiển thị, tôn trọng field chỉ đọc/bắt buộc/khoá sau khi lưu của portal, hiển thị ghi chú
+  và banner khi ngoài thời gian nhập lý lịch.
+- **Khảo sát đánh giá** (mở từ phím tắt trên Trang chủ): xem danh sách phiếu khảo sát và đối tượng đánh giá
+  (đã đánh giá/tự chọn), mở phiếu theo nhóm câu hỏi, chọn đáp án thang đo hoặc nhập trả lời tự luận/email,
+  nhập ý kiến khác và gửi đánh giá.
 - **Logo**: huy hiệu tròn TNUT lấy từ `https://tnut.edu.vn/img/logo.png` (PNG 1280×1280, nền trong
   suốt), lưu ở `res/drawable-nodpi/logo_tnut_badge.png` (512×512) dùng ở màn đăng nhập/OTP và Trang chủ;
   icon launcher adaptive dùng `res/drawable-nodpi/ic_launcher_foreground.png` (432×432) trên nền xanh
@@ -137,8 +162,9 @@ dùng mở màn hình đó lần đầu.
         │   │   ├── data/
         │   │   │   ├── Models.kt           # Model JSON thông báo, request/response
         │   │   │   ├── FeatureModels.kt    # Model + parser cho TKB, lịch thi, học phí, hóa đơn,
-        │   │   │   │                       # điểm, ĐKMH, GCN, KTX, điểm danh, rèn luyện, tốt nghiệp
-        │   │   │   │                       # (đọc JSON chịu lỗi kiểu field)
+        │   │   │   │                       # điểm, ĐKMH, GCN, KTX, điểm danh, rèn luyện, tốt nghiệp,
+        │   │   │   │                       # CTĐT, tiên quyết, nguyện vọng, phiếu nộp tiền, góp ý,
+        │   │   │   │                       # BHYT, lý lịch, khảo sát (đọc JSON chịu lỗi kiểu field)
         │   │   │   ├── PortalJson.kt       # Gson + deserializer chịu được kiểu field thay đổi
         │   │   │   ├── CalendarReminders.kt# Đọc mốc ngày trong thông báo + lập nhắc lịch (thuần JVM)
         │   │   │   ├── PortalApi.kt        # Retrofit interface các endpoint thật
@@ -169,6 +195,10 @@ dùng mở màn hình đó lần đầu.
         │   │       ├── AttendanceScreen.kt  # Điểm danh theo học kỳ
         │   │       ├── TrainingScreen.kt    # Đánh giá rèn luyện sinh viên
         │   │       ├── GraduationScreen.kt  # Kết quả tốt nghiệp + xét tiền tốt nghiệp
+        │   │       ├── CurriculumScreens.kt # Chương trình đào tạo + môn học tiên quyết
+        │   │       ├── WishPaymentScreens.kt# Đăng ký môn nguyện vọng + các khoản đóng nộp
+        │   │       ├── StudentFormsScreens.kt# Gửi ý kiến, BHYT, lý lịch, khảo sát đánh giá
+        │   │       ├── NewFeaturesState.kt  # UiState cho 6 tính năng bổ sung ở bản 1.6.0
         │   │       ├── MoreScreen.kt
         │   │       ├── Components.kt
         │   │       ├── FeatureComponents.kt # Component + formatter dùng chung cho các màn hình tính năng
@@ -287,6 +317,27 @@ Tất cả đều là `POST` JSON, trả dạng `{result, code, message, data}`.
 | Câu hỏi đánh giá RL | `sms/w-locdanhsachcauhoidgrl` | Body `{nhhk, ma_sinh_vien, is_sinh_vien:true, is_cvht:false, is_can_bo_khoa:false}`; `data.ds_nhom_cau_hoi[].ds_cau_hoi[]`, `diem_ren_luyen`, `xep_loai_ren_luyen`, `ghi_chu_sv`, `id_ket_qua_dgrl`, `is_ReadOnly`, `is_up_load_file_minh_chung` |
 | Lưu kết quả rèn luyện | `sms/w-luuketquadgrl` | Gửi nguyên object `data` gốc đã cập nhật `diem_tu_danh_gia` từng câu và `ghi_chu_sv`; `code 200` + `data` là kết quả mới |
 | Kết quả tốt nghiệp | `srm/w-xemkqtotnghiepsinhvien` | Body `{"is_tot_nghiep": true/false}` (`true`: kết quả tốt nghiệp, `false`: xét tiền tốt nghiệp); `data.thong_bao`, `ds_mon_hoc_chua_dat[]`, `ds_ho_so_sinh_vien_con_thieu/da_nop[]`, `ds_nhom_tu_chon[]`, `diem_dieu_kien`, `tin_chi_dieu_kien`, `diem_trung_binh`, `ket_qua`, `xep_loai`, `nganh`, `khoa_hoc`, `ten_he`, `ten_lop`, `ngay_xet`, `tin_chi_tong_cong` |
+| Danh mục CTĐT | `sch/w-locdschuongtrinhdaotao` | Body `""`; `gia_tri`/`mieu_ta`/`is_mac_dinh` hoặc `ma_chuong_trinh`/`ten_chuong_trinh` |
+| Chương trình đào tạo | `sch/w-locdsctdtsinhvien` | `filter.loai_chuong_trinh_dao_tao` giữ nguyên kiểu gốc, paging 500; `ten_chuong_trinh`, `ds_CTDT_hocky[].ds_CTDT_mon_hoc[]`, `ds_nganh_sinh_vien[]` |
+| Loại môn tiên quyết | `rms/w-locdsloaitienquyet` | Body `""`; `gia_tri`/`mieu_ta`/`is_mac_dinh` hoặc `ma_loai`/`ten_loai` |
+| Môn tiên quyết | `rms/w-locdsmontienquyet` | `loai_tien_quyet`, paging 40; `ds_mon_tien_quyet[]` (`ma_mon_dang_ky`, `ten_mon_dang_ky`, `ma_mon_yeu_cau`, `ten_mon_yeu_cau`, `he_dao_tao`, `nganh`, `khoi`), `total_items` |
+| Danh mục môn nguyện vọng | `dkmh/w-locdsmonnguyenvong` | Body `{is_CVHT:false, additional:{paging:{limit:500,page:1}, ordering:[{name:"",order_type:""}]}}`; `ds_mon_hoc[]`, `ds_nhom_to[]`, `danh_sach_tiet_hoc[]`, `is_show_thoi_gian`, `is_bb_chon_nhomto` |
+| Nguyện vọng đã đăng ký | `dkmh/w-locdsmonnguyenvongdadangky` | Body `""`; `ds_mon_nguyen_vong_dk[]`, cờ `is_trong_thoi_gian_dang_ky`, `is_chi_dk_mh`, `is_kiem_tra_ctdt` |
+| Lưu nguyện vọng | `dkmh/w-luumonnguyenvong` | `{ma_mon_hoc, id_to_hoc, ly_do, ds_thu_tiet:[{thu,tiet_bd}]}` |
+| Xoá nguyện vọng | `dkmh/w-xoamonnguyenvong?IDMonNguyenVong=<id>` | Body `""` |
+| Danh sách phiếu nộp tiền | `rms/w-locdsphieunoptien` | `filter` rỗng, paging 100, ordering `hoc_ky`/`so_phieu_bao`; `ds_phieu_nop_tien[]` |
+| Chi tiết phiếu nộp tiền | `rms/w-inchitietphieunoptien` | Body `{id_phieu_bao, sub:""}`; PDF base64 (chấp nhận `data` chuỗi hoặc object) |
+| In phiếu nộp tiền | `rms/w-inphieunoptien` | Body `{filter:{id_phieu_bao, sub}, additional:{paging, ordering}}`; `sub` 1 BIDV, 2 Đông Á, 3 Nam Á, 4 Nông nghiệp; PDF base64 |
+| Phân loại góp ý | `web/w-locdsphanloaiykien` | `filter.id = null`; `ds_phan_loai[]` |
+| Danh sách góp ý | `web/w-locdsykien` | Lọc `is_noi_dung_tra_loi:true`, sắp `ngay_gui` giảm dần; `ds_y_kien[]` kèm `noi_dung_tra_loi`, `ngay_tra_loi` |
+| Gửi góp ý | `web/w-luuykien` | Body `filter{id_phan_loai, chu_de, noi_dung, ma_nguoi_gui, ten_nguoi_gui, ngay_gui, is_noi_dung_tra_loi, is_danh_sach}`; `ngay_gui` dạng `yyyy-MM-dd'T'HH:mm:ss` |
+| Thông tin BHYT | `sms/w-locthongtinbhytsinhvien` + `sms/w-locdanhmuchososinhvien` | Form BHYT, `ds_thong_tin_gd[]`; danh mục `ds_benh_vien[]`, `ds_muc_bh[]` |
+| Lưu BHYT | `sms/w-capnhatbhytsinhvien` | `{ma_bhyt, id_benh_vien, ma_ho_gd, so_ho_khau, id_muc_bh, ds_thong_tin_gd[]}`; bắt buộc mã BHYT + bệnh viện |
+| Lý lịch sinh viên | `sms/w-locthongtinhososinhvien?MaSV=<ma_sv>` | Body `""`; `thong_tin_sinh_vien`, cờ thời gian nhập học, danh sách field bắt buộc/ẩn/chỉ đọc/ghi chú |
+| Lưu lý lịch | `sms/w-luuthongtinhososinhvien` | Payload phẳng theo field gốc + `is_save_all:true`, `ma_sinh_vien`, `image`, `imageCCCD`, `so_tien_chuyen_khoan`, `thong_tin_nhap_hoc` |
+| Danh sách phiếu khảo sát | `zms/w-locdsformdanhgia` | `filter.hoc_ky = 0`, `is_english:false`…; gộp `ds_form_danh_gia[]` + `ds_form_chon_doi_tuong[]` theo form |
+| Câu hỏi khảo sát | `zms/w-locdscauhoidanhgia` | `filter{is_english:true, id_form_danh_gia, id_ds_doi_tuong, id_ds_dap_vien}`, paging dùng key `pagin`; `ds_nhom_cau_hoi[]`, `ky_danh_gia`, `thong_tin_dap_vien` |
+| Lưu câu trả lời khảo sát | `zms/w-luutraloidanhgia` | `filter{is_tieng_anh:true, id_form_danh_gia, id_ds_doi_tuong, id_ds_dap_vien}`, `ds_tra_loi:[{}, {thu_tu_cau_hoi, tra_loi_danh_gia, tra_loi_khac}]` |
 
 **Cấu hình ẩn điểm** (`loai_setting`): `0` xem bình thường; `1` chưa hoàn thành đánh giá → chỉ báo lỗi,
 không tải điểm; `2` tải điểm nhưng che điểm các môn của học kỳ đang đánh giá (không che điểm trung bình
@@ -492,7 +543,7 @@ T:\gradlew.bat assembleDebug
 | Task | Kết quả | Đầu ra |
 |---|---|---|
 | `:app:assembleDebug` | BUILD SUCCESSFUL | `app/build/outputs/apk/debug/app-debug.apk` (~22.2 MB) |
-| `:app:testDebugUnitTest` | BUILD SUCCESSFUL – **108/108 test pass** | `app/build/reports/tests/testDebugUnitTest/index.html` |
+| `:app:testDebugUnitTest` | BUILD SUCCESSFUL – **117/117 test pass** | `app/build/reports/tests/testDebugUnitTest/index.html` |
 | `:app:assembleRelease` | BUILD SUCCESSFUL (R8 + shrink resources + lint vital) | `app/build/outputs/apk/release/app-release-unsigned.apk` (~2.3 MB) |
 
 APK release đang **chưa ký** (dùng để kiểm tra R8). Muốn phát hành, tạo keystore và thêm `signingConfigs`
@@ -502,7 +553,7 @@ release trong `app/build.gradle.kts` hoặc dùng `Build > Generate Signed App B
 
 ## 7. Kiểm thử
 
-108 unit test JUnit 4 (chạy trên JVM, không cần thiết bị) nằm trong `app/src/test/...`:
+117 unit test JUnit 4 (chạy trên JVM, không cần thiết bị) nằm trong `app/src/test/...`:
 
 - **`ModelsTest` (13 test):** parse payload `ds_thong_bao`, thiếu danh sách → rỗng, serialize body lấy
   thông báo / đánh dấu đã đọc với `null`, chọn `displayName` với các fallback `FullName`/`name`/`userName`,
@@ -520,7 +571,7 @@ release trong `app/build.gradle.kts` hoặc dùng `Build > Generate Signed App B
 - **`CalendarReminderTest` (7 test):** đọc khoảng ngày “từ … đến …” (kể cả `từ ngày`), ngày đơn chỉ khi có
   từ khoá hạn chót, bỏ nội dung không có hạn hoặc khoảng ngày bị đảo ngược, bỏ thông báo đã hết hạn, kéo
   ngày bắt đầu về hôm nay, bỏ id đã đồng bộ, và tiêu đề mặc định “Thông báo TNUT”.
-- **`FeatureRepositoryTest` (55 test):** parse học kỳ (số/chuỗi), TKB tuần + buổi học, TKB học kỳ dạng
+- **`FeatureRepositoryTest` (64 test):** parse học kỳ (số/chuỗi), TKB tuần + buổi học, TKB học kỳ dạng
   danh sách phẳng/bọc object, lịch thi + hoàn thi
   + ghi chú, tổng hợp/chi tiết học phí + phiếu báo + ngân hàng, hóa đơn (Viettel/VNPT/DreamSoft/Wintech/MISA)
   và phân trang/tìm kiếm, điểm ở cả 5 chế độ ẩn điểm 0–4, nhóm tổ + môn đã đăng ký, kết quả đăng ký
@@ -532,7 +583,12 @@ release trong `app/build.gradle.kts` hoặc dùng `Build > Generate Signed App B
   field ẩn, fallback khi API trạng thái lỗi), rèn luyện (nhóm/câu hỏi, quyền sửa theo `is_ReadOnly`/cột ẩn,
   giữ nguyên payload gốc khi lưu + `ghi_chu_sv`), học kỳ rèn luyện linh hoạt, kết quả tốt nghiệp cả hai
   tab + `code 500`, và danh sách KTX đã đăng ký (query `MaDTKTX`, body rỗng `""`, field `id_don_ktx`/
-  `trang_thai_don`/`tu_ngay_lt`…).
+  `trang_thai_don`/`tu_ngay_lt`…); danh mục + chi tiết chương trình đào tạo (giữ kiểu gốc của loại chương
+  trình), loại + môn tiên quyết, danh mục/đã đăng ký/lưu/xoá nguyện vọng, phiếu nộp tiền + giải mã PDF base64
+  (chi tiết và in theo ngân hàng), phân loại/danh sách/gửi góp ý, BHYT (template + danh mục + body lưu, lọc
+  thành viên rỗng), lý lịch (quy tắc field ẩn/bắt buộc/chỉ đọc/ghi chú + body lưu bỏ field loại trừ, giữ kiểu
+  gốc), khảo sát (gộp form + đối tượng, key `pagin`, body lưu bắt đầu bằng `{}`), và `businessError`/
+  `normalizeDdMmYyyy`.
 
 Ngoài ra đã kiểm tra trên emulator API 37 với tài khoản TNUT thật: `auth/login` trả HTTP 200 (`access_token`,
 `refresh_token`, `userName: "K235480106039"`, `name: "Trần Tùng Lâm"`, `roles: "SINHVIEN"`, `code: "200"`,
@@ -610,6 +666,11 @@ adb shell am start -n vn.edu.dhcnthainguyen/.debug.FeaturePreviewActivity --es r
   kết kỳ) để tránh hiển thị nhầm điểm chưa được phép xem.
 - Ứng dụng chỉ **đọc** thông báo, đánh dấu đã đọc và mở portal trên trình duyệt; chưa gửi phản hồi
   (`phan_hoi`) hay đính kèm tệp, chưa mở đúng URL của từng thông báo trên web (chỉ mở trang chủ portal).
+- **8 chức năng bổ sung ở bản 1.6.0** (CTĐT, môn tiên quyết, nguyện vọng, các khoản đóng nộp, gửi ý kiến,
+  BHYT, lý lịch, khảo sát đánh giá) đã được đối chiếu tĩnh với bundle JavaScript của portal và kiểm thử bằng
+  dữ liệu mẫu (117/117 unit test pass). PDF phiếu nộp tiền lưu trong `cacheDir/payments` và cần ứng dụng đọc PDF
+  trên máy; form gửi dữ liệu lên portal có thể thay đổi theo cấu hình trường, khi gặp lỗi nên xem log debug
+  `TnutPortal` để chỉnh parser trong `FeatureModels.kt`.
 - **Giấy chứng nhận:** các endpoint GCN được đối chiếu từ bundle JavaScript của portal và kiểm thử bằng dữ
   liệu mẫu; chưa thử gửi đăng ký/xoá thật với tài khoản sinh viên trên portal. Bản đầu **chưa hỗ trợ**:
   sửa đăng ký đã tạo, in GCN (`report/w-ingiaycnsv`), ký số (`sms/w-locdskysogcn`, `sms/w-luufilekyso`) và

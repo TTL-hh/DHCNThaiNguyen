@@ -703,6 +703,273 @@ class PortalRepository(
         )
     }
 
+    // ------------------------- Chương trình đào tạo & môn tiên quyết -------------------------
+
+    suspend fun getCurriculumOptions(): List<CurriculumOption> =
+        FeatureJson.parseCurriculumOptions(
+            authorizedRawCall { api.getCurriculumOptions(JsonPrimitive("")) }
+        )
+
+    suspend fun getCurriculum(option: CurriculumOption): CurriculumData {
+        val body = jsonObject(
+            "filter" to jsonObject("loai_chuong_trinh_dao_tao" to option.requestValue),
+            "additional" to jsonObject(
+                "paging" to jsonObject("limit" to 500, "page" to 1),
+                "ordering" to JsonArray().apply {
+                    add(jsonObject("name" to null, "order_type" to null))
+                }
+            )
+        )
+        return FeatureJson.parseCurriculum(
+            authorizedRawCall { api.getCurriculum(body) }
+        )
+    }
+
+    suspend fun getPrerequisiteTypes(): List<CurriculumOption> =
+        FeatureJson.parsePrerequisiteTypes(
+            authorizedRawCall { api.getPrerequisiteTypes(JsonPrimitive("")) }
+        )
+
+    suspend fun getPrerequisites(type: CurriculumOption): PrerequisiteData {
+        val body = jsonObject(
+            "loai_tien_quyet" to type.requestValue,
+            "additional" to jsonObject(
+                "paging" to jsonObject("limit" to 40, "page" to 1),
+                "ordering" to JsonArray().apply {
+                    add(jsonObject("name" to null, "order_type" to null))
+                }
+            )
+        )
+        return FeatureJson.parsePrerequisites(
+            authorizedRawCall { api.getPrerequisites(body) }
+        )
+    }
+
+    // ------------------------- Đăng ký môn nguyện vọng -------------------------
+
+    suspend fun getWishCatalog(): WishCatalog {
+        val body = jsonObject(
+            "is_CVHT" to false,
+            "additional" to jsonObject(
+                "paging" to jsonObject("limit" to 500, "page" to 1),
+                "ordering" to JsonArray().apply {
+                    add(jsonObject("name" to "", "order_type" to ""))
+                }
+            )
+        )
+        return FeatureJson.parseWishCatalog(authorizedRawCall { api.getWishCatalog(body) })
+    }
+
+    suspend fun getWishRegistered(): WishRegisteredData =
+        FeatureJson.parseWishRegistered(
+            authorizedRawCall { api.getWishRegistered(JsonPrimitive("")) }
+        )
+
+    suspend fun saveWish(
+        maMon: String,
+        idToHoc: JsonElement,
+        lyDo: String,
+        thuTiet: List<Pair<Int, Int>>
+    ): JsonElement {
+        val slots = JsonArray()
+        thuTiet.forEach { (thu, tietBd) ->
+            slots.add(jsonObject("thu" to thu, "tiet_bd" to tietBd))
+        }
+        val body = jsonObject(
+            "ma_mon_hoc" to maMon,
+            "id_to_hoc" to idToHoc,
+            "ly_do" to lyDo,
+            "ds_thu_tiet" to slots
+        )
+        return authorizedRawCall { api.saveWish(body) }
+    }
+
+    suspend fun deleteWish(idMonNguyenVong: String): JsonElement =
+        authorizedRawCall { api.deleteWish(idMonNguyenVong, JsonPrimitive("")) }
+
+    // ------------------------- Phiếu nộp tiền -------------------------
+
+    suspend fun getPaymentReceipts(): List<PaymentReceipt> {
+        val body = jsonObject(
+            "filter" to emptyJsonObject(),
+            "additional" to jsonObject(
+                "paging" to jsonObject("limit" to 100, "page" to 1),
+                "ordering" to JsonArray().apply {
+                    add(jsonObject("name" to "hoc_ky", "order_type" to 1))
+                    add(jsonObject("name" to "so_phieu_bao", "order_type" to 0))
+                }
+            )
+        )
+        return FeatureJson.parsePaymentReceipts(authorizedRawCall { api.getPaymentReceipts(body) })
+    }
+
+    suspend fun getPaymentReceiptDetailPdf(idPhieuBao: String): ByteArray {
+        val body = jsonObject("id_phieu_bao" to idPhieuBao, "sub" to "")
+        val response = authorizedRawCall { api.getPaymentReceiptDetail(body) }
+        return FeatureJson.parsePdfBase64(response)
+            ?: throw PortalException("Portal không trả về tệp PDF chi tiết phiếu nộp tiền.")
+    }
+
+    suspend fun printPaymentReceiptPdf(idPhieuBao: String, sub: Int): ByteArray {
+        val body = jsonObject(
+            "filter" to jsonObject("id_phieu_bao" to idPhieuBao, "sub" to sub),
+            "additional" to jsonObject(
+                "paging" to jsonObject("limit" to 100, "page" to 1),
+                "ordering" to JsonArray().apply {
+                    add(jsonObject("name" to "", "order_type" to ""))
+                }
+            )
+        )
+        val response = authorizedRawCall { api.printPaymentReceipt(body) }
+        return FeatureJson.parsePdfBase64(response)
+            ?: throw PortalException("Portal không trả về tệp PDF phiếu nộp tiền.")
+    }
+
+    // ------------------------- Gửi ý kiến -------------------------
+
+    suspend fun getFeedbackCategories(): List<FeedbackCategory> {
+        val body = jsonObject(
+            "filter" to jsonObject("id" to null),
+            "additional" to jsonObject(
+                "paging" to jsonObject("limit" to 100, "page" to 1),
+                "ordering" to JsonArray().apply {
+                    add(jsonObject("name" to null, "order_type" to null))
+                }
+            )
+        )
+        return FeatureJson.parseFeedbackCategories(
+            authorizedRawCall { api.getFeedbackCategories(body) }
+        )
+    }
+
+    suspend fun getFeedbackList(): List<FeedbackItem> {
+        val body = jsonObject(
+            "filter" to jsonObject(
+                "id" to null,
+                "is_noi_dung_tra_loi" to true,
+                "id_phan_loai" to null,
+                "is_tra_loi" to null
+            ),
+            "additional" to jsonObject(
+                "paging" to jsonObject("limit" to 100, "page" to 1),
+                "ordering" to JsonArray().apply {
+                    add(jsonObject("name" to "ngay_gui", "order_type" to 1))
+                }
+            )
+        )
+        return FeatureJson.parseFeedbackList(
+            authorizedRawCall { api.getFeedbackList(body) }
+        )
+    }
+
+    suspend fun submitFeedback(
+        categoryId: String,
+        chuDe: String,
+        noiDung: String,
+        maNguoiGui: String,
+        tenNguoiGui: String,
+        ngayGui: String
+    ): List<FeedbackItem> {
+        val body = jsonObject(
+            "filter" to jsonObject(
+                "id_phan_loai" to categoryId,
+                "chu_de" to chuDe,
+                "noi_dung" to noiDung,
+                "ma_nguoi_gui" to maNguoiGui,
+                "ten_nguoi_gui" to tenNguoiGui,
+                "ngay_gui" to ngayGui,
+                "is_noi_dung_tra_loi" to true,
+                "is_danh_sach" to true
+            ),
+            "additional" to jsonObject(
+                "paging" to jsonObject("limit" to 100, "page" to 1),
+                "ordering" to JsonArray().apply {
+                    add(jsonObject("name" to "ngay_gui", "order_type" to 1))
+                }
+            )
+        )
+        return FeatureJson.parseFeedbackList(
+            authorizedRawCall { api.submitFeedback(body) }
+        )
+    }
+
+    // ------------------------- BHYT sinh viên -------------------------
+
+    suspend fun getHealthInsurance(): HealthInsurancePage {
+        val body = authorizedRawCall { api.getHealthInsurance(JsonPrimitive("")) }
+        val categories = authorizedRawCall { api.getStudentProfileCategories(JsonPrimitive("")) }
+        return FeatureJson.parseHealthInsurance(body, categories)
+    }
+
+    suspend fun saveHealthInsurance(form: HealthInsuranceForm): JsonElement =
+        authorizedRawCall { api.saveHealthInsurance(FeatureJson.buildHealthInsuranceSaveBody(form)) }
+
+    // ------------------------- Lý lịch sinh viên -------------------------
+
+    suspend fun getStudentProfile(maSv: String): StudentProfile =
+        FeatureJson.parseStudentProfile(
+            authorizedRawCall {
+                api.getStudentProfile(maSv, JsonPrimitive(""))
+            }
+        )
+
+    suspend fun saveStudentProfile(body: JsonObject): JsonElement =
+        authorizedRawCall { api.saveStudentProfile(body) }
+
+    // ------------------------- Khảo sát đánh giá -------------------------
+
+    suspend fun getSurveyForms(): List<SurveyForm> {
+        val body = jsonObject(
+            "filter" to jsonObject(
+                "hoc_ky" to 0,
+                "is_english" to false,
+                "ma_form_danh_gia" to null,
+                "ten_form_danh_gia" to null
+            ),
+            "additional" to jsonObject(
+                "paging" to jsonObject("limit" to 99999, "page" to 1),
+                "ordering" to JsonArray().apply {
+                    add(jsonObject("name" to null, "order_type" to null))
+                }
+            )
+        )
+        return FeatureJson.parseSurveyForms(authorizedRawCall { api.getSurveyForms(body) })
+    }
+
+    suspend fun getSurveyQuestions(
+        formId: String,
+        targetId: String,
+        dapVienId: String?
+    ): SurveyDetail? {
+        val filter = JsonObject()
+        filter.addProperty("is_english", true)
+        filter.addProperty("id_form_danh_gia", formId)
+        filter.addProperty("id_ds_doi_tuong", targetId)
+        if (dapVienId != null) filter.addProperty("id_ds_dap_vien", dapVienId)
+        else filter.add("id_ds_dap_vien", com.google.gson.JsonNull.INSTANCE)
+        // Web dùng đúng key "pagin" (thiếu chữ g) ở endpoint này.
+        val body = jsonObject(
+            "filter" to filter,
+            "additional" to jsonObject(
+                "pagin" to jsonObject("limit" to 99999, "page" to 1),
+                "ordering" to JsonArray().apply {
+                    add(jsonObject("name" to "", "order_type" to 2))
+                }
+            )
+        )
+        return FeatureJson.parseSurveyDetail(authorizedRawCall { api.getSurveyQuestions(body) })
+    }
+
+    suspend fun saveSurveyAnswers(
+        formId: String,
+        targetId: String,
+        dapVienId: String?,
+        answers: List<Triple<String, String, String>>
+    ): JsonElement {
+        val body = FeatureJson.buildSurveySaveBody(formId, targetId, dapVienId, answers)
+        return authorizedRawCall { api.saveSurveyAnswers(body) }
+    }
+
     // ------------------------- Đăng ký cấp giấy chứng nhận -------------------------
 
     suspend fun checkCertificateCondition(): CertificateCondition =

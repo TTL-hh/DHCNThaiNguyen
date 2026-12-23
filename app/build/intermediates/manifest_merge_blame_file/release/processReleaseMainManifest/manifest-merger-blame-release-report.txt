@@ -2,8 +2,8 @@
 2<!-- Manifest chính: quyền ứng dụng, Application/Activity, FileProvider mở PDF hóa đơn và cấu hình bảo mật mạng. -->
 3<manifest xmlns:android="http://schemas.android.com/apk/res/android"
 4    package="vn.edu.dhcnthainguyen"
-5    android:versionCode="6"
-6    android:versionName="1.5.0" >
+5    android:versionCode="7"
+6    android:versionName="1.6.0" >
 7
 8    <uses-sdk
 8-->INJECTED

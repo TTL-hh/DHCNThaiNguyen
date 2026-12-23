@@ -212,6 +212,26 @@ interface PortalApi {
     ): Response<JsonElement>
 
     // ---------------------------------------------------------------------
+    // Chương trình đào tạo & môn học tiên quyết
+    // ---------------------------------------------------------------------
+
+    /** Danh mục chương trình đào tạo của sinh viên; body rỗng `""` giống web. */
+    @POST("sch/w-locdschuongtrinhdaotao")
+    suspend fun getCurriculumOptions(@Body body: JsonElement): Response<JsonElement>
+
+    /** Chi tiết chương trình đào tạo theo loại chương trình đã chọn. */
+    @POST("sch/w-locdsctdtsinhvien")
+    suspend fun getCurriculum(@Body body: JsonElement): Response<JsonElement>
+
+    /** Danh mục loại điều kiện tiên quyết (môn tiên quyết, học trước, song hành...). */
+    @POST("rms/w-locdsloaitienquyet")
+    suspend fun getPrerequisiteTypes(@Body body: JsonElement): Response<JsonElement>
+
+    /** Danh sách môn học theo loại điều kiện tiên quyết. */
+    @POST("rms/w-locdsmontienquyet")
+    suspend fun getPrerequisites(@Body body: JsonElement): Response<JsonElement>
+
+    // ---------------------------------------------------------------------
     // Đăng ký môn học
     // ---------------------------------------------------------------------
 
@@ -288,4 +308,95 @@ interface PortalApi {
     /** Xóa đơn đăng ký KTX. */
     @POST("mds/w-xoadonktx")
     suspend fun deleteKtxRegistration(@Body body: JsonElement): Response<JsonElement>
+
+    // ---------------------------------------------------------------------
+    // Đăng ký môn nguyện vọng
+    // ---------------------------------------------------------------------
+
+    /** Danh sách môn học và nhóm tổ có thể đăng ký nguyện vọng. */
+    @POST("dkmh/w-locdsmonnguyenvong")
+    suspend fun getWishCatalog(@Body body: JsonElement): Response<JsonElement>
+
+    /** Danh sách nguyện vọng sinh viên đã đăng ký. */
+    @POST("dkmh/w-locdsmonnguyenvongdadangky")
+    suspend fun getWishRegistered(@Body body: JsonElement): Response<JsonElement>
+
+    /** Gửi đơn đăng ký môn nguyện vọng. */
+    @POST("dkmh/w-luumonnguyenvong")
+    suspend fun saveWish(@Body body: JsonElement): Response<JsonElement>
+
+    /** Xoá đơn nguyện vọng theo IDMonNguyenVong (query), body rỗng. */
+    @POST("dkmh/w-xoamonnguyenvong")
+    suspend fun deleteWish(
+        @Query("IDMonNguyenVong") idMonNguyenVong: String,
+        @Body body: JsonElement
+    ): Response<JsonElement>
+
+    // ---------------------------------------------------------------------
+    // Các khoản đóng nộp (phiếu nộp tiền)
+    // ---------------------------------------------------------------------
+
+    @POST("rms/w-locdsphieunoptien")
+    suspend fun getPaymentReceipts(@Body body: JsonElement): Response<JsonElement>
+
+    /** In chi tiết một phiếu nộp tiền (data là PDF base64). */
+    @POST("rms/w-inchitietphieunoptien")
+    suspend fun getPaymentReceiptDetail(@Body body: JsonElement): Response<JsonElement>
+
+    /** In phiếu nộp tiền theo ngân hàng (data là PDF base64). */
+    @POST("rms/w-inphieunoptien")
+    suspend fun printPaymentReceipt(@Body body: JsonElement): Response<JsonElement>
+
+    // ---------------------------------------------------------------------
+    // Gửi ý kiến
+    // ---------------------------------------------------------------------
+
+    @POST("web/w-locdsphanloaiykien")
+    suspend fun getFeedbackCategories(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("web/w-locdsykien")
+    suspend fun getFeedbackList(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("web/w-luuykien")
+    suspend fun submitFeedback(@Body body: JsonElement): Response<JsonElement>
+
+    // ---------------------------------------------------------------------
+    // Bảo hiểm y tế sinh viên
+    // ---------------------------------------------------------------------
+
+    @POST("sms/w-locthongtinbhytsinhvien")
+    suspend fun getHealthInsurance(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("sms/w-locdanhmuchososinhvien")
+    suspend fun getStudentProfileCategories(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("sms/w-capnhatbhytsinhvien")
+    suspend fun saveHealthInsurance(@Body body: JsonElement): Response<JsonElement>
+
+    // ---------------------------------------------------------------------
+    // Cập nhật lý lịch sinh viên
+    // ---------------------------------------------------------------------
+
+    /** Thông tin hồ sơ lý lịch của sinh viên theo query MaSV, body rỗng. */
+    @POST("sms/w-locthongtinhososinhvien")
+    suspend fun getStudentProfile(
+        @Query("MaSV") maSv: String,
+        @Body body: JsonElement
+    ): Response<JsonElement>
+
+    @POST("sms/w-luuthongtinhososinhvien")
+    suspend fun saveStudentProfile(@Body body: JsonElement): Response<JsonElement>
+
+    // ---------------------------------------------------------------------
+    // Khảo sát đánh giá
+    // ---------------------------------------------------------------------
+
+    @POST("zms/w-locdsformdanhgia")
+    suspend fun getSurveyForms(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("zms/w-locdscauhoidanhgia")
+    suspend fun getSurveyQuestions(@Body body: JsonElement): Response<JsonElement>
+
+    @POST("zms/w-luutraloidanhgia")
+    suspend fun saveSurveyAnswers(@Body body: JsonElement): Response<JsonElement>
 }

@@ -38,6 +38,14 @@ import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.WorkspacePremium
+import androidx.compose.material.icons.filled.AccountTree
+import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.HealthAndSafety
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.PlaylistAdd
+import androidx.compose.material.icons.filled.Quiz
+import androidx.compose.material.icons.filled.RateReview
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -72,7 +80,15 @@ enum class HomeTarget {
     KTX,
     ATTENDANCE,
     TRAINING,
-    GRADUATION
+    GRADUATION,
+    CURRICULUM,
+    PREREQUISITES,
+    WISH_REGISTRATION,
+    PAYMENT_RECEIPTS,
+    FEEDBACK,
+    HEALTH_INSURANCE,
+    PROFILE,
+    SURVEYS
 }
 
 private data class HomeTile(
@@ -93,7 +109,15 @@ private val HOME_SHORTCUTS = listOf(
     HomeTile(HomeTarget.KTX, "Ký túc xá", Icons.Default.MeetingRoom),
     HomeTile(HomeTarget.ATTENDANCE, "Điểm danh", Icons.Default.FactCheck),
     HomeTile(HomeTarget.TRAINING, "Rèn luyện", Icons.Default.EmojiEvents),
-    HomeTile(HomeTarget.GRADUATION, "Tốt nghiệp", Icons.Default.School)
+    HomeTile(HomeTarget.GRADUATION, "Tốt nghiệp", Icons.Default.School),
+    HomeTile(HomeTarget.CURRICULUM, "Chương trình ĐT", Icons.Default.MenuBook),
+    HomeTile(HomeTarget.PREREQUISITES, "Môn tiên quyết", Icons.Default.AccountTree),
+    HomeTile(HomeTarget.WISH_REGISTRATION, "Môn nguyện vọng", Icons.Default.PlaylistAdd),
+    HomeTile(HomeTarget.PAYMENT_RECEIPTS, "Các khoản nộp", Icons.Default.Payments),
+    HomeTile(HomeTarget.FEEDBACK, "Gửi ý kiến", Icons.Default.RateReview),
+    HomeTile(HomeTarget.HEALTH_INSURANCE, "BHYT sinh viên", Icons.Default.HealthAndSafety),
+    HomeTile(HomeTarget.PROFILE, "Lý lịch sinh viên", Icons.Default.Badge),
+    HomeTile(HomeTarget.SURVEYS, "Khảo sát đánh giá", Icons.Default.Quiz)
 )
 
 private const val HOME_RECENT_LIMIT = 5

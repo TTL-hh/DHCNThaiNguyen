@@ -1,31 +1,35 @@
 [
     {
-        "merged": "vn.edu.dhcnthainguyen.app-debug-46:/mipmap-anydpi-v26_ic_launcher.xml.flat",
-        "source": "vn.edu.dhcnthainguyen.app-main-48:/mipmap-anydpi-v26/ic_launcher.xml"
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-debug-46:\\mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-main-48:\\mipmap-anydpi-v26\\ic_launcher.xml"
     },
     {
-        "merged": "vn.edu.dhcnthainguyen.app-debug-46:/drawable-nodpi_ic_launcher_foreground.png.flat",
-        "source": "vn.edu.dhcnthainguyen.app-main-48:/drawable-nodpi/ic_launcher_foreground.png"
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-debug-46:\\xml_file_paths.xml.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-main-48:\\xml\\file_paths.xml"
     },
     {
-        "merged": "vn.edu.dhcnthainguyen.app-debug-46:/raw_globalsign_root_r46.pem.flat",
-        "source": "vn.edu.dhcnthainguyen.app-main-48:/raw/globalsign_root_r46.pem"
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-debug-46:\\drawable-nodpi_logo_tnut_badge.png.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-main-48:\\drawable-nodpi\\logo_tnut_badge.png"
     },
     {
-        "merged": "vn.edu.dhcnthainguyen.app-debug-46:/drawable_ic_stat_notification.xml.flat",
-        "source": "vn.edu.dhcnthainguyen.app-main-48:/drawable/ic_stat_notification.xml"
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-debug-46:\\drawable-nodpi_ic_launcher_foreground.png.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-main-48:\\drawable-nodpi\\ic_launcher_foreground.png"
     },
     {
-        "merged": "vn.edu.dhcnthainguyen.app-debug-46:/xml_network_security_config.xml.flat",
-        "source": "vn.edu.dhcnthainguyen.app-main-48:/xml/network_security_config.xml"
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-debug-46:\\raw_globalsign_root_r46.pem.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-main-48:\\raw\\globalsign_root_r46.pem"
     },
     {
-        "merged": "vn.edu.dhcnthainguyen.app-debug-46:/drawable-nodpi_logo_tnut_badge.png.flat",
-        "source": "vn.edu.dhcnthainguyen.app-main-48:/drawable-nodpi/logo_tnut_badge.png"
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-debug-46:\\mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-main-48:\\mipmap-anydpi-v26\\ic_launcher_round.xml"
     },
     {
-        "merged": "vn.edu.dhcnthainguyen.app-debug-46:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
-        "source": "vn.edu.dhcnthainguyen.app-main-48:/mipmap-anydpi-v26/ic_launcher_round.xml"
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-debug-46:\\drawable_ic_stat_notification.xml.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-main-48:\\drawable\\ic_stat_notification.xml"
+    },
+    {
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-debug-46:\\xml_network_security_config.xml.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\9.9.4\\vn.edu.dhcnthainguyen.app-main-48:\\xml\\network_security_config.xml"
     },
     {
         "merged": "vn.edu.dhcnthainguyen.app-debug-46:/xml_file_paths.xml.flat",

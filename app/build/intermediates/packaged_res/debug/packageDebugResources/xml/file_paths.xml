@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Khai báo thư mục cache invoices được chia sẻ qua FileProvider để mở PDF hóa đơn. -->
+<!-- Khai báo thư mục cache invoices và payments được chia sẻ qua FileProvider để mở PDF hóa đơn / phiếu nộp tiền. -->
 <paths>
     <cache-path
         name="invoices"
         path="invoices/" />
+    <cache-path
+        name="payments"
+        path="payments/" />
 </paths>

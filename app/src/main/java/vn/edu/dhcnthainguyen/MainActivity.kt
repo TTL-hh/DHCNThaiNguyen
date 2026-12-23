@@ -52,6 +52,7 @@ class MainActivity : ComponentActivity() {
             DhcnTheme {
                 val state by viewModel.uiState.collectAsStateWithLifecycle()
                 val invoicesState by featuresViewModel.invoices.collectAsStateWithLifecycle()
+                val externalPdf by featuresViewModel.externalPdf.collectAsStateWithLifecycle()
                 val tuitionState by featuresViewModel.tuition.collectAsStateWithLifecycle()
                 val sessionLost by featuresViewModel.sessionLost.collectAsStateWithLifecycle()
                 val context = LocalContext.current
@@ -151,6 +152,31 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         }
+                    }
+                }
+
+                // Sự kiện mở tệp PDF phiếu nộp tiền từ màn Các khoản đóng nộp.
+                LaunchedEffect(externalPdf) {
+                    val file = externalPdf ?: return@LaunchedEffect
+                    featuresViewModel.consumeExternalPdf()
+                    try {
+                        val uri = FileProvider.getUriForFile(
+                            context,
+                            "${context.packageName}.fileprovider",
+                            file
+                        )
+                        val intent = Intent(Intent.ACTION_VIEW).apply {
+                            setDataAndType(uri, "application/pdf")
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            clipData = ClipData.newRawUri("phiếu nộp tiền", uri)
+                        }
+                        context.startActivity(intent)
+                    } catch (_: Exception) {
+                        Toast.makeText(
+                            context,
+                            "Không mở được tệp PDF. Hãy cài ứng dụng đọc PDF rồi thử lại.",
+                            Toast.LENGTH_LONG
+                        ).show()
                     }
                 }
 

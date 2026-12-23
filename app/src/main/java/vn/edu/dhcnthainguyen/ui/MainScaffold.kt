@@ -44,6 +44,14 @@ fun MainScaffold(
     val attendanceState by featuresViewModel.attendance.collectAsStateWithLifecycle()
     val trainingState by featuresViewModel.training.collectAsStateWithLifecycle()
     val graduationState by featuresViewModel.graduation.collectAsStateWithLifecycle()
+    val curriculumState by featuresViewModel.curriculum.collectAsStateWithLifecycle()
+    val prerequisitesState by featuresViewModel.prerequisites.collectAsStateWithLifecycle()
+    val wishState by featuresViewModel.wish.collectAsStateWithLifecycle()
+    val paymentReceiptsState by featuresViewModel.paymentReceipts.collectAsStateWithLifecycle()
+    val feedbackState by featuresViewModel.feedback.collectAsStateWithLifecycle()
+    val healthInsuranceState by featuresViewModel.healthInsurance.collectAsStateWithLifecycle()
+    val profileState by featuresViewModel.profile.collectAsStateWithLifecycle()
+    val surveyState by featuresViewModel.survey.collectAsStateWithLifecycle()
 
     when (screen) {
         null -> HomeScreen(
@@ -216,6 +224,101 @@ fun MainScaffold(
             onLoad = featuresViewModel::loadGraduationIfNeeded,
             onRefresh = featuresViewModel::refreshGraduation,
             onSelectTab = featuresViewModel::selectGraduationTab,
+            onBack = { screen = null }
+        )
+
+        HomeTarget.CURRICULUM -> CurriculumScreen(
+            state = curriculumState,
+            displayName = displayName,
+            onLoad = featuresViewModel::loadCurriculumIfNeeded,
+            onRefresh = featuresViewModel::reloadCurriculum,
+            onSelect = featuresViewModel::selectCurriculum,
+            onBack = { screen = null }
+        )
+
+        HomeTarget.PREREQUISITES -> PrerequisiteScreen(
+            state = prerequisitesState,
+            displayName = displayName,
+            onLoad = featuresViewModel::loadPrerequisitesIfNeeded,
+            onRefresh = featuresViewModel::reloadPrerequisites,
+            onSelectType = featuresViewModel::selectPrerequisiteType,
+            onBack = { screen = null }
+        )
+
+        HomeTarget.WISH_REGISTRATION -> WishRegistrationScreen(
+            state = wishState,
+            displayName = displayName,
+            onLoad = featuresViewModel::loadWishIfNeeded,
+            onRefresh = featuresViewModel::reloadWish,
+            onSelectSubject = featuresViewModel::selectWishSubject,
+            onSelectGroup = featuresViewModel::selectWishGroup,
+            onLyDoChange = featuresViewModel::updateWishLyDo,
+            onThuChange = featuresViewModel::setWishThu,
+            onTietBdChange = featuresViewModel::setWishTietBd,
+            onSubmit = featuresViewModel::submitWish,
+            onDelete = featuresViewModel::deleteWish,
+            onDismissMessage = featuresViewModel::dismissWishMessage,
+            onBack = { screen = null }
+        )
+
+        HomeTarget.PAYMENT_RECEIPTS -> PaymentReceiptsScreen(
+            state = paymentReceiptsState,
+            displayName = displayName,
+            onLoad = featuresViewModel::loadPaymentReceiptsIfNeeded,
+            onRefresh = featuresViewModel::reloadPaymentReceipts,
+            onDownload = featuresViewModel::downloadPaymentReceiptPdf,
+            onDismissMessage = featuresViewModel::dismissPaymentReceiptsMessage,
+            onBack = { screen = null }
+        )
+
+        HomeTarget.FEEDBACK -> FeedbackScreen(
+            state = feedbackState,
+            displayName = displayName,
+            onLoad = featuresViewModel::loadFeedbackIfNeeded,
+            onRefresh = featuresViewModel::reloadFeedback,
+            onSelectCategory = featuresViewModel::selectFeedbackCategory,
+            onSubjectChange = featuresViewModel::updateFeedbackSubject,
+            onContentChange = featuresViewModel::updateFeedbackContent,
+            onSubmit = featuresViewModel::submitFeedback,
+            onDismissMessage = featuresViewModel::dismissFeedbackMessage,
+            onBack = { screen = null }
+        )
+
+        HomeTarget.HEALTH_INSURANCE -> HealthInsuranceScreen(
+            state = healthInsuranceState,
+            displayName = displayName,
+            onLoad = featuresViewModel::loadHealthInsuranceIfNeeded,
+            onRefresh = featuresViewModel::reloadHealthInsurance,
+            onUpdateForm = featuresViewModel::updateHealthInsuranceForm,
+            onAddMember = featuresViewModel::addInsuranceMember,
+            onRemoveMember = featuresViewModel::removeInsuranceMember,
+            onSave = featuresViewModel::saveHealthInsurance,
+            onDismissMessage = featuresViewModel::dismissHealthInsuranceMessage,
+            onBack = { screen = null }
+        )
+
+        HomeTarget.PROFILE -> StudentProfileScreen(
+            state = profileState,
+            displayName = displayName,
+            onLoad = featuresViewModel::loadProfileIfNeeded,
+            onRefresh = featuresViewModel::reloadProfile,
+            onFieldChange = featuresViewModel::updateProfileField,
+            onSave = featuresViewModel::saveProfile,
+            onDismissMessage = featuresViewModel::dismissProfileMessage,
+            onBack = { screen = null }
+        )
+
+        HomeTarget.SURVEYS -> SurveyScreen(
+            state = surveyState,
+            displayName = displayName,
+            onLoad = featuresViewModel::loadSurveyIfNeeded,
+            onRefresh = featuresViewModel::reloadSurvey,
+            onOpenSurvey = featuresViewModel::openSurvey,
+            onCloseDetail = featuresViewModel::closeSurveyDetail,
+            onAnswerChange = featuresViewModel::updateSurveyAnswer,
+            onOtherChange = featuresViewModel::updateSurveyOtherAnswer,
+            onSubmit = featuresViewModel::submitSurvey,
+            onDismissMessage = featuresViewModel::dismissSurveyMessage,
             onBack = { screen = null }
         )
     }
