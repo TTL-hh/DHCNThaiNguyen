@@ -46,6 +46,20 @@ class NotificationWorker(
             } catch (_: Exception) {
                 // Lỗi lịch không được làm hỏng vòng kiểm tra thông báo.
             }
+            // Thêm nhắc lịch thi (trước 1 ngày) từ cache lịch thi gần nhất nếu người dùng đã bật.
+            try {
+                app.repository.readCachedExams()?.data?.let { exams ->
+                    app.calendarReminders.syncExams(exams)
+                }
+            } catch (_: Exception) {
+                // Lỗi lịch không được làm hỏng vòng kiểm tra thông báo.
+            }
+            // Sang tuần mới (thứ 2) thì xoá TKB tuần trước và tự cập nhật TKB tuần này.
+            try {
+                app.repository.refreshTimetableForNewWeek()
+            } catch (_: Exception) {
+                // Lỗi TKB không được làm hỏng vòng kiểm tra thông báo.
+            }
 
             if (!session.isSeeded) {
                 // Lần đầu tiên: chỉ ghi nhận các id hiện có, không báo thông báo cũ.

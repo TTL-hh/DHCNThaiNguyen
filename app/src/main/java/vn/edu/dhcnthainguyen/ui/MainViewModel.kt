@@ -18,12 +18,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import vn.edu.dhcnthainguyen.BuildConfig
 import vn.edu.dhcnthainguyen.DhcnApp
+import vn.edu.dhcnthainguyen.calendar.CalendarSyncResult
 import vn.edu.dhcnthainguyen.data.NotificationItem
 import vn.edu.dhcnthainguyen.data.OtpCheckResult
 import vn.edu.dhcnthainguyen.data.OtpRequiredException
 import vn.edu.dhcnthainguyen.data.PortalException
 import vn.edu.dhcnthainguyen.data.SessionExpiredException
-import vn.edu.dhcnthainguyen.work.NotificationWorker
+import vn.edu.dhcnthainguyen.data.TimetableWeekPolicy
+import vn.edu.dhcnthainguyen.work.WorkScheduler
+import java.time.LocalDate
 
 enum class NotificationFilter { ALL, UNREAD }
 
@@ -78,6 +81,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private var refreshJob: Job? = null
     private var calendarSyncJob: Job? = null
+    private var timetableWeekJob: Job? = null
     private var pendingOpenId: String? = null
     private var loadedPage: Int = 1
 
@@ -207,7 +211,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun finishLogin() {
         app.session.otpPending = false
-        NotificationWorker.schedule(app)
+        WorkScheduler.scheduleAll(app)
         loadedPage = 1
         _uiState.value = MainUiState(
             loggedIn = true,
@@ -404,9 +408,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         val items = _uiState.value.items
-        if (items.isEmpty()) {
+        val hasCachedExams = app.repository.readCachedExams()?.data != null
+        if (items.isEmpty() && !hasCachedExams) {
             if (showResult) {
-                _uiState.update { it.copy(calendarNotice = "Chưa có thông báo để đồng bộ.") }
+                _uiState.update { it.copy(calendarNotice = "Chưa có thông báo hoặc lịch thi để đồng bộ.") }
             }
             return
         }
@@ -414,7 +419,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
         calendarSyncJob = viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
-                app.calendarReminders.sync(items)
+                val notifyResult = app.calendarReminders.sync(items)
+                val examData = app.repository.readCachedExams()?.data
+                val examResult = if (examData != null) {
+                    app.calendarReminders.syncExams(examData)
+                } else {
+                    CalendarSyncResult(0, notifyResult.totalSynced)
+                }
+                CalendarSyncResult(
+                    added = notifyResult.added + examResult.added,
+                    totalSynced = maxOf(notifyResult.totalSynced, examResult.totalSynced),
+                    error = notifyResult.error ?: examResult.error
+                )
             }
             _uiState.update { state ->
                 state.copy(
@@ -528,6 +544,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         if (state.refreshing) return
+        // Sang tuần mới (thứ 2): xoá TKB tuần trước và tự cập nhật TKB tuần này.
+        val cachedWeek = app.session.cachedTimetableWeekKey
+        if (!cachedWeek.isNullOrBlank() &&
+            TimetableWeekPolicy.isNewWeek(cachedWeek, LocalDate.now()) &&
+            timetableWeekJob?.isActive != true
+        ) {
+            timetableWeekJob = viewModelScope.launch {
+                withContext(Dispatchers.IO) {
+                    runCatching { app.repository.refreshTimetableForNewWeek() }
+                }
+            }
+        }
         val now = System.currentTimeMillis()
         val stale = state.lastSyncAt == 0L || now - state.lastSyncAt > AUTO_REFRESH_INTERVAL_MS
         if (stale) refresh()
@@ -538,7 +566,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         refreshJob = null
         calendarSyncJob?.cancel()
         calendarSyncJob = null
-        NotificationWorker.cancel(app)
+        timetableWeekJob?.cancel()
+        timetableWeekJob = null
+        WorkScheduler.cancelAll(app)
         app.session.clearAll()
         pendingOpenId = null
         loadedPage = 1
@@ -557,7 +587,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun handleSessionExpired(message: String?) {
         if (!_uiState.value.loggedIn) return
-        NotificationWorker.cancel(app)
+        WorkScheduler.cancelAll(app)
         app.session.clearAuth()
         pendingOpenId = null
         loadedPage = 1
@@ -572,7 +602,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun handleOtpRequired(message: String?) {
         if (!_uiState.value.loggedIn) return
-        NotificationWorker.cancel(app)
+        WorkScheduler.cancelAll(app)
         app.session.clearAuth()
         pendingOpenId = null
         loadedPage = 1

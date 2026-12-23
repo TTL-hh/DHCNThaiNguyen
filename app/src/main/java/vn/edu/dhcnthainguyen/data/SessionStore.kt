@@ -19,6 +19,13 @@ interface SessionStore {
     var cachedItemsJson: String?
     var cachedTotalItems: Int
     var lastSyncAt: Long
+    /** Cache TKB tuần hiện tại (JSON) kèm mốc thứ 2 đầu tuần để tự xoá khi sang tuần mới. */
+    var cachedTimetableJson: String?
+    var cachedTimetableWeekKey: String?
+    /** Cache lịch thi theo học kỳ/giữa kỳ cuối kỳ (JSON). */
+    var cachedExamJson: String?
+    /** Cache lý lịch sinh viên (JSON) để xem khi không có mạng. */
+    var cachedProfileJson: String?
 
     /** Chỉ coi là đã đăng nhập khi có token và không còn chờ xác thực OTP. */
     val isLoggedIn: Boolean
@@ -40,6 +47,10 @@ interface SessionStore {
         cachedItemsJson = null
         cachedTotalItems = 0
         lastSyncAt = 0L
+        cachedTimetableJson = null
+        cachedTimetableWeekKey = null
+        cachedExamJson = null
+        cachedProfileJson = null
     }
 
     fun clearAuth() {

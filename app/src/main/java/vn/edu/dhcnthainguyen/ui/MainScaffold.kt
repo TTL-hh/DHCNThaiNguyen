@@ -59,8 +59,6 @@ fun MainScaffold(
             refreshing = mainState.refreshing,
             onRefresh = mainViewModel::refresh,
             onNavigate = { screen = it },
-            onOpenNotification = mainViewModel::openNotification,
-            onCloseNotification = mainViewModel::closeNotification,
             onLogout = onLogout
         )
 

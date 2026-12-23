@@ -18,8 +18,13 @@ import androidx.core.text.HtmlCompat
 import vn.edu.dhcnthainguyen.BuildConfig
 import vn.edu.dhcnthainguyen.data.CalendarReminder
 import vn.edu.dhcnthainguyen.data.CalendarReminderPlanner
+import vn.edu.dhcnthainguyen.data.ExamReminder
+import vn.edu.dhcnthainguyen.data.ExamReminderPlanner
+import vn.edu.dhcnthainguyen.data.ExamSchedule
 import vn.edu.dhcnthainguyen.data.NotificationItem
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 import java.util.TimeZone
@@ -95,6 +100,110 @@ class CalendarReminderSync(private val context: Context) {
             Log.d(TAG, "calendar sync: added=$added total=${updated.size}")
         }
         CalendarSyncResult(added, updated.size)
+    }
+
+    /**
+     * Ghi lịch thi vào lịch thiết bị: mỗi môn thi là sự kiện vào ngày thi kèm nhắc trước 1 ngày.
+     * Dùng chung tập id đã đồng bộ (id lịch thi có tiền tố "exam:") để chống trùng.
+     */
+    fun syncExams(
+        schedule: ExamSchedule,
+        today: LocalDate = LocalDate.now()
+    ): CalendarSyncResult = synchronized(SYNC_LOCK) {
+        val current = syncedIds
+        if (!isEnabled) return CalendarSyncResult(0, current.size)
+        if (!hasPermission()) {
+            return CalendarSyncResult(0, current.size, "Chưa được cấp quyền lịch.")
+        }
+
+        val exams = (schedule.items + schedule.makeUpItems)
+            .distinctBy { ExamReminderPlanner.examReminderId(it) }
+        val reminders = ExamReminderPlanner.plan(exams, today, current)
+        if (reminders.isEmpty()) return CalendarSyncResult(0, current.size)
+
+        val calendarId = findWritableCalendar() ?: createLocalCalendar()
+        if (calendarId == null) {
+            return CalendarSyncResult(0, current.size, "Không tìm thấy lịch trên thiết bị.")
+        }
+
+        var added = 0
+        val updated = current.toMutableSet()
+        for (reminder in reminders) {
+            if (insertExamEvent(calendarId, reminder)) {
+                updated.add(reminder.id)
+                added++
+            }
+        }
+
+        if (added > 0) {
+            prefs.edit()
+                .putStringSet(KEY_SYNCED_IDS, updated)
+                .putLong(KEY_LAST_SYNC_AT, System.currentTimeMillis())
+                .apply()
+        }
+        if (BuildConfig.LOG_RAW_FEATURES) {
+            Log.d(TAG, "exam calendar sync: added=$added total=${updated.size}")
+        }
+        CalendarSyncResult(added, updated.size)
+    }
+
+    private fun insertExamEvent(calendarId: Long, reminder: ExamReminder): Boolean {
+        val time = reminder.startTime?.let { raw ->
+            runCatching { LocalTime.parse(raw) }.getOrNull()
+        }
+        val values = ContentValues().apply {
+            put(Events.CALENDAR_ID, calendarId)
+            put(Events.TITLE, "[TNUT] ${reminder.title}")
+            put(Events.DESCRIPTION, reminder.description)
+            put(Events.EVENT_LOCATION, "portal.tnut.edu.vn")
+            put(Events.HAS_ALARM, 1)
+            if (time != null) {
+                val zone = ZoneId.systemDefault()
+                val start = reminder.date.atTime(time).atZone(zone).toInstant().toEpochMilli()
+                val end = reminder.date.atTime(time)
+                    .plusMinutes(reminder.durationMinutes.toLong())
+                    .atZone(zone)
+                    .toInstant()
+                    .toEpochMilli()
+                put(Events.ALL_DAY, 0)
+                put(Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
+                put(Events.DTSTART, start)
+                put(Events.DTEND, end)
+            } else {
+                val startMillis = reminder.date
+                    .atStartOfDay(ZoneOffset.UTC)
+                    .toInstant()
+                    .toEpochMilli()
+                val endMillis = reminder.date
+                    .plusDays(1)
+                    .atStartOfDay(ZoneOffset.UTC)
+                    .toInstant()
+                    .toEpochMilli()
+                put(Events.ALL_DAY, 1)
+                put(Events.EVENT_TIMEZONE, "UTC")
+                put(Events.DTSTART, startMillis)
+                put(Events.DTEND, endMillis)
+            }
+        }
+
+        val eventUri = try {
+            context.contentResolver.insert(Events.CONTENT_URI, values)
+        } catch (_: Exception) {
+            null
+        } ?: return false
+        val eventId = eventUri.lastPathSegment?.toLongOrNull() ?: return false
+
+        val reminderValues = ContentValues().apply {
+            put(Reminders.EVENT_ID, eventId)
+            put(Reminders.MINUTES, EXAM_REMINDER_MINUTES)
+            put(Reminders.METHOD, Reminders.METHOD_ALERT)
+        }
+        try {
+            context.contentResolver.insert(Reminders.CONTENT_URI, reminderValues)
+        } catch (_: Exception) {
+            // Sự kiện vẫn hữu ích dù không đặt được nhắc.
+        }
+        return true
     }
 
     private val syncedIds: Set<String>
@@ -236,6 +345,7 @@ class CalendarReminderSync(private val context: Context) {
         private const val LOCAL_ACCOUNT = "TNUT"
         private const val LOCAL_COLOR = 0xFF1447A6.toInt()
         private const val DEFAULT_REMINDER_MINUTES = 24 * 60
+        private const val EXAM_REMINDER_MINUTES = 24 * 60
         private val SYNC_LOCK = Any()
 
         fun hasCalendarPermission(context: Context): Boolean {

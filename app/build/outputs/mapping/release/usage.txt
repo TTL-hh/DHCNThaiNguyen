@@ -54824,6 +54824,7 @@ vn.edu.dhcnthainguyen.R
 vn.edu.dhcnthainguyen.calendar.CalendarReminderSync:
     public static final int $stable
     private static final int DEFAULT_REMINDER_MINUTES
+    private static final int EXAM_REMINDER_MINUTES
     private static final java.lang.String KEY_ENABLED
     private static final java.lang.String KEY_LAST_SYNC_AT
     private static final java.lang.String KEY_SYNCED_IDS
@@ -54937,6 +54938,8 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel$downloadInvoice$3$file$1:
     int label
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$downloadPaymentReceiptPdf$4$file$1:
     int label
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$fetchExams$3:
+    int label
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel:
     public final void clearSessionLost()
     public static synthetic void payBill$default(vn.edu.dhcnthainguyen.ui.FeaturesViewModel,vn.edu.dhcnthainguyen.data.TuitionBill,java.lang.String,java.lang.Double,int,java.lang.Object)
@@ -54985,8 +54988,6 @@ vn.edu.dhcnthainguyen.ui.HealthInsuranceUiState:
     public final boolean component7()
     public final java.lang.String component8()
     public final boolean component9()
-vn.edu.dhcnthainguyen.ui.HomeScreenKt:
-    private static final int HOME_RECENT_LIMIT
 vn.edu.dhcnthainguyen.ui.HomeTile:
     public final vn.edu.dhcnthainguyen.ui.HomeTarget component1()
     public final java.lang.String component2()
@@ -55175,16 +55176,17 @@ vn.edu.dhcnthainguyen.ui.TimetableUiState:
     public void <init>()
     public final java.util.List component1()
     public final boolean component10()
-    public final java.lang.String component11()
-    public final boolean component12()
+    public final boolean component11()
+    public final java.lang.String component12()
+    public final boolean component13()
     public final vn.edu.dhcnthainguyen.data.Semester component2()
     public final vn.edu.dhcnthainguyen.data.TimetableData component3()
     public final int component4()
     public final vn.edu.dhcnthainguyen.ui.TimetableMode component5()
-    public final vn.edu.dhcnthainguyen.data.TimetableData component6()
-    public final boolean component7()
-    public final java.lang.String component8()
-    public final boolean component9()
+    public final java.lang.String component6()
+    public final vn.edu.dhcnthainguyen.data.TimetableData component7()
+    public final boolean component8()
+    public final java.lang.String component9()
 vn.edu.dhcnthainguyen.ui.TrainingScreenKt$TrainingScreen$1$1:
     int label
 vn.edu.dhcnthainguyen.ui.TrainingUiState:
@@ -55254,6 +55256,13 @@ vn.edu.dhcnthainguyen.work.NotificationWorker:
     private static final long POLL_INTERVAL_MINUTES
     private static final int POLL_LIMIT
     public static final java.lang.String UNIQUE_NAME
+vn.edu.dhcnthainguyen.work.WeeklyTimetableWorker:
+    public static final int $stable
+    private static final long INTERVAL_HOURS
+    private static final int MAX_RETRY
+    public static final java.lang.String UNIQUE_NAME
+vn.edu.dhcnthainguyen.work.WorkScheduler:
+    public static final int $stable
 _COROUTINE.ArtificialStackFrames
 _COROUTINE.ArtificialStackFramesUnsafe:
     public static synthetic java.lang.Object getAndSet(java.lang.Object,long,java.lang.Object)
@@ -66382,7 +66391,6 @@ androidx.work.Logger
 androidx.work.NoOpInputMergerFactory
 androidx.work.OneTimeWorkRequest$Builder:
     public static androidx.work.OneTimeWorkRequest buildInternal$work_runtime()
-    public final androidx.work.WorkRequest$Builder getThisObject$work_runtime()
 androidx.work.OneTimeWorkRequest$Companion
 androidx.work.OneTimeWorkRequest:
     public static final androidx.work.OneTimeWorkRequest$Companion Companion
@@ -66394,11 +66402,12 @@ androidx.work.OperationKt$$InternalSyntheticLambda$2$64825c7e45df415253d8b957a13
     public final synthetic kotlin.jvm.functions.Function0 f$3
     public final synthetic androidx.lifecycle.MutableLiveData f$4
     public final java.lang.Object attachCompleter(androidx.concurrent.futures.CallbackToFutureAdapter$Completer)
+androidx.work.OperationKt$$InternalSyntheticLambda$3$d3546f53caae89fdfcd95dc84e6f68117477a54017dbec3dbfbe00d3699e2799$0:
+    public final synthetic androidx.work.ConfigurationKt$createDefaultTracer$tracer$1 f$0
 androidx.work.OverwritingInputMerger:
     public static androidx.work.Data merge()
 androidx.work.PeriodicWorkRequest$Builder:
     public static androidx.work.PeriodicWorkRequest buildInternal$work_runtime()
-    public final androidx.work.WorkRequest$Builder getThisObject$work_runtime()
 androidx.work.PeriodicWorkRequest$Companion
 androidx.work.PeriodicWorkRequest:
     static void <clinit>()
@@ -66418,17 +66427,15 @@ androidx.work.WorkManager$Companion
 androidx.work.WorkManager:
     public static final androidx.work.WorkManager$Companion Companion
     static void <clinit>()
-    public abstract androidx.work.Operation cancelUniqueWork()
+    public abstract androidx.work.OperationImpl cancelUniqueWork(java.lang.String)
     public abstract androidx.work.Operation enqueue()
     public abstract androidx.work.Operation enqueue$1()
-    public abstract androidx.work.Operation enqueueUniquePeriodicWork()
+    public abstract androidx.work.Operation enqueueUniquePeriodicWork(java.lang.String,androidx.work.ExistingPeriodicWorkPolicy,androidx.work.PeriodicWorkRequest)
 androidx.work.WorkManagerInitializer:
     public static androidx.work.WorkManager create()
 androidx.work.WorkRequest$Builder:
     public final java.lang.Class workerClass
-    public abstract androidx.work.WorkRequest$Builder getThisObject$work_runtime()
-    public abstract androidx.work.WorkRequest$Builder setBackoffCriteria()
-    public abstract androidx.work.WorkRequest$Builder setConstraints()
+    public final androidx.work.WorkRequest$Builder setConstraints(androidx.work.Constraints)
     public abstract androidx.work.WorkRequest$Builder setId()
 androidx.work.WorkRequest$Companion
 androidx.work.WorkRequest:
@@ -66496,18 +66503,14 @@ androidx.work.impl.WorkLauncherImpl:
 androidx.work.impl.WorkManagerImpl$Api24Impl
 androidx.work.impl.WorkManagerImpl:
     public final kotlinx.coroutines.internal.ContextScope mWorkManagerScope
-    public final androidx.work.Operation cancelUniqueWork()
     public static androidx.work.impl.WorkContinuationImpl createWorkContinuationForUniquePeriodicWork()
     public final androidx.work.Operation enqueue$1()
-    public final androidx.work.Operation enqueueUniquePeriodicWork()
     public static void setReschedulePendingResult()
     public final void stopForegroundWork(androidx.work.impl.model.WorkGenerationalId,int)
 androidx.work.impl.WorkManagerImplExtKt$WorkManagerImpl$1:
     public static final androidx.work.impl.WorkManagerImplExtKt$WorkManagerImpl$1 INSTANCE
     public final java.lang.Object invoke(java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object,java.lang.Object)
     public static java.util.List invoke()
-androidx.work.impl.WorkerUpdater$$InternalSyntheticLambda$1$f2974aca538cab953e6abb6a3ab21d0af73bf5a4da93b5fa2b0ea7ecdb8f1083$0:
-    public final synthetic java.lang.String f$1
 androidx.work.impl.WorkerUpdater$$InternalSyntheticLambda$3$40c220fc7242c949a65817da26f7ed4bbbd9fb2fc4cacffbdf659dfc531d1b42$1:
     public final synthetic androidx.work.impl.WorkManagerImpl f$8
 androidx.work.impl.WorkerUpdater$updateWorkImpl$2$1
@@ -66722,7 +66725,6 @@ androidx.work.impl.model.WorkProgressDao_Impl:
 androidx.work.impl.model.WorkSpec$WorkInfoPojo
 androidx.work.impl.model.WorkSpec:
     public static final androidx.work.impl.model.WorkSpec$Companion Companion
-    public static final java.lang.String TAG
     public static androidx.work.impl.model.WorkSpec copy()
     public final boolean hasConstraints()
     public final boolean isBackedOff()
@@ -66844,8 +66846,6 @@ androidx.work.impl.model.WorkTypeConverters:
 androidx.work.impl.utils.Api28Impl:
     public static final androidx.work.impl.utils.Api28Impl INSTANCE
     static void <clinit>()
-androidx.work.impl.utils.CancelWorkRunnable$$InternalSyntheticLambda$1$558f0087c98ae0ffbdf756e654833b03a341a8fb768b3f70a15cb476d7a472cf$0:
-    public final synthetic java.lang.String f$0
 androidx.work.impl.utils.CancelWorkRunnable$cancel$1
 androidx.work.impl.utils.CancelWorkRunnable:
     public static final void forNameInline(java.lang.String,androidx.work.impl.WorkManagerImpl)
@@ -68250,11 +68250,7 @@ kotlin.ReplaceWith
 kotlin.Result$Companion
 kotlin.Result:
     public static final kotlin.Result$Companion Companion
-    public final java.lang.Object value
     static void <clinit>()
-    public final boolean equals(java.lang.Object)
-    public final int hashCode()
-    public final java.lang.String toString()
 kotlin.SafePublicationLazyImpl$Companion
 kotlin.SafePublicationLazyImpl:
     public final java.lang.Object final
@@ -68330,7 +68326,6 @@ kotlin.collections.ArraysUtilJVM
 kotlin.collections.CollectionsKt:
     public static java.util.List distinct(java.util.ArrayList)
     public static java.util.ArrayList toMutableList(java.util.Collection)
-    public static java.util.Set toMutableSet(java.lang.Iterable)
 kotlin.collections.CollectionsKt__CollectionsJVMKt
 kotlin.collections.CollectionsKt__CollectionsKt:
     public static java.util.List emptyList()
@@ -68639,7 +68634,6 @@ kotlin.text.Regex:
     public final boolean matches(java.lang.CharSequence)
     public static java.lang.String replace()
     public final java.lang.String replace(java.lang.String,java.lang.String)
-kotlin.text.RegexKt
 kotlin.text.StringsKt:
     public static char last(java.lang.CharSequence)
 kotlin.text.StringsKt__IndentKt:
@@ -70145,8 +70139,8 @@ vn.edu.dhcnthainguyen.calendar.CalendarReminderSync$Companion
 vn.edu.dhcnthainguyen.calendar.CalendarReminderSync:
     public static final vn.edu.dhcnthainguyen.calendar.CalendarReminderSync$Companion Companion
     public final int getSyncedCount()
-    public final java.util.Set getSyncedIds()
     public static vn.edu.dhcnthainguyen.calendar.CalendarSyncResult sync()
+    public static vn.edu.dhcnthainguyen.calendar.CalendarSyncResult syncExams()
 vn.edu.dhcnthainguyen.calendar.CalendarSyncResult:
     static void <clinit>()
     public synthetic void <init>(int,int)
@@ -70196,7 +70190,11 @@ vn.edu.dhcnthainguyen.data.CurriculumSubject:
     static void <clinit>()
 vn.edu.dhcnthainguyen.data.CurriculumTerm:
     static void <clinit>()
+vn.edu.dhcnthainguyen.data.ExamCache:
+    static void <clinit>()
 vn.edu.dhcnthainguyen.data.ExamItem:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.ExamReminder:
     static void <clinit>()
 vn.edu.dhcnthainguyen.data.ExamSchedule:
     static void <clinit>()
@@ -70309,6 +70307,8 @@ vn.edu.dhcnthainguyen.data.SurveyGroup:
 vn.edu.dhcnthainguyen.data.SurveyQuestion:
     static void <clinit>()
 vn.edu.dhcnthainguyen.data.SurveyTarget:
+    static void <clinit>()
+vn.edu.dhcnthainguyen.data.TimetableCache:
     static void <clinit>()
 vn.edu.dhcnthainguyen.data.TimetableData:
     static void <clinit>()
@@ -70462,7 +70462,7 @@ vn.edu.dhcnthainguyen.ui.CurriculumScreensKt$PrerequisiteScreen$lambda$2$0$0$$in
 vn.edu.dhcnthainguyen.ui.CurriculumScreensKt:
     public static final void CurriculumOptionSelector$lambda$2(androidx.compose.runtime.MutableState,boolean)
 vn.edu.dhcnthainguyen.ui.ExamUiState:
-    public static vn.edu.dhcnthainguyen.ui.ExamUiState copy()
+    public static vn.edu.dhcnthainguyen.ui.ExamUiState copy(java.util.List,vn.edu.dhcnthainguyen.data.Semester,boolean,vn.edu.dhcnthainguyen.data.ExamSchedule,boolean,boolean,java.lang.String,boolean)
 vn.edu.dhcnthainguyen.ui.ExamsScreenKt$$InternalSyntheticLambda$5$39b510fe427eba5e7841168fbea171fbcc776412ded1b72ae87ebe1c45450208$2:
     public final synthetic int f$8
 vn.edu.dhcnthainguyen.ui.ExamsScreenKt$ExamsScreen$1$1:
@@ -70518,6 +70518,11 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel$downloadPaymentReceiptPdf$4:
     public java.lang.Object L$1
     public java.lang.Object L$2
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$fetchExams$1:
+    public java.lang.Object L$1
+    public java.lang.Object L$2
+vn.edu.dhcnthainguyen.ui.FeaturesViewModel$fetchExams$3:
+    public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$fetchGraduation$3:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$fetchInvoicePage$1:
@@ -70576,6 +70581,7 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadCurriculum$3:
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadExams$3:
     public java.lang.Object L$0
     public java.lang.Object L$1
+    public boolean Z$0
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadFeedback$3:
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
@@ -70606,6 +70612,7 @@ vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadSurvey$3:
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadTimetable$3:
     public java.lang.Object L$0
     public java.lang.Object L$1
+    public boolean Z$0
     public final java.lang.Object invoke(kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.FeaturesViewModel$reloadTraining$3:
     public java.lang.Object L$0
@@ -70836,26 +70843,16 @@ vn.edu.dhcnthainguyen.ui.GraduationUiState:
     public static vn.edu.dhcnthainguyen.ui.GraduationUiState copy()
 vn.edu.dhcnthainguyen.ui.HealthInsuranceUiState:
     public static vn.edu.dhcnthainguyen.ui.HealthInsuranceUiState copy()
-vn.edu.dhcnthainguyen.ui.HomeScreenKt$$InternalSyntheticLambda$5$46ea7b75eeec2c8662345ab840f964bff2805c1d0b6e062f366c83f9258d5ef3$2:
-    public final synthetic byte f$7
-    public final synthetic int f$8
+vn.edu.dhcnthainguyen.ui.HomeScreenKt$$InternalSyntheticLambda$5$69567187cf17d1b0a496b2678683caf82d52b23783d83b70df140b997e79f38e$2:
+    public final synthetic byte f$5
+    public final synthetic int f$6
 vn.edu.dhcnthainguyen.ui.HomeScreenKt$$InternalSyntheticLambda$8$98faa424f55690ea6106216ac245e7f7b5b5994a2990b21bb09e8d649846f4e2$1:
     public final synthetic byte f$1
-vn.edu.dhcnthainguyen.ui.HomeScreenKt$$InternalSyntheticLambda$8$e47da67b47f17f5c7e8c321244de1de0bc8fe483c90ebf96907916df5a066ea2$1:
-    public final synthetic boolean f$2
 vn.edu.dhcnthainguyen.ui.HomeScreenKt$$InternalSyntheticLambda$8$ea84874cfaed1c8d419f2446b3da43628099e907cd07c7f0c09402381d1d6509$1:
     public final synthetic boolean f$1
 vn.edu.dhcnthainguyen.ui.HomeScreenKt$$InternalSyntheticLambda$9$6ec1cf59ba98f4ddb995bf2be9e8b9df0f4ad166348a33a7231948a1db0fea9e$1:
     public final synthetic boolean f$3
     public final synthetic int f$4
-vn.edu.dhcnthainguyen.ui.HomeScreenKt$HomeScreen$2$1$1$6$1$1:
-    public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.HomeScreenKt$HomeScreen$lambda$1$0$0$$inlined$itemsIndexed$default$1:
-    public final java.lang.Object invoke$32()
-vn.edu.dhcnthainguyen.ui.HomeScreenKt$HomeScreen$lambda$1$0$0$$inlined$itemsIndexed$default$2:
-    public final java.lang.Object invoke$32()
-vn.edu.dhcnthainguyen.ui.HomeScreenKt$HomeScreen$lambda$1$0$0$$inlined$itemsIndexed$default$3:
-    public final void invoke$14()
 vn.edu.dhcnthainguyen.ui.InvoiceEvent$OpenPdf:
     static void <clinit>()
 vn.edu.dhcnthainguyen.ui.InvoiceEvent$OpenUrl:
@@ -70912,213 +70909,211 @@ vn.edu.dhcnthainguyen.ui.LoginScreenKt:
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$$InternalSyntheticLambda$4$e535ba04d41c7b20403aa589af2c0282064bfe5ee2f81a07451795dae8694a11$23:
     public final synthetic short f$8
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$10$1:
-    public static void invoke$16()
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$100$1:
+    public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$101$1:
-    public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$102$1:
-    public final void invoke$3()
+    public static void invoke$16()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$103$1:
-    public static void invoke$17()
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$104$1:
+    public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$105$1:
-    public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$106$1:
-    public final void invoke$3()
+    public final void invoke$17()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$107$1:
-    public final void invoke$18()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$109$1:
     public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$108$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$109$1:
+    public final void invoke$17()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$11$1:
     public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$110$1:
-    public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$111$1:
-    public final void invoke$18()
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$112$1:
+    public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$113$1:
-    public final void invoke$3()
+    public final void invoke$12()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$114$1:
-    public final void invoke$3()
+    public final void invoke$12()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$115$1:
     public final void invoke$12()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$116$1:
-    public final void invoke$12()
+    public final void invoke$18()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$117$1:
-    public final void invoke$12()
+    public static void invoke$19()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$118$1:
-    public final void invoke$19()
+    public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$119$1:
     public static void invoke$20()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$12$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$120$1:
     public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$121$1:
-    public static void invoke$21()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$122$1:
     public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$124$1:
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$123$1:
     public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$124$1:
+    public static void invoke$21()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$125$1:
     public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$126$1:
-    public static void invoke$22()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$127$1:
     public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$128$1:
+    public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$129$1:
-    public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$13$1:
-    public final void invoke$3()
+    public final void invoke$12()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$130$1:
-    public final void invoke$3()
+    public final void invoke$12()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$131$1:
     public final void invoke$12()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$132$1:
-    public final void invoke$12()
+    public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$133$1:
-    public final void invoke$12()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$134$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$135$1:
     public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$137$1:
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$136$1:
     public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$137$1:
+    public final void invoke$4()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$138$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$139$1:
-    public final void invoke$4()
+    public final void invoke$18()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$14$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$140$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$141$1:
-    public final void invoke$19()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$142$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$143$1:
     public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$145$1:
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$144$1:
     public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$145$1:
+    public final void invoke$13()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$146$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$147$1:
-    public final void invoke$13()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$148$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$149$1:
     public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$151$1:
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$15$1:
     public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$150$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$151$1:
+    public final void invoke$13()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$152$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$153$1:
-    public final void invoke$13()
+    public final void invoke$22()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$154$1:
-    public final void invoke$3()
+    public final void invoke$22()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$155$1:
-    public final void invoke$23()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$156$1:
-    public final void invoke$23()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$157$1:
     public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$158$1:
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$156$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$16$1:
-    public final void invoke$3()
+    public final void invoke$23()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$17$1:
-    public final void invoke$3()
+    public final void invoke$18()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$18$1:
-    public final void invoke$24()
+    public static void invoke$24()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$19$1:
-    public final void invoke$19()
+    public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$2$1:
     public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$20$1:
-    public static void invoke$25()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$21$1:
     public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$22$1:
+    public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$23$1:
-    public final void invoke$3()
+    public final void invoke$23()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$24$1:
-    public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$25$1:
-    public final void invoke$24()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$26$1:
     public final void invoke()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$28$1:
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$26$1:
     public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$27$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$28$1:
+    public final void invoke$23()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$29$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$30$1:
-    public final void invoke$24()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$31$1:
     public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$31$1:
+    public static void invoke$25()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$32$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$33$1:
-    public static void invoke$26()
+    public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$34$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$35$1:
-    public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$36$1:
-    public final void invoke$3()
+    public final void invoke$12()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$37$1:
-    public final void invoke$12()
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$38$1:
+    public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$39$1:
-    public final void invoke$3()
+    public final void invoke$23()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$4$1:
-    public final void invoke$27()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$40$1:
     public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$41$1:
-    public final void invoke$24()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$42$1:
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$40$1:
     public final void invoke$12()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$41$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$42$1:
+    public static void invoke$26()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$43$1:
     public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$44$1:
-    public static void invoke$28()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$45$1:
     public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$47$1:
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$46$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$48$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$49$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$5$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$50$1:
-    public final void invoke$3()
+    public final void invoke$27()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$51$1:
-    public final void invoke$3()
+    public final void invoke$27()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$52$1:
-    public final void invoke$29()
+    public static void invoke$28()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$53$1:
-    public final void invoke$29()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$54$1:
-    public static void invoke$30()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$55$1:
     public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$56$1:
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$54$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$55$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$57$1:
     public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$58$1:
+    public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$59$1:
-    public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$6$1:
-    public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$60$1:
-    public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$61$1:
     public final void invoke$12()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$6$1:
+    public static void invoke$29()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$60$1:
+    public final void invoke$12()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$61$1:
+    public static void invoke$30()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$62$1:
     public final void invoke$12()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$63$1:
-    public static void invoke$31()
+    public final void invoke$23()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$64$1:
-    public final void invoke$12()
+    public final void invoke$23()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$65$1:
-    public final void invoke$24()
+    public final void invoke$12()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$66$1:
-    public final void invoke$24()
+    public final void invoke$12()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$67$1:
     public final void invoke$12()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$68$1:
@@ -71130,58 +71125,56 @@ vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$7$1:
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$70$1:
     public final void invoke$12()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$71$1:
-    public final void invoke$12()
+    public static void invoke$31()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$72$1:
-    public final void invoke$12()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$73$1:
     public static void invoke$32()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$74$1:
-    public static void invoke$33()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$75$1:
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$73$1:
     public final void invoke$12()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$74$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$75$1:
+    public static void invoke$33()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$76$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$77$1:
-    public static void invoke$34()
+    public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$78$1:
     public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$79$1:
-    public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$8$1:
-    public final void invoke$27()
+    public static void invoke$34()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$80$1:
     public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$81$1:
+    public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$82$1:
-    public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$83$1:
-    public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$84$1:
     public static void invoke$35()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$85$1:
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$83$1:
     public static void invoke$36()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$86$1:
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$84$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$85$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$87$1:
     public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$89$1:
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$88$1:
     public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$89$1:
+    public final void invoke$23()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$9$1:
     public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$90$1:
-    public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$91$1:
-    public final void invoke$24()
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$92$1:
+    public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$93$1:
-    public final void invoke$3()
+    public final void invoke$23()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$94$1:
-    public final void invoke$3()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$95$1:
-    public final void invoke$24()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$96$1:
     public final void invoke$13()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$97$1:
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$95$1:
     public final void invoke$12()
-vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$98$1:
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$96$1:
+    public final void invoke$3()
+vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$97$1:
     public final void invoke$3()
 vn.edu.dhcnthainguyen.ui.MainScaffoldKt$MainScaffold$99$1:
     public final void invoke$3()
@@ -71192,6 +71185,7 @@ vn.edu.dhcnthainguyen.ui.MainUiState:
     static void <clinit>()
     public static vn.edu.dhcnthainguyen.ui.MainUiState copy()
     public final boolean getCanLoadMore()
+    public static vn.edu.dhcnthainguyen.data.NotificationItem getSelectedItem()
     public static java.util.List getVisibleItems()
 vn.edu.dhcnthainguyen.ui.MainViewModel$Companion
 vn.edu.dhcnthainguyen.ui.MainViewModel$loadMore$1:
@@ -71199,6 +71193,11 @@ vn.edu.dhcnthainguyen.ui.MainViewModel$loadMore$1:
 vn.edu.dhcnthainguyen.ui.MainViewModel$login$1:
     public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.MainViewModel$markRead$2:
+    public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.MainViewModel$onAppResumed$1$1:
+    public java.lang.Object L$1
+    public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
+vn.edu.dhcnthainguyen.ui.MainViewModel$onAppResumed$1:
     public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
 vn.edu.dhcnthainguyen.ui.MainViewModel$refresh$1:
     public final java.lang.Object invoke(kotlinx.coroutines.CoroutineScope,kotlin.coroutines.Continuation)
@@ -71214,6 +71213,7 @@ vn.edu.dhcnthainguyen.ui.MainViewModel:
     public static final int $stable
     static void <clinit>()
     public static void cancelOtp()
+    public static void closeNotification()
     public static void disableCalendarSync()
     public static void dismissCalendarNotice()
     public static void enableCalendarSync()
@@ -71466,8 +71466,17 @@ vn.edu.dhcnthainguyen.ui.WishRegistrationUiState:
 vn.edu.dhcnthainguyen.ui.theme.ThemeKt$$InternalSyntheticLambda$3$b4c037b96b9c0de6d8a2daf4aef5ee257a30310e32924b69ee6f0088e5b17592$0:
     public final synthetic byte f$2
     public final synthetic int f$3
-vn.edu.dhcnthainguyen.work.NotificationWorker$Companion:
-    public static void cancel()
+vn.edu.dhcnthainguyen.work.NotificationWorker$Companion
+vn.edu.dhcnthainguyen.work.NotificationWorker$doWork$1:
+    public java.lang.Object L$2
 vn.edu.dhcnthainguyen.work.NotificationWorker:
     public static final vn.edu.dhcnthainguyen.work.NotificationWorker$Companion Companion
     static void <clinit>()
+vn.edu.dhcnthainguyen.work.WeeklyTimetableWorker$Companion
+vn.edu.dhcnthainguyen.work.WeeklyTimetableWorker:
+    public static final vn.edu.dhcnthainguyen.work.WeeklyTimetableWorker$Companion Companion
+    static void <clinit>()
+vn.edu.dhcnthainguyen.work.WorkScheduler:
+    public static final vn.edu.dhcnthainguyen.work.WorkScheduler INSTANCE
+    static void <clinit>()
+    public static void cancelAll()

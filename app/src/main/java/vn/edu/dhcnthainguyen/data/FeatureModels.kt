@@ -7,6 +7,11 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonPrimitive
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
+import java.time.temporal.TemporalAdjusters
 import java.util.Base64
 
 // ---------------------------------------------------------------------------
@@ -3081,6 +3086,95 @@ object FeatureJson {
         }
         return result
     }
+}
+
+// ---------------------------------------------------------------------------
+// Cache offline: thời khóa biểu, lịch thi, lý lịch sinh viên
+// ---------------------------------------------------------------------------
+
+/** Cache TKB của một học kỳ, gắn với tuần hiện tại (weekKey = ngày thứ 2 đầu tuần). */
+data class TimetableCache(
+    val semesters: List<Semester> = emptyList(),
+    val selected: Semester? = null,
+    val weekKey: String? = null,
+    val data: TimetableData? = null,
+    val semesterData: TimetableData? = null
+)
+
+/** Cache lịch thi theo học kỳ và loại thi (giữa kỳ / cuối kỳ). */
+data class ExamCache(
+    val semesters: List<Semester> = emptyList(),
+    val selected: Semester? = null,
+    val midterm: Boolean = false,
+    val data: ExamSchedule? = null
+)
+
+/**
+ * Quy tắc tuần cho TKB offline: tuần bắt đầu từ thứ 2.
+ * Sáng thứ 2, cache mang weekKey của tuần trước bị coi là cũ, bị xoá và tải lại tuần mới.
+ */
+object TimetableWeekPolicy {
+    fun weekStart(date: LocalDate): LocalDate =
+        date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+
+    fun weekKey(date: LocalDate): String = weekStart(date).toString()
+
+    fun isNewWeek(cachedWeekKey: String?, date: LocalDate): Boolean =
+        cachedWeekKey != weekKey(date)
+
+    /**
+     * Bỏ dữ liệu tuần trước: chỉ giữ các tuần có ngày kết thúc từ thứ 2 tuần này trở đi
+     * (tuần không rõ ngày được giữ lại để không mất dữ liệu lạ) và lọc buổi học cũ.
+     */
+    fun trimTimetableForWeek(data: TimetableData, date: LocalDate): TimetableData {
+        val start = weekStart(date)
+        val weeks = data.weeks
+            .filter { week ->
+                val end = parsePortalDate(week.ngayKetThuc) ?: parsePortalDate(week.ngayBatDau)
+                end == null || !end.isBefore(start)
+            }
+            .map { week ->
+                week.copy(
+                    items = week.items.filter { item ->
+                        val day = parsePortalDate(item.ngayHoc)
+                        day == null || !day.isBefore(start)
+                    }
+                )
+            }
+        val semesterItems = data.semesterItems.filter { item ->
+            val day = parsePortalDate(item.ngayHoc)
+            day == null || !day.isBefore(start)
+        }
+        return data.copy(weeks = weeks, semesterItems = semesterItems)
+    }
+
+    fun parseDate(raw: String?): LocalDate? = parsePortalDate(raw)
+}
+
+private val DdMmYyyyFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+private val DMYyyyFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("d/M/yyyy")
+
+/** Đọc ngày từ chuỗi portal: yyyy-MM-dd[THH:mm:ss], dd/MM/yyyy hoặc d/M/yyyy. */
+internal fun parsePortalDate(raw: String?): LocalDate? {
+    val value = raw?.trim().orEmpty()
+    if (value.isEmpty()) return null
+    if (value.length >= 10 && value[4] == '-' && value[7] == '-') {
+        try {
+            return LocalDate.parse(value.take(10))
+        } catch (_: DateTimeParseException) {
+            // thử định dạng dd/MM/yyyy bên dưới
+        }
+    }
+    for (formatter in listOf(DdMmYyyyFormatter, DMYyyyFormatter)) {
+        try {
+            return LocalDate.parse(value, formatter)
+        } catch (_: DateTimeParseException) {
+            // thử định dạng tiếp theo
+        } catch (_: java.time.DateTimeException) {
+            // thử định dạng tiếp theo
+        }
+    }
+    return null
 }
 
 /** Định dạng tiền rút gọn dùng trong mô tả dòng học phí. */

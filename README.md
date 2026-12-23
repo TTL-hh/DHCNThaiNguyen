@@ -12,7 +12,7 @@ cập nhật lý lịch và khảo sát đánh giá.
 - **Package / applicationId:** `vn.edu.dhcnthainguyen`
 - **Ngôn ngữ / UI:** Kotlin, Jetpack Compose, Material 3 (sáng + tối)
 - **minSdk:** 26 (Android 8.0) – **targetSdk:** 37 – **compileSdk:** 37.1
-- **Phiên bản:** 1.6.0 (`versionCode = 7`)
+- **Phiên bản:** 1.7.0 (`versionCode = 8`)
 
 > Tên package không thể chứa dấu gạch nối hay dấu tiếng Việt theo quy định của Java/Android, nên
 > “DHCN-Thái Nguyên” được chuẩn hoá thành `vn.edu.dhcnthainguyen`; tên hiển thị ngoài màn hình giữ
@@ -59,18 +59,21 @@ dùng mở màn hình đó lần đầu.
   (Thông báo, Thời khóa biểu, Lịch thi, Học phí, Hóa đơn, Xem điểm, Đăng ký môn học, Giấy chứng nhận,
   Ký túc xá, Điểm danh, Rèn luyện, Tốt nghiệp, Chương trình ĐT, Môn tiên quyết, Môn nguyện vọng,
   Các khoản nộp, Gửi ý kiến, BHYT sinh viên, Lý lịch sinh viên, Khảo sát đánh giá) nhảy thẳng tới đúng
-  màn hình tương ứng, và danh sách
-  **5 thông báo mới nhất** (bấm để xem chi tiết ngay trên Trang chủ, nút "Xem tất cả" mở màn Thông báo).
-  Thanh tiêu đề có nút làm mới (gọi `refresh()` danh sách thông báo) và nút **đăng xuất**.
+  màn hình tương ứng (không còn danh sách “Thông báo mới nhất” trên Trang chủ; bấm phím tắt
+  **Thông báo** để xem danh sách đầy đủ). Thanh tiêu đề có nút làm mới (gọi `refresh()` danh sách
+  thông báo) và nút **đăng xuất**.
 - **Thông báo**: chính là mục "Tin nhắn từ nhà trường" trên portal (cùng endpoint `web/w-locdsthongbao`);
   chi tiết về danh sách, lọc, đánh dấu đã đọc và nhắc lịch xem ở phần **Danh sách thông báo** phía trên.
 
 - **Thời khóa biểu**: chọn học kỳ, chế độ xem **Theo tuần** hoặc **Cả học kỳ** (tải lazy danh sách buổi
   học phẳng khi chọn chế độ học kỳ), chuyển tuần bằng nút trái/phải hoặc chip tuần, tô sáng buổi học
-  hôm nay, hiển thị thứ/tiết/giờ/phòng/giảng viên/ghi chú/cơ sở.
+  hôm nay, hiển thị thứ/tiết/giờ/phòng/giảng viên/ghi chú/cơ sở. TKB được lưu cache mã hoá trên máy để
+  xem khi không có mạng; cache gắn với ngày thứ 2 đầu tuần — **mỗi thứ 2 sang tuần mới**, dữ liệu tuần
+  trước tự bị xoá và app (worker nền hoặc khi mở app) tự tải lại TKB tuần này.
 - **Lịch thi**: chọn học kỳ, chuyển giữa **Thi cuối kỳ** và **Thi giữa kỳ**, nhóm theo ngày thi, hiển thị
   phòng, địa điểm, giờ, số phút, hình thức thi, số báo danh, ghi chú dự thi, cảnh báo cấm thi, lịch hoàn
-  thi và thông báo nợ học phí.
+  thi và thông báo nợ học phí. Lịch thi cũng được lưu cache để xem offline; khi bật đồng bộ lịch, mỗi
+  môn thi được thêm sự kiện vào lịch thiết bị kèm nhắc trước **1 ngày**.
 - **Học phí**: xem **tổng hợp** (tất cả học kỳ) hoặc **chi tiết** theo học kỳ (phải thu / đã thu /
   miễn giảm / học bổng / nợ cũ); mở hộp thoại **Thanh toán học phí** để chọn phiếu báo, ngân hàng và
   nhập số tiền nếu trường cho phép; chặn thanh toán ngoài thời gian hoặc khi portal báo lỗi; hỗ trợ nút
@@ -125,7 +128,7 @@ dùng mở màn hình đó lần đầu.
 - **BHYT sinh viên** (mở từ phím tắt trên Trang chủ): xem và cập nhật mã BHYT, bệnh viện đăng ký, mã hộ gia đình,
   số hộ khẩu, mức hưởng; thêm/xoá thành viên gia đình (CMND/CCCD, họ tên, ngày sinh, giới tính, mối quan hệ,
   số BHXH) và lưu lên portal.
-- **Lý lịch sinh viên** (mở từ phím tắt trên Trang chủ): xem và cập nhật lý lịch theo từng nhóm thông tin; ẩn
+- **Lý lịch sinh viên** (mở từ phím tắt trên Trang chủ): lưu cache thông tin sinh viên trên máy để xem lại khi không có mạng; xem và cập nhật lý lịch theo từng nhóm thông tin; ẩn
   field trường không hiển thị, tôn trọng field chỉ đọc/bắt buộc/khoá sau khi lưu của portal, hiển thị ghi chú
   và banner khi ngoài thời gian nhập lý lịch.
 - **Khảo sát đánh giá** (mở từ phím tắt trên Trang chủ): xem danh sách phiếu khảo sát và đối tượng đánh giá
@@ -166,22 +169,23 @@ dùng mở màn hình đó lần đầu.
         │   │   │   │                       # CTĐT, tiên quyết, nguyện vọng, phiếu nộp tiền, góp ý,
         │   │   │   │                       # BHYT, lý lịch, khảo sát (đọc JSON chịu lỗi kiểu field)
         │   │   │   ├── PortalJson.kt       # Gson + deserializer chịu được kiểu field thay đổi
-        │   │   │   ├── CalendarReminders.kt# Đọc mốc ngày trong thông báo + lập nhắc lịch (thuần JVM)
+        │   │   │   ├── CalendarReminders.kt# Đọc mốc ngày trong thông báo + lập nhắc lịch thông báo/lịch thi (thuần JVM)
         │   │   │   ├── PortalApi.kt        # Retrofit interface các endpoint thật
         │   │   │   ├── Network.kt          # OkHttp, AuthInterceptor, log debug, Gson
         │   │   │   ├── SessionStore.kt     # Interface lưu phiên + logic seen/seed
         │   │   │   ├── SessionManager.kt   # Cài đặt bằng EncryptedSharedPreferences
         │   │   │   └── PortalRepository.kt # Nghiệp vụ: login, OTP, refresh, thông báo, cache,
         │   │   │                           # TKB, lịch thi, học phí, hóa đơn, điểm, ĐKMH, GCN, KTX, điểm danh,
-        │   │   │                           # rèn luyện, tốt nghiệp
-        │   │   ├── calendar/CalendarReminderSync.kt # Ghi/xoá sự kiện + nhắc lịch, chống trùng
+        │   │   │                           # rèn luyện, tốt nghiệp, cache offline TKB/lịch thi/lý lịch
+        │   │   ├── calendar/CalendarReminderSync.kt # Ghi/xoá sự kiện + nhắc lịch thông báo/lịch thi, chống trùng
         │   │   ├── notify/NotificationHelper.kt   # Kênh + dựng notification, nhóm, deep-link
         │   │   ├── work/NotificationWorker.kt     # CoroutineWorker poll 15 phút + đồng bộ lịch
+        │   │   ├── work/WeeklyTimetableWorker.kt  # Worker nền sang tuần mới xoá/tải lại TKB + lịch thi
         │   │   └── ui/
         │   │       ├── MainViewModel.kt
         │   │       ├── FeaturesViewModel.kt # StateFlow + nghiệp vụ các tính năng sinh viên
         │   │       ├── MainScaffold.kt      # Trang chủ là màn gốc; điều hướng phím tắt + nút back
-        │   │       ├── HomeScreen.kt        # Trang chủ: lời chào, lưới phím tắt, thông báo mới nhất
+        │   │       ├── HomeScreen.kt        # Trang chủ: lời chào, lưới phím tắt
         │   │       ├── LoginScreen.kt      # LoginScreen + OtpScreen
         │   │       ├── NotificationsScreen.kt
         │   │       ├── TimetableScreen.kt   # TKB theo tuần / học kỳ
@@ -466,13 +470,27 @@ real-time từ server; ứng dụng không có backend riêng.
   đã thêm, nút “Đồng bộ ngay”, “Cấp quyền lịch”, “Đóng”). Khi chưa bật hoặc thiếu quyền, tab hiển thị banner
   mời bật; quyền được xin bằng hộp thoại hệ thống và trạng thái được cập nhật lại khi quay về app.
 
+### Nhắc lịch thi trước 1 ngày
+
+- **Nguồn dữ liệu:** danh sách lịch thi (cuối kỳ và giữa kỳ, kể cả lịch hoàn thi) đã cache trên máy do
+  màn Lịch thi hoặc worker nền tải về. `ExamReminderPlanner` (thuần JVM) đọc ngày thi `dd/MM/yyyy`, giờ thi
+  và thời lượng (`so_phut`, mặc định 90 phút).
+- **Sự kiện:** mỗi môn thi còn hạn (từ hôm nay trở đi) là một sự kiện tiêu đề `[TNUT] Lịch thi: <môn>`
+  vào đúng ngày/giờ thi (nếu không có giờ thì sự kiện cả ngày), mô tả kèm mã môn, phòng, địa điểm, giờ,
+  số báo danh, hình thức và ghi chú dự thi.
+- **Nhắc:** một nhắc `METHOD_ALERT` trước **1 ngày** (1440 phút) qua `CalendarReminderSync.syncExams`.
+  Chống trùng bằng id ổn định `exam:<mã môn>|<ngày>|<giờ>|<phòng>|<nhóm thi>` lưu chung `synced_ids`.
+- **Thời điểm chạy:** sau khi tải lịch thi, sau mỗi vòng worker nền (12 giờ, có mạng), trong vòng poll
+  15 phút từ cache lịch thi và khi bấm “Đồng bộ ngay” — chỉ khi công tắc đồng bộ lịch đang bật và có quyền.
+
 ---
 
 ## 5. Bảo mật và quyền riêng tư
 
-- Chỉ lưu token, `idpc`, tên người dùng, trạng thái đồng bộ và cache thông báo trong
-  `EncryptedSharedPreferences` (`AES256_SIV` cho khoá, `AES256_GCM` cho giá trị, khoá chính trong Android
-  Keystore). **Không lưu mật khẩu.**
+- Chỉ lưu token, `idpc`, tên người dùng, trạng thái đồng bộ và cache (thông báo, thời khóa biểu, lịch thi,
+  thông tin lý lịch sinh viên) trong `EncryptedSharedPreferences` (`AES256_SIV` cho khoá, `AES256_GCM`
+  cho giá trị, khoá chính trong Android Keystore). **Không lưu mật khẩu.** Cache TKB/lịch thi/lý lịch bị
+  xoá khi đăng xuất hoặc phiên hết hạn.
 - Quyền `READ_CALENDAR`/`WRITE_CALENDAR` chỉ dùng để thêm sự kiện nhắc hạn và kiểm tra lịch có thể ghi;
   ứng dụng không đọc hay tải nội dung lịch cá nhân lên máy chủ.
 - `android:allowBackup="false"` để token mã hoá không bị sao lưu/khôi phục sang thiết bị khác.
@@ -543,7 +561,7 @@ T:\gradlew.bat assembleDebug
 | Task | Kết quả | Đầu ra |
 |---|---|---|
 | `:app:assembleDebug` | BUILD SUCCESSFUL | `app/build/outputs/apk/debug/app-debug.apk` (~22.2 MB) |
-| `:app:testDebugUnitTest` | BUILD SUCCESSFUL – **117/117 test pass** | `app/build/reports/tests/testDebugUnitTest/index.html` |
+| `:app:testDebugUnitTest` | BUILD SUCCESSFUL – **126/126 test pass** | `app/build/reports/tests/testDebugUnitTest/index.html` |
 | `:app:assembleRelease` | BUILD SUCCESSFUL (R8 + shrink resources + lint vital) | `app/build/outputs/apk/release/app-release-unsigned.apk` (~2.3 MB) |
 
 APK release đang **chưa ký** (dùng để kiểm tra R8). Muốn phát hành, tạo keystore và thêm `signingConfigs`
@@ -553,7 +571,7 @@ release trong `app/build.gradle.kts` hoặc dùng `Build > Generate Signed App B
 
 ## 7. Kiểm thử
 
-117 unit test JUnit 4 (chạy trên JVM, không cần thiết bị) nằm trong `app/src/test/...`:
+126 unit test JUnit 4 (chạy trên JVM, không cần thiết bị) nằm trong `app/src/test/...`:
 
 - **`ModelsTest` (13 test):** parse payload `ds_thong_bao`, thiếu danh sách → rỗng, serialize body lấy
   thông báo / đánh dấu đã đọc với `null`, chọn `displayName` với các fallback `FullName`/`name`/`userName`,
@@ -568,10 +586,12 @@ release trong `app/build.gradle.kts` hoặc dùng `Build > Generate Signed App B
   thiếu `data`, `markRead` + refresh, cache round-trip và JSON hỏng.
 - **`SessionStoreTest` (6 test):** điều kiện `isLoggedIn`, seed lần đầu, gộp id, giới hạn 1000 id, giữ field
   cũ khi refresh chỉ trả `access_token`, `clearAuth` reset trạng thái đồng bộ.
-- **`CalendarReminderTest` (7 test):** đọc khoảng ngày “từ … đến …” (kể cả `từ ngày`), ngày đơn chỉ khi có
+- **`CalendarReminderTest` (10 test):** đọc khoảng ngày “từ … đến …” (kể cả `từ ngày`), ngày đơn chỉ khi có
   từ khoá hạn chót, bỏ nội dung không có hạn hoặc khoảng ngày bị đảo ngược, bỏ thông báo đã hết hạn, kéo
-  ngày bắt đầu về hôm nay, bỏ id đã đồng bộ, và tiêu đề mặc định “Thông báo TNUT”.
-- **`FeatureRepositoryTest` (64 test):** parse học kỳ (số/chuỗi), TKB tuần + buổi học, TKB học kỳ dạng
+  ngày bắt đầu về hôm nay, bỏ id đã đồng bộ, tiêu đề mặc định “Thông báo TNUT”; lập nhắc lịch thi (bỏ môn
+  quá khứ/đã đồng bộ/thiếu ngày, tiêu đề, phòng, số báo danh, giờ thi), chuẩn hoá giờ thi và quy tắc tuần
+  bắt đầu từ thứ 2 (`TimetableWeekPolicy`, đọc ngày portal).
+- **`FeatureRepositoryTest` (70 test):** parse học kỳ (số/chuỗi), TKB tuần + buổi học, TKB học kỳ dạng
   danh sách phẳng/bọc object, lịch thi + hoàn thi
   + ghi chú, tổng hợp/chi tiết học phí + phiếu báo + ngân hàng, hóa đơn (Viettel/VNPT/DreamSoft/Wintech/MISA)
   và phân trang/tìm kiếm, điểm ở cả 5 chế độ ẩn điểm 0–4, nhóm tổ + môn đã đăng ký, kết quả đăng ký
@@ -587,8 +607,9 @@ release trong `app/build.gradle.kts` hoặc dùng `Build > Generate Signed App B
   trình), loại + môn tiên quyết, danh mục/đã đăng ký/lưu/xoá nguyện vọng, phiếu nộp tiền + giải mã PDF base64
   (chi tiết và in theo ngân hàng), phân loại/danh sách/gửi góp ý, BHYT (template + danh mục + body lưu, lọc
   thành viên rỗng), lý lịch (quy tắc field ẩn/bắt buộc/chỉ đọc/ghi chú + body lưu bỏ field loại trừ, giữ kiểu
-  gốc), khảo sát (gộp form + đối tượng, key `pagin`, body lưu bắt đầu bằng `{}`), và `businessError`/
-  `normalizeDdMmYyyy`.
+  gốc), khảo sát (gộp form + đối tượng, key `pagin`, body lưu bắt đầu bằng `{}`), cache offline TKB (giữ
+  tuần hiện tại, cắt tuần cũ, hết hạn khi sang thứ 2, tự tải lại tuần mới), cache lịch thi + lý lịch,
+  JSON hỏng trả `null`, tải lịch thi cho nhắc lịch, và `businessError`/`normalizeDdMmYyyy`.
 
 Ngoài ra đã kiểm tra trên emulator API 37 với tài khoản TNUT thật: `auth/login` trả HTTP 200 (`access_token`,
 `refresh_token`, `userName: "K235480106039"`, `name: "Trần Tùng Lâm"`, `roles: "SINHVIEN"`, `code: "200"`,
@@ -666,9 +687,12 @@ adb shell am start -n vn.edu.dhcnthainguyen/.debug.FeaturePreviewActivity --es r
   kết kỳ) để tránh hiển thị nhầm điểm chưa được phép xem.
 - Ứng dụng chỉ **đọc** thông báo, đánh dấu đã đọc và mở portal trên trình duyệt; chưa gửi phản hồi
   (`phan_hoi`) hay đính kèm tệp, chưa mở đúng URL của từng thông báo trên web (chỉ mở trang chủ portal).
+- **Bản 1.7.0** thêm cache offline TKB/lịch thi/lý lịch, tự xoá và tải lại TKB khi sang tuần mới (thứ 2),
+  nhắc lịch thi trước 1 ngày, bỏ mục “Thông báo mới nhất” khỏi Trang chủ; đã kiểm thử bằng unit test
+  (126/126 pass), chưa thử lại luồng cache/đầu tuần/nhắc lịch thi trên thiết bị thật.
 - **8 chức năng bổ sung ở bản 1.6.0** (CTĐT, môn tiên quyết, nguyện vọng, các khoản đóng nộp, gửi ý kiến,
   BHYT, lý lịch, khảo sát đánh giá) đã được đối chiếu tĩnh với bundle JavaScript của portal và kiểm thử bằng
-  dữ liệu mẫu (117/117 unit test pass). PDF phiếu nộp tiền lưu trong `cacheDir/payments` và cần ứng dụng đọc PDF
+  dữ liệu mẫu (117/117 unit test pass lúc phát hành). PDF phiếu nộp tiền lưu trong `cacheDir/payments` và cần ứng dụng đọc PDF
   trên máy; form gửi dữ liệu lên portal có thể thay đổi theo cấu hình trường, khi gặp lỗi nên xem log debug
   `TnutPortal` để chỉnh parser trong `FeatureModels.kt`.
 - **Giấy chứng nhận:** các endpoint GCN được đối chiếu từ bundle JavaScript của portal và kiểm thử bằng dữ
@@ -678,11 +702,16 @@ adb shell am start -n vn.edu.dhcnthainguyen/.debug.FeaturePreviewActivity --es r
   `is_thu_phi_vang_lai` bật, app vẫn cho tải chứng từ thanh toán thủ công thay vì mở cổng thanh toán. Tệp
   đính kèm được đọc toàn bộ vào bộ nhớ và gửi base64 (giới hạn 5 MB/tệp, không có ảnh thu nhỏ). Nếu portal đổi
   cấu trúc `ds_GiayCN`/`ds_XuLyCN`, chỉnh parser trong `FeatureModels.kt`.
-- **Nhắc lịch:** chỉ đọc được mốc ngày nằm trong nội dung thông báo; thông báo không ghi ngày hoặc ghi ngày
-  theo định dạng khác sẽ bị bỏ qua. Mỗi thông báo chỉ tạo một sự kiện/nhắc, không có màn hình xem lại hay
-  xoá nhắc đã tạo (xoá trực tiếp trong ứng dụng lịch). Nếu người dùng xoá sự kiện trong lịch, app vẫn coi id
-  đó đã đồng bộ nên không thêm lại; muốn thêm lại phải xoá dữ liệu ứng dụng. Sự kiện dùng múi giờ UTC và
-  dạng cả ngày để hiển thị đúng trên mọi thiết bị.
+- **Nhắc lịch:** với thông báo, app chỉ đọc được mốc ngày nằm trong nội dung; thông báo không ghi ngày hoặc
+  ghi ngày theo định dạng khác sẽ bị bỏ qua. Với lịch thi, môn thi không có ngày hợp lệ hoặc đã qua sẽ được
+  bỏ qua; môn có giờ thi tạo sự kiện theo giờ, không có giờ thì cả ngày. Mỗi thông báo/môn thi chỉ tạo một
+  sự kiện/nhắc, không có màn hình xem lại hay xoá nhắc đã tạo (xoá trực tiếp trong ứng dụng lịch). Nếu
+  người dùng xoá sự kiện trong lịch, app vẫn coi id đó đã đồng bộ nên không thêm lại; muốn thêm lại phải xoá
+  dữ liệu ứng dụng.
+- **Cache offline:** TKB chỉ cache học kỳ đang xem và dữ liệu từ đầu tuần hiện tại (tuần cũ tự xoá khi sang
+  thứ 2); lịch thi cache bộ học kỳ/loại thi gần nhất; lý lịch cache bản tải gần nhất. Khi mất mạng, màn hình
+  vẫn hiển thị dữ liệu cache kèm banner lỗi thay vì màn hình lỗi; đổi sang học kỳ khác chưa cache cần có mạng.
+  Worker nền chạy khoảng 12 giờ/lần và có thể bị hệ thống hoãn như mọi tác vụ WorkManager.
 - Nội dung HTML được chuyển thành văn bản thuần (không hiển thị ảnh/bảng/biểu mẫu trong thông báo).
 - Form đăng nhập dùng `OutlinedTextField` + `PasswordVisualTransformation` (Compose 1.13.1 đánh dấu
   `VisualTransformation` là deprecated và gợi ý `BasicSecureTextField`/`OutlinedSecureTextField`; API cũ

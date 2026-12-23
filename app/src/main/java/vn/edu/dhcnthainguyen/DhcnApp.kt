@@ -9,7 +9,7 @@ import vn.edu.dhcnthainguyen.data.Network
 import vn.edu.dhcnthainguyen.data.PortalRepository
 import vn.edu.dhcnthainguyen.data.SessionManager
 import vn.edu.dhcnthainguyen.notify.NotificationHelper
-import vn.edu.dhcnthainguyen.work.NotificationWorker
+import vn.edu.dhcnthainguyen.work.WorkScheduler
 
 class DhcnApp : Application() {
 
@@ -35,9 +35,9 @@ class DhcnApp : Application() {
         repository = PortalRepository(api, session, Network.gson)
         NotificationHelper.createChannel(this)
 
-        // Đảm bảo job poll định kỳ luôn được đăng ký nếu phiên còn hợp lệ.
+        // Đảm bảo job poll và cập nhật TKB tuần luôn được đăng ký nếu phiên còn hợp lệ.
         if (session.isLoggedIn) {
-            NotificationWorker.schedule(this)
+            WorkScheduler.scheduleAll(this)
         }
     }
 }

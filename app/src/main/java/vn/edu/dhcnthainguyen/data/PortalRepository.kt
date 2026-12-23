@@ -21,6 +21,7 @@ import retrofit2.Response
 import vn.edu.dhcnthainguyen.BuildConfig
 import java.io.IOException
 import java.net.URLEncoder
+import java.time.LocalDate
 
 /** Lỗi nghiệp vụ / kết nối có message hiển thị được cho người dùng. */
 class PortalException(message: String) : Exception(message)
@@ -277,6 +278,141 @@ class PortalRepository(
             val type = object : TypeToken<List<NotificationItem>>() {}.type
             gson.fromJson<List<NotificationItem>?>(json, type).orEmpty()
         }.getOrDefault(emptyList())
+    }
+
+    // ---------------------------------------------------------------------
+    // Cache offline: thời khóa biểu, lịch thi, lý lịch sinh viên
+    // ---------------------------------------------------------------------
+
+    /** Lưu TKB hiện tại; chỉ giữ dữ liệu từ tuần này trở đi để tuần cũ tự bị xoá khi sang tuần. */
+    fun cacheTimetable(
+        semesters: List<Semester>,
+        semester: Semester,
+        data: TimetableData,
+        semesterData: TimetableData? = null,
+        today: LocalDate = LocalDate.now()
+    ) {
+        val weekKey = TimetableWeekPolicy.weekKey(today)
+        val cache = TimetableCache(
+            semesters = semesters,
+            selected = semester,
+            weekKey = weekKey,
+            data = TimetableWeekPolicy.trimTimetableForWeek(data, today),
+            semesterData = semesterData?.let { TimetableWeekPolicy.trimTimetableForWeek(it, today) }
+        )
+        session.cachedTimetableJson = gson.toJson(cache)
+        session.cachedTimetableWeekKey = weekKey
+    }
+
+    /** Đọc cache TKB; nếu cache thuộc tuần trước thì xoá luôn và trả null để buộc tải tuần mới. */
+    fun readCachedTimetable(today: LocalDate = LocalDate.now()): TimetableCache? {
+        val json = session.cachedTimetableJson ?: return null
+        if (TimetableWeekPolicy.isNewWeek(session.cachedTimetableWeekKey, today)) {
+            clearCachedTimetable()
+            return null
+        }
+        return runCatching {
+            gson.fromJson(json, TimetableCache::class.java)
+        }.getOrNull()?.takeIf { it.selected != null && it.data != null }
+    }
+
+    fun clearCachedTimetable() {
+        session.cachedTimetableJson = null
+        session.cachedTimetableWeekKey = null
+    }
+
+    /** Xoá cache TKB nếu đã sang tuần mới. Trả true khi cache cũ bị xoá. */
+    fun invalidateTimetableCacheIfNewWeek(today: LocalDate = LocalDate.now()): Boolean {
+        val key = session.cachedTimetableWeekKey ?: return false
+        if (!TimetableWeekPolicy.isNewWeek(key, today)) return false
+        clearCachedTimetable()
+        return true
+    }
+
+    /**
+     * Gọi định kỳ (worker) hoặc khi mở app: sang tuần mới thì xoá TKB tuần trước
+     * rồi tự tải TKB học kỳ đang xem của tuần này và lưu lại cache.
+     * Trả true khi đã tải và lưu được dữ liệu tuần mới.
+     */
+    suspend fun refreshTimetableForNewWeek(today: LocalDate = LocalDate.now()): Boolean {
+        val currentKey = TimetableWeekPolicy.weekKey(today)
+        val hasFreshCache = session.cachedTimetableWeekKey == currentKey &&
+            !session.cachedTimetableJson.isNullOrBlank()
+        if (hasFreshCache) return false
+
+        // Đọc học kỳ đang xem từ cache cũ (nếu có) trước khi xoá dữ liệu tuần trước.
+        val previous = runCatching {
+            session.cachedTimetableJson?.let { gson.fromJson(it, TimetableCache::class.java) }
+        }.getOrNull()
+        clearCachedTimetable()
+
+        val semesters = runCatching { getTimetableSemesters() }.getOrElse { return false }
+        if (semesters.isEmpty()) return false
+        val selected = previous?.selected?.takeIf { old -> semesters.any { it.hocKy == old.hocKy } }
+            ?: semesters.firstOrNull()
+            ?: return false
+        val data = runCatching { getTimetable(selected) }.getOrElse { return false }
+        cacheTimetable(
+            semesters = semesters,
+            semester = selected,
+            data = data,
+            today = today
+        )
+        return true
+    }
+
+    fun cacheExams(
+        semesters: List<Semester>,
+        selected: Semester,
+        midterm: Boolean,
+        data: ExamSchedule
+    ) {
+        val cache = ExamCache(
+            semesters = semesters,
+            selected = selected,
+            midterm = midterm,
+            data = data
+        )
+        session.cachedExamJson = gson.toJson(cache)
+    }
+
+    fun readCachedExams(): ExamCache? {
+        val json = session.cachedExamJson ?: return null
+        return runCatching {
+            gson.fromJson(json, ExamCache::class.java)
+        }.getOrNull()?.takeIf { it.selected != null && it.data != null }
+    }
+
+    /**
+     * Tải lịch thi (giữa kỳ và cuối kỳ) của học kỳ mới nhất để lưu cache và làm nguồn nhắc lịch thi.
+     * Luôn lưu cuối kỳ sau cùng để màn Lịch thi mở ra đúng bộ cuối kỳ như mặc định.
+     */
+    suspend fun fetchExamSchedulesForReminders(): List<ExamSchedule> {
+        val result = mutableListOf<ExamSchedule>()
+        val semesters = runCatching { getExamSemesters() }.getOrElse { return emptyList() }
+        val selected = semesters.firstOrNull() ?: return emptyList()
+        for (midterm in listOf(true, false)) {
+            val data = runCatching { getExamSchedule(selected, midterm) }.getOrNull() ?: continue
+            result += data
+            cacheExams(
+                semesters = semesters,
+                selected = selected,
+                midterm = midterm,
+                data = data
+            )
+        }
+        return result
+    }
+
+    fun cacheProfile(profile: StudentProfile) {
+        session.cachedProfileJson = gson.toJson(profile)
+    }
+
+    fun readCachedProfile(): StudentProfile? {
+        val json = session.cachedProfileJson ?: return null
+        return runCatching {
+            gson.fromJson(json, StudentProfile::class.java)
+        }.getOrNull()
     }
 
     // ---------------------------------------------------------------------

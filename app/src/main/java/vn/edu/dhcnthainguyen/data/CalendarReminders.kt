@@ -111,3 +111,87 @@ object CalendarReminderPlanner {
         return result.values.toList()
     }
 }
+
+/** Một lịch thi sẽ được ghi vào lịch thiết bị kèm nhắc trước 1 ngày. */
+data class ExamReminder(
+    val id: String,
+    val title: String,
+    val description: String,
+    val date: LocalDate,
+    /** Giờ thi dạng HH:mm nếu portal có giờ; null = sự kiện cả ngày. */
+    val startTime: String? = null,
+    val durationMinutes: Int = 90
+)
+
+/**
+ * Lập danh sách nhắc lịch thi:
+ * - chỉ lấy môn thi có ngày thi đọc được và ngày thi chưa qua (tính cả lịch hoàn thi);
+ * - bỏ qua môn đã từng thêm (id ổn định theo mã môn, ngày, giờ, phòng, nhóm thi);
+ * - mỗi môn là một sự kiện vào đúng ngày thi, nhắc trước 1 ngày.
+ */
+object ExamReminderPlanner {
+    private const val ID_PREFIX = "exam:"
+    private const val DEFAULT_DURATION_MINUTES = 90
+
+    fun plan(
+        exams: List<ExamItem>,
+        today: LocalDate,
+        alreadySynced: Set<String>
+    ): List<ExamReminder> {
+        val result = LinkedHashMap<String, ExamReminder>()
+        for (exam in exams) {
+            val date = parsePortalDate(exam.ngayThi) ?: continue
+            if (date.isBefore(today)) continue
+            val id = examReminderId(exam)
+            if (id in alreadySynced || result.containsKey(id)) continue
+
+            val title = "Lịch thi: ${exam.subjectName}"
+            val description = buildString {
+                append("Môn thi: ").append(exam.subjectName)
+                exam.maMon?.takeIf { it.isNotBlank() }?.let { append("\nMã môn: ").append(it) }
+                val room = listOfNotNull(
+                    exam.maPhong?.takeIf { it.isNotBlank() }?.let { "Phòng $it" },
+                    exam.diaDiemThi?.takeIf { it.isNotBlank() }
+                ).distinct().joinToString(" - ")
+                if (room.isNotBlank()) append("\nĐịa điểm: ").append(room)
+                exam.gioBatDau?.takeIf { it.isNotBlank() }?.let { append("\nGiờ thi: ").append(it) }
+                exam.soBaoDanh?.takeIf { it.isNotBlank() }?.let { append("\nSố báo danh: ").append(it) }
+                exam.hinhThucThi?.takeIf { it.isNotBlank() }?.let { append("\nHình thức: ").append(it) }
+                exam.ghiChuDuThi?.takeIf { it.isNotBlank() }?.let { append("\nGhi chú: ").append(it) }
+                append("\nNguồn: https://portal.tnut.edu.vn/#/home")
+            }
+            val duration = exam.soPhut?.trim()?.toIntOrNull()
+                ?.takeIf { it > 0 }
+                ?: DEFAULT_DURATION_MINUTES
+            result[id] = ExamReminder(
+                id = id,
+                title = title,
+                description = description,
+                date = date,
+                startTime = normalizeTime(exam.gioBatDau),
+                durationMinutes = duration
+            )
+        }
+        return result.values.toList()
+    }
+
+    /** Id ổn định để chống trùng giữa các lần đồng bộ. */
+    fun examReminderId(exam: ExamItem): String = ID_PREFIX + listOf(
+        exam.maMon.orEmpty().trim(),
+        exam.ngayThi.orEmpty().trim(),
+        exam.gioBatDau.orEmpty().trim(),
+        exam.maPhong.orEmpty().trim(),
+        exam.nhomThi.orEmpty().trim()
+    ).joinToString("|")
+
+    /** "7:30" / "07:30:00" -> "07:30"; không hợp lệ -> null. */
+    internal fun normalizeTime(raw: String?): String? {
+        val value = raw?.trim().orEmpty()
+        if (value.isEmpty()) return null
+        val match = Regex("^(\\d{1,2}):(\\d{2})").find(value) ?: return null
+        val hour = match.groupValues[1].toIntOrNull() ?: return null
+        val minute = match.groupValues[2].toIntOrNull() ?: return null
+        if (hour !in 0..23 || minute !in 0..59) return null
+        return "%02d:%02d".format(hour, minute)
+    }
+}

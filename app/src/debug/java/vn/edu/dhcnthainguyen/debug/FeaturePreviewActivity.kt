@@ -64,9 +64,7 @@ class FeaturePreviewActivity : ComponentActivity() {
                             state = previewHomeState(),
                             refreshing = false,
                             onRefresh = {},
-                            onNavigate = {},
-                            onOpenNotification = {},
-                            onCloseNotification = {}
+                            onNavigate = {}
                         )
 
                         "exams" -> ExamsScreen(

@@ -15,6 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import retrofit2.Response
+import java.time.LocalDate
 import java.util.Base64
 
 class FeatureRepositoryTest {
@@ -2324,6 +2325,170 @@ class FeatureRepositoryTest {
             "10", "101", "77", listOf(Triple("1", "5", "Ghi chú"))
         )
         assertNull(FeatureJson.businessError(response, "lỗi"))
+    }
+
+    // ------------------------------------------------------------------
+    // Cache offline: TKB, lịch thi, lý lịch sinh viên
+    // ------------------------------------------------------------------
+
+    @Test
+    fun `timetable cache keeps current week trims old week and expires on monday`() {
+        val monday = LocalDate.of(2026, 9, 7)
+        val oldWeek = TimetableWeek(
+            tuanHocKy = "0",
+            ngayBatDau = "2026-08-31",
+            ngayKetThuc = "2026-09-06",
+            items = listOf(TimetableItem(maMon = "OLD", ngayHoc = "2026-09-01"))
+        )
+        val currentWeek = TimetableWeek(
+            tuanHocKy = "1",
+            ngayBatDau = "2026-09-07",
+            ngayKetThuc = "2026-09-13",
+            items = listOf(TimetableItem(maMon = "CT101", ngayHoc = "2026-09-08"))
+        )
+        val data = TimetableData(title = "HK1", weeks = listOf(oldWeek, currentWeek))
+        val semester = Semester("20261", "HK1")
+
+        repository.cacheTimetable(listOf(semester), semester, data, today = monday)
+
+        val cached = repository.readCachedTimetable(monday)!!
+        assertEquals("2026-09-07", cached.weekKey)
+        assertEquals("20261", cached.selected?.hocKy)
+        assertEquals(1, cached.data!!.weeks.size)
+        assertEquals("CT101", cached.data!!.weeks.single().items.single().maMon)
+        assertFalse(repository.invalidateTimetableCacheIfNewWeek(monday))
+        assertTrue(repository.invalidateTimetableCacheIfNewWeek(monday.plusDays(7)))
+        assertNull(session.cachedTimetableJson)
+        assertNull(session.cachedTimetableWeekKey)
+        assertNull(repository.readCachedTimetable(monday))
+    }
+
+    @Test
+    fun `readCachedTimetable clears cache from previous week`() {
+        val oldMonday = LocalDate.of(2026, 8, 31)
+        val newMonday = LocalDate.of(2026, 9, 7)
+        val semester = Semester("20261", "HK1")
+        val data = TimetableData(
+            title = "HK1",
+            weeks = listOf(
+                TimetableWeek(
+                    tuanHocKy = "1",
+                    ngayBatDau = "2026-09-07",
+                    ngayKetThuc = "2026-09-13",
+                    items = listOf(TimetableItem(maMon = "CT101", ngayHoc = "2026-09-08"))
+                )
+            )
+        )
+        repository.cacheTimetable(listOf(semester), semester, data, today = oldMonday)
+        assertEquals("2026-08-31", session.cachedTimetableWeekKey)
+
+        assertNull(repository.readCachedTimetable(newMonday))
+        assertNull(session.cachedTimetableJson)
+        assertNull(session.cachedTimetableWeekKey)
+    }
+
+    @Test
+    fun `refreshTimetableForNewWeek replaces previous week cache on monday`() = runTest {
+        seedLoggedIn()
+        val oldMonday = LocalDate.of(2026, 8, 31)
+        val newMonday = LocalDate.of(2026, 9, 7)
+        val semester = Semester("20261", "HK1")
+        val oldData = TimetableData(
+            title = "HK1",
+            weeks = listOf(
+                TimetableWeek(
+                    tuanHocKy = "0",
+                    ngayBatDau = "2026-08-31",
+                    ngayKetThuc = "2026-09-06",
+                    items = listOf(TimetableItem(maMon = "OLD", ngayHoc = "2026-09-01"))
+                )
+            )
+        )
+        repository.cacheTimetable(listOf(semester), semester, oldData, today = oldMonday)
+        assertEquals("2026-08-31", session.cachedTimetableWeekKey)
+
+        var semesterCalls = 0
+        api.timetableSemestersHandler = {
+            semesterCalls++
+            ok("""{"ds_hoc_ky":[{"hoc_ky":"20261","ten_hoc_ky":"HK1"}]}""")
+        }
+        api.timetableWeeksHandler = { jsonSuccess(timetableJson) }
+
+        assertTrue(repository.refreshTimetableForNewWeek(newMonday))
+        assertEquals(1, semesterCalls)
+        assertEquals("2026-09-07", session.cachedTimetableWeekKey)
+        val cached = repository.readCachedTimetable(newMonday)!!
+        assertEquals("20261", cached.selected?.hocKy)
+        assertEquals("Lập trình", cached.data!!.weeks.single().items.single().subjectName)
+
+        // Trong cùng tuần thì không gọi mạng thêm lần nữa.
+        assertFalse(repository.refreshTimetableForNewWeek(newMonday))
+        assertEquals(1, semesterCalls)
+    }
+
+    @Test
+    fun `exam and profile caches round trip through session store`() {
+        val semester = Semester("20261", "HK1")
+        val schedule = FeatureJson.parseExams(json(examsJson), giuaKy = false)
+        repository.cacheExams(listOf(semester), semester, midterm = false, data = schedule)
+
+        val cachedExams = repository.readCachedExams()!!
+        assertEquals("20261", cachedExams.selected?.hocKy)
+        assertFalse(cachedExams.midterm)
+        assertEquals("Lập trình", cachedExams.data!!.items.single().subjectName)
+        assertEquals("Mạng", cachedExams.data!!.makeUpItems.single().subjectName)
+
+        val profile = StudentProfile(
+            maSinhVien = "SV001",
+            fields = mapOf("dienthoai" to "0999", "email_1" to "a@example.com"),
+            rawFields = mapOf("so_anh_em" to JsonPrimitive(2)),
+            isInPeriod = true,
+            requiredFields = setOf("email_1"),
+            notes = mapOf("dienthoai" to "Số liên hệ")
+        )
+        repository.cacheProfile(profile)
+        val cachedProfile = repository.readCachedProfile()!!
+        assertEquals("SV001", cachedProfile.maSinhVien)
+        assertEquals("0999", cachedProfile.fields["dienthoai"])
+        assertEquals("2", cachedProfile.rawFields["so_anh_em"]?.asString)
+        assertTrue(cachedProfile.isInPeriod)
+        assertTrue("email_1" in cachedProfile.requiredFields)
+        assertEquals("Số liên hệ", cachedProfile.notes["dienthoai"])
+    }
+
+    @Test
+    fun `corrupted cache json returns null instead of throwing`() {
+        session.cachedTimetableJson = "{not-json"
+        session.cachedTimetableWeekKey = TimetableWeekPolicy.weekKey(LocalDate.of(2026, 9, 7))
+        session.cachedExamJson = "[]"
+        session.cachedProfileJson = "{broken"
+
+        assertNull(repository.readCachedTimetable(LocalDate.of(2026, 9, 7)))
+        assertNull(repository.readCachedExams())
+        assertNull(repository.readCachedProfile())
+    }
+
+    @Test
+    fun `fetchExamSchedulesForReminders caches midterm then final schedule`() = runTest {
+        seedLoggedIn()
+        api.examSemestersHandler = {
+            ok("""{"ds_hoc_ky":[{"hoc_ky":20261,"ten_hoc_ky":"HK1"}]}""")
+        }
+        api.examScheduleHandler = { body ->
+            val midterm = body.asJsonObject.getAsJsonObject("filter").get("is_giua_ky").asBoolean
+            if (midterm) {
+                ok("""{"data":{"ds_lich_thi":[{"ma_mon":"CT101","ten_mon":"Lập trình","ngay_thi":"10/01/2026"}]}}""")
+            } else {
+                jsonSuccess(examsJson)
+            }
+        }
+
+        val schedules = repository.fetchExamSchedulesForReminders()
+
+        assertEquals(2, schedules.size)
+        assertEquals("20261", repository.readCachedExams()?.selected?.hocKy)
+        assertFalse(repository.readCachedExams()!!.midterm)
+        assertEquals("Lập trình", repository.readCachedExams()!!.data!!.items.single().subjectName)
     }
 
     // ------------------------------------------------------------------

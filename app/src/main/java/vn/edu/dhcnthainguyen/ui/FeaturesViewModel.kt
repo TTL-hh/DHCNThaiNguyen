@@ -58,6 +58,7 @@ import vn.edu.dhcnthainguyen.data.SurveyGroup
 import vn.edu.dhcnthainguyen.data.SurveyQuestion
 import vn.edu.dhcnthainguyen.data.TimetableData
 import vn.edu.dhcnthainguyen.data.TimetableWeek
+import vn.edu.dhcnthainguyen.data.TimetableWeekPolicy
 import vn.edu.dhcnthainguyen.data.TrainingEvaluation
 import vn.edu.dhcnthainguyen.data.TuitionBills
 import vn.edu.dhcnthainguyen.data.TuitionDetail
@@ -80,6 +81,8 @@ data class TimetableUiState(
     val data: TimetableData? = null,
     val selectedWeek: Int = 0,
     val viewMode: TimetableMode = TimetableMode.WEEK,
+    /** Ngày thứ 2 của tuần mà dữ liệu TKB đang hiển thị thuộc về. */
+    val cacheWeekKey: String? = null,
     val semesterData: TimetableData? = null,
     val loadingSemester: Boolean = false,
     val semesterError: String? = null,
@@ -427,20 +430,62 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
 
     fun loadTimetableIfNeeded() {
         val state = _timetable.value
-        if (state.loaded || state.loading || state.loadingData) return
+        if (state.loading || state.loadingData) return
+        if (state.loaded) {
+            val currentWeek = TimetableWeekPolicy.weekKey(LocalDate.now())
+            if (state.cacheWeekKey == null || state.cacheWeekKey == currentWeek) return
+            // Sang tuần mới (thứ 2): bỏ dữ liệu tuần trước rồi nạp/tải lại tuần này.
+            val mode = state.viewMode
+            _timetable.value = TimetableUiState(viewMode = mode)
+            restoreTimetableCache()
+            reloadTimetable()
+            return
+        }
+        restoreTimetableCache()
         reloadTimetable()
     }
 
+    /** Nạp TKB tuần hiện tại đã cache để hiển thị ngay / xem khi không có mạng. */
+    private fun restoreTimetableCache(): Boolean {
+        val cache = repository.readCachedTimetable() ?: return false
+        val data = cache.data ?: return false
+        val semester = cache.selected ?: return false
+        _timetable.update { state ->
+            if (state.data != null) return@update state
+            state.copy(
+                semesters = cache.semesters.ifEmpty { state.semesters },
+                selected = semester,
+                data = data,
+                selectedWeek = pickCurrentWeek(data.weeks),
+                cacheWeekKey = cache.weekKey,
+                semesterData = cache.semesterData,
+                loading = false,
+                loadingData = false,
+                loadingSemester = false,
+                semesterError = null,
+                loaded = true,
+                error = null
+            )
+        }
+        return _timetable.value.data != null
+    }
+
     fun reloadTimetable() {
-        if (_timetable.value.loading || _timetable.value.loadingData) return
-        _timetable.update { it.copy(loading = true, error = null) }
+        val state = _timetable.value
+        if (state.loading || state.loadingData) return
+        val hasCache = state.data != null
+        _timetable.update {
+            if (hasCache) it.copy(loading = false, loadingData = true, error = null)
+            else it.copy(loading = true, loadingData = false, error = null)
+        }
         launchCatching("timetableSemesters", onError = { msg ->
-            _timetable.update { it.copy(loading = false, error = msg) }
+            _timetable.update { it.copy(loading = false, loadingData = false, error = msg) }
         }) {
             val semesters = repository.getTimetableSemesters()
             val selected = _timetable.value.selected?.takeIf { old -> semesters.any { it.hocKy == old.hocKy } }
                 ?: semesters.firstOrNull()
             if (selected == null) {
+                repository.clearCachedTimetable()
                 _timetable.update {
                     it.copy(
                         semesters = emptyList(),
@@ -457,13 +502,16 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
                 }
                 return@launchCatching
             }
+            val sameSemester = _timetable.value.selected?.hocKy == selected.hocKy
             _timetable.update {
                 it.copy(
                     semesters = semesters,
                     selected = selected,
                     loading = false,
                     loadingData = true,
-                    semesterData = null,
+                    // Giữ dữ liệu cache nếu vẫn cùng học kỳ; khác kỳ thì xoá để không hiển thị sai.
+                    data = if (sameSemester) it.data else null,
+                    semesterData = if (sameSemester) it.semesterData else null,
                     loadingSemester = false,
                     semesterError = null
                 )
@@ -476,13 +524,15 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
         val state = _timetable.value
         if (state.selected?.hocKy == semester.hocKy && state.data != null) return
         if (state.loadingData) return
+        val sameSemester = state.selected?.hocKy == semester.hocKy
         _timetable.update {
             it.copy(
                 selected = semester,
                 loadingData = true,
                 error = null,
                 selectedWeek = 0,
-                semesterData = null,
+                data = if (sameSemester) it.data else null,
+                semesterData = if (sameSemester) it.semesterData else null,
                 loadingSemester = false,
                 semesterError = null
             )
@@ -508,18 +558,29 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
 
     private suspend fun fetchTimetable(semester: Semester) {
         val data = repository.getTimetable(semester)
+        val weekKey = TimetableWeekPolicy.weekKey(LocalDate.now())
         _timetable.update { state ->
             if (state.selected?.hocKy != semester.hocKy) return@update state
             state.copy(
                 data = data,
                 selectedWeek = pickCurrentWeek(data.weeks),
+                cacheWeekKey = weekKey,
                 loading = false,
                 loadingData = false,
                 loaded = true,
                 error = null
             )
         }
-        if (_timetable.value.viewMode == TimetableMode.SEMESTER) {
+        val current = _timetable.value
+        if (current.selected?.hocKy == semester.hocKy && current.data != null) {
+            repository.cacheTimetable(
+                semesters = current.semesters,
+                semester = semester,
+                data = current.data,
+                semesterData = current.semesterData
+            )
+        }
+        if (current.viewMode == TimetableMode.SEMESTER) {
             loadTimetableSemester(semester)
         }
     }
@@ -558,6 +619,15 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
                     semesterError = null
                 )
             }
+            val current = _timetable.value
+            if (current.selected?.hocKy == semester.hocKy && current.data != null) {
+                repository.cacheTimetable(
+                    semesters = current.semesters,
+                    semester = semester,
+                    data = current.data,
+                    semesterData = current.semesterData
+                )
+            }
         }
     }
 
@@ -587,14 +657,41 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     fun loadExamsIfNeeded() {
         val state = _exams.value
         if (state.loaded || state.loading || state.loadingData) return
+        restoreExamsCache()
         reloadExams()
     }
 
+    /** Nạp lịch thi đã cache để hiển thị ngay / xem khi không có mạng. */
+    private fun restoreExamsCache(): Boolean {
+        val cache = repository.readCachedExams() ?: return false
+        val data = cache.data ?: return false
+        val semester = cache.selected ?: return false
+        _exams.update { state ->
+            if (state.data != null) return@update state
+            state.copy(
+                semesters = cache.semesters.ifEmpty { state.semesters },
+                selected = semester,
+                midterm = cache.midterm,
+                data = data,
+                loading = false,
+                loadingData = false,
+                loaded = true,
+                error = null
+            )
+        }
+        return _exams.value.data != null
+    }
+
     fun reloadExams() {
-        if (_exams.value.loading || _exams.value.loadingData) return
-        _exams.update { it.copy(loading = true, error = null) }
+        val state = _exams.value
+        if (state.loading || state.loadingData) return
+        val hasData = state.data != null
+        _exams.update {
+            if (hasData) it.copy(loading = false, loadingData = true, error = null)
+            else it.copy(loading = true, loadingData = false, error = null)
+        }
         launchCatching("examSemesters", onError = { msg ->
-            _exams.update { it.copy(loading = false, error = msg) }
+            _exams.update { it.copy(loading = false, loadingData = false, error = msg) }
         }) {
             val semesters = repository.getExamSemesters()
             val selected = _exams.value.selected?.takeIf { old -> semesters.any { it.hocKy == old.hocKy } }
@@ -613,8 +710,16 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
                 }
                 return@launchCatching
             }
+            val sameSelection = _exams.value.selected?.hocKy == selected.hocKy
             _exams.update {
-                it.copy(semesters = semesters, selected = selected, loading = false, loadingData = true)
+                it.copy(
+                    semesters = semesters,
+                    selected = selected,
+                    loading = false,
+                    loadingData = true,
+                    // Giữ dữ liệu cache nếu vẫn cùng học kỳ và loại thi.
+                    data = if (sameSelection) it.data else null
+                )
             }
             fetchExams(selected, _exams.value.midterm)
         }
@@ -624,7 +729,15 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
         val state = _exams.value
         if (state.selected?.hocKy == semester.hocKy && state.data != null) return
         if (state.loadingData) return
-        _exams.update { it.copy(selected = semester, loadingData = true, error = null) }
+        val sameSemester = state.selected?.hocKy == semester.hocKy
+        _exams.update {
+            it.copy(
+                selected = semester,
+                data = if (sameSemester) it.data else null,
+                loadingData = true,
+                error = null
+            )
+        }
         launchCatching("exams", onError = { msg ->
             _exams.update { it.copy(loadingData = false, error = msg) }
         }) {
@@ -636,7 +749,7 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
         val state = _exams.value
         if (state.midterm == midterm) return
         val semester = state.selected
-        _exams.update { it.copy(midterm = midterm) }
+        _exams.update { it.copy(midterm = midterm, data = null) }
         if (semester == null) return
         if (state.loadingData) return
         _exams.update { it.copy(loadingData = true, error = null) }
@@ -670,6 +783,19 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
                 loaded = true,
                 error = null
             )
+        }
+        val current = _exams.value
+        if (current.selected?.hocKy == semester.hocKy && current.midterm == midterm) {
+            repository.cacheExams(
+                semesters = current.semesters,
+                selected = semester,
+                midterm = midterm,
+                data = data
+            )
+            // Tự thêm nhắc lịch thi trước 1 ngày nếu người dùng đã bật đồng bộ lịch.
+            withContext(Dispatchers.IO) {
+                runCatching { app.calendarReminders.syncExams(data) }
+            }
         }
     }
 
@@ -2697,7 +2823,25 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     fun loadProfileIfNeeded() {
         val state = _profile.value
         if (state.loaded || state.loading || state.refreshing) return
+        restoreProfileCache()
         reloadProfile()
+    }
+
+    /** Nạp thông tin sinh viên đã lưu trên máy để xem ngay cả khi không có mạng. */
+    private fun restoreProfileCache(): Boolean {
+        val cached = repository.readCachedProfile() ?: return false
+        _profile.update { state ->
+            if (state.profile != null) return@update state
+            state.copy(
+                profile = cached,
+                values = cached.fields,
+                loading = false,
+                refreshing = false,
+                loaded = true,
+                error = null
+            )
+        }
+        return _profile.value.profile != null
     }
 
     fun reloadProfile() {
@@ -2716,6 +2860,7 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
             _profile.update { it.copy(loading = false, refreshing = false, error = msg) }
         }) {
             val profile = repository.getStudentProfile(maSv)
+            repository.cacheProfile(profile)
             _profile.update {
                 it.copy(
                     profile = profile,
@@ -2800,6 +2945,7 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
             } else {
                 null
             }
+            if (refreshed != null) repository.cacheProfile(refreshed)
             _profile.update { current ->
                 if (refreshed != null) {
                     current.copy(

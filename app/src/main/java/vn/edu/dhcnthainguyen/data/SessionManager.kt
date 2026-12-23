@@ -74,6 +74,22 @@ class SessionManager(context: Context) : SessionStore {
         get() = prefs.getLong(KEY_LAST_SYNC, 0L)
         set(value) = prefs.edit { putLong(KEY_LAST_SYNC, value) }
 
+    override var cachedTimetableJson: String?
+        get() = prefs.getString(KEY_CACHED_TIMETABLE, null)
+        set(value) = prefs.edit { putString(KEY_CACHED_TIMETABLE, value) }
+
+    override var cachedTimetableWeekKey: String?
+        get() = prefs.getString(KEY_CACHED_TIMETABLE_WEEK, null)
+        set(value) = prefs.edit { putString(KEY_CACHED_TIMETABLE_WEEK, value) }
+
+    override var cachedExamJson: String?
+        get() = prefs.getString(KEY_CACHED_EXAM, null)
+        set(value) = prefs.edit { putString(KEY_CACHED_EXAM, value) }
+
+    override var cachedProfileJson: String?
+        get() = prefs.getString(KEY_CACHED_PROFILE, null)
+        set(value) = prefs.edit { putString(KEY_CACHED_PROFILE, value) }
+
     private companion object {
         const val PREFS_NAME = "tnut_session"
         const val KEY_ACCESS_TOKEN = "access_token"
@@ -87,5 +103,9 @@ class SessionManager(context: Context) : SessionStore {
         const val KEY_CACHED_ITEMS = "cached_items"
         const val KEY_CACHED_TOTAL = "cached_total"
         const val KEY_LAST_SYNC = "last_sync"
+        const val KEY_CACHED_TIMETABLE = "cached_timetable"
+        const val KEY_CACHED_TIMETABLE_WEEK = "cached_timetable_week"
+        const val KEY_CACHED_EXAM = "cached_exam"
+        const val KEY_CACHED_PROFILE = "cached_profile"
     }
 }

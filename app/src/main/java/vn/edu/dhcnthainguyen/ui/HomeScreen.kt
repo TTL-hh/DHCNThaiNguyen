@@ -1,6 +1,5 @@
 /**
- * Màn hình Trang chủ: lời chào + thông tin sinh viên, lưới phím tắt tới các chức năng
- * và danh sách thông báo mới nhất (tái sử dụng dữ liệu và hộp thoại chi tiết của tab Thông báo).
+ * Màn hình Trang chủ: lời chào + thông tin sinh viên và lưới phím tắt tới các chức năng.
  */
 package vn.edu.dhcnthainguyen.ui
 
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -53,7 +51,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -65,7 +62,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import vn.edu.dhcnthainguyen.data.NotificationItem
 
 /** Điểm đến mà các ô phím tắt trên Trang chủ có thể mở. */
 enum class HomeTarget {
@@ -120,8 +116,6 @@ private val HOME_SHORTCUTS = listOf(
     HomeTile(HomeTarget.SURVEYS, "Khảo sát đánh giá", Icons.Default.Quiz)
 )
 
-private const val HOME_RECENT_LIMIT = 5
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
@@ -129,8 +123,6 @@ fun HomeScreen(
     refreshing: Boolean,
     onRefresh: () -> Unit,
     onNavigate: (HomeTarget) -> Unit,
-    onOpenNotification: (NotificationItem) -> Unit,
-    onCloseNotification: () -> Unit,
     onLogout: (() -> Unit)? = null
 ) {
     val colors = MaterialTheme.colorScheme
@@ -186,35 +178,6 @@ fun HomeScreen(
                 ShortcutGrid(onNavigate = onNavigate)
             }
 
-            item(key = "notifications_header") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    SectionTitle(
-                        text = "Thông báo mới nhất",
-                        modifier = Modifier.weight(1f)
-                    )
-                    TextButton(onClick = { onNavigate(HomeTarget.NOTIFICATIONS) }) {
-                        Text("Xem tất cả")
-                    }
-                }
-            }
-
-            if (state.items.isEmpty()) {
-                item(key = "notifications_empty") {
-                    HomeNotificationsEmpty(refreshing = refreshing, error = state.error)
-                }
-            } else {
-                val recent = state.items.take(HOME_RECENT_LIMIT)
-                itemsIndexed(
-                    items = recent,
-                    key = { index, item -> item.id ?: "home-$index-${item.hashCode()}" }
-                ) { _, item ->
-                    HomeNotificationRow(item = item, onClick = { onOpenNotification(item) })
-                }
-            }
-
             item(key = "footer") {
                 Text(
                     text = "DHCN Thái Nguyên • portal.tnut.edu.vn",
@@ -227,11 +190,6 @@ fun HomeScreen(
                 )
             }
         }
-    }
-
-    // Tái sử dụng hộp thoại chi tiết thông báo để người dùng ở lại màn Trang chủ.
-    state.selectedItem?.let { item ->
-        NotificationDetailDialog(item = item, onDismiss = onCloseNotification)
     }
 }
 
@@ -348,116 +306,6 @@ private fun ShortcutTile(
                 minLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-        }
-    }
-}
-
-@Composable
-private fun HomeNotificationRow(
-    item: NotificationItem,
-    onClick: () -> Unit
-) {
-    val colors = MaterialTheme.colorScheme
-    val unread = !item.isRead
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        color = if (unread) colors.surfaceContainerLowest else colors.surfaceContainerLow,
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (unread) {
-                colors.primary.copy(alpha = 0.24f)
-            } else {
-                colors.outlineVariant.copy(alpha = 0.55f)
-            }
-        )
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(9.dp)
-                    .clip(CircleShape)
-                    .background(if (unread) colors.primary else colors.outlineVariant)
-            )
-            Spacer(Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = item.title?.trim()?.takeIf { it.isNotEmpty() } ?: "(Không có tiêu đề)",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = if (unread) FontWeight.SemiBold else FontWeight.Medium,
-                    color = colors.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                val date = formatPortalDate(item.sentAt)
-                if (date.isNotEmpty()) {
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = date,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-            if (item.mustView && unread) {
-                Spacer(Modifier.width(8.dp))
-                InfoPill(
-                    text = "Cần xem",
-                    containerColor = colors.errorContainer,
-                    contentColor = colors.onErrorContainer
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun HomeNotificationsEmpty(
-    refreshing: Boolean,
-    error: String?
-) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = colors.surfaceContainerLow
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (refreshing) {
-                InlineSpinner(color = colors.onSurfaceVariant)
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    text = "Đang tải thông báo…",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant
-                )
-            } else {
-                Icon(
-                    imageVector = Icons.Default.Notifications,
-                    contentDescription = null,
-                    tint = colors.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp)
-                )
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    text = error ?: "Chưa có thông báo nào. Kéo xuống tab Thông báo để làm mới.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier.weight(1f)
-                )
-            }
         }
     }
 }

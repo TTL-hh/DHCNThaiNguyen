@@ -2,8 +2,8 @@
 2<!-- Manifest bổ sung cho bản debug: khai báo FeaturePreviewActivity để xem trước giao diện bằng dữ liệu mẫu. -->
 3<manifest xmlns:android="http://schemas.android.com/apk/res/android"
 4    package="vn.edu.dhcnthainguyen"
-5    android:versionCode="7"
-6    android:versionName="1.6.0" >
+5    android:versionCode="8"
+6    android:versionName="1.7.0" >
 7
 8    <uses-sdk
 8-->INJECTED

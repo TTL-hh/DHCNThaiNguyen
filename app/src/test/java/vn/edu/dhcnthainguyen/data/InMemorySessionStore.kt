@@ -16,4 +16,8 @@ class InMemorySessionStore : SessionStore {
     override var cachedItemsJson: String? = null
     override var cachedTotalItems: Int = 0
     override var lastSyncAt: Long = 0L
+    override var cachedTimetableJson: String? = null
+    override var cachedTimetableWeekKey: String? = null
+    override var cachedExamJson: String? = null
+    override var cachedProfileJson: String? = null
 }
